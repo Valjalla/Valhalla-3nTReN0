@@ -483,14 +483,15 @@ function planItem(str) {
   return {ex: e.id, name, v, m: e.m, mat, s: sets, r: r || '', k: ''};
 }
 function viewPlans(v) {
-  const list = PLANES.filter(p => (!st.pm || p.mat === st.pm) && (!st.pl || p.lvl === st.pl));
+  const list = PLANES.filter(p => (!st.pm || p.mat === st.pm) && (!st.pl || p.lvl === st.pl) && (!st.pt || (st.pt === 'c' ? p.circ : p.fb)));
   v.innerHTML = `<div class="seg"><button data-a="tplTab" data-n="mine">Mis entrenos</button><button data-a="tplTab" data-n="plans" class="on">Planes</button></div>
   <p class="sub">Planes genéricos para personas sin lesiones. Elige tu material y tu nivel: principiante si llevas menos de 6 meses entrenando, intermedio si llevas de 6 meses a 2 años, avanzado si llevas más. Si notas dolor articular, para y consulta a un profesional.</p>
   <div class="seg">${['', ...PLAN_MATS].map(m => `<button data-a="pFilt" data-n="${esc(m)}" class="${(st.pm || '') === m ? 'on' : ''}">${esc(m || 'Todo')}</button>`).join('')}</div>
   <div class="seg">${[0, 1, 2, 3].map(l => `<button data-a="pLvl" data-n="${l}" class="${(st.pl || 0) === l ? 'on' : ''}">${l ? LVL[l] : 'Todos los niveles'}</button>`).join('')}</div>
+  <div class="seg">${[['', 'Todos los formatos'], ['c', 'En circuito'], ['f', 'Fullbody']].map(([k, l]) => `<button data-a="pType" data-n="${k}" class="${(st.pt || '') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
   <p class="note">${list.length} planes</p>
   ${list.map(p => { const pend = ses.filter(s => s.planRun === p.id && s.date >= today() && !s.fin).length; return `<div class="tpl pl"><b>${esc(p.name)}</b>
-    <div class="tags"><span class="lv${p.lvl}">${LVL[p.lvl]}</span><span>${esc(p.mat)}</span><span>${p.dias} días/semana</span><span>${p.semanas} semanas</span>${p.ses.some(x => x.type === 'circ') ? '<span>Circuito</span>' : ''}</div>
+    <div class="tags"><span class="lv${p.lvl}">${LVL[p.lvl]}</span><span>${esc(p.mat)}</span><span>${p.dias} días/semana</span><span>${p.semanas} semanas</span>${p.circ ? '<span>Circuito</span>' : ''}${p.fb ? '<span>Fullbody</span>' : ''}</div>
     <div>${esc(p.desc)}</div>
     <details><summary>Progresión</summary><ul>${p.prog.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>
     <details><summary>Sesiones (${p.ses.length})</summary>${p.ses.map(x => `<p style="margin:8px 0 2px"><b style="font-size:16px">${esc(x.name)}</b>${x.type === 'circ' ? ` <span class="note">circuito · ${x.rounds} vueltas</span>` : ''}</p><ul>${x.items.map(i => { const [, n, vv, se, r] = i.split('|'); return `<li>${esc(n)} (${esc(vv)}) · ${x.type === 'circ' ? '' : esc(se) + '×'}${esc(r)}${isC(planItem(i)) && /^[\d,]+$/.test(r) ? ' min' : ''}</li>`; }).join('')}</ul>`).join('')}</details>
@@ -1001,6 +1002,7 @@ const A = {
   goLive: () => { const r = ses.find(o => o.t0) || cur(); if (r) go({tab: 'cal', open: r.id, day: r.date, month: r.date.slice(0, 7)}); },
   assignTpl: () => openSheet('pick'),
   tplTab: d => go({tplView: d.n}),
+  pType: d => go({pt: d.n}),
   tplShare: d => { st.shareId = d.id; openSheet('share'); },
   shNative: async () => { const t = tpls.find(x => x.id === st.shareId); if (!t) return; try { await navigator.share({title: 'Entreno de Valhalla: ' + t.name, text: shareMsg(t)}); } catch (e) {} },
   shCopy: async () => { const t = tpls.find(x => x.id === st.shareId); if (!t) return; try { await navigator.clipboard.writeText(tplLink(t)); toast('Enlace copiado'); } catch (e) { toast('No se pudo copiar'); } },
