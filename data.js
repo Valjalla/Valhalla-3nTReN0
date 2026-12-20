@@ -1,6 +1,6 @@
 // Batería de ejercicios. Formato de cada línea: "material|Ejercicio|Variante;Variante;...|imagen"
 // Imágenes (carpeta img/): free-exercise-db, dominio público. github.com/yuhonas/free-exercise-db
-// Materiales: sin, cal, maq, man, bar, pes, ban, pol, trx, ext, acc
+// Materiales: sin, cal, maq, man, bar, pes, ban, pol, trx, ext, acc, pil
 // En Cardio cada bloque se registra en minutos y km en lugar de reps y kg
 window.MATERIALES = [
   ['sin', 'Sin material', 'Solo tu cuerpo y el suelo'],
@@ -13,7 +13,8 @@ window.MATERIALES = [
   ['pol', 'Poleas', 'Polea alta, baja o cruce de poleas'],
   ['trx', 'TRX / suspensión', 'Cintas de suspensión o anillas bajas'],
   ['ext', 'Al aire libre', 'Calle, montaña, piscina o carretera'],
-  ['acc', 'Accesorios de cardio', 'Comba, cuerdas de batida, cajón, saco']
+  ['acc', 'Accesorios de cardio', 'Comba, cuerdas de batida, cajón, saco'],
+  ['pil', 'Accesorios de pilates', 'Aro, pelota pequeña o fitball']
 ];
 
 window.MUSCULOS = [
@@ -321,5 +322,36 @@ window.MUSCULOS = [
 'acc|Step aeróbic|Básico;Coreografía|Dumbbell_Step_Ups',
 'acc|Saco de boxeo|Rounds técnicos;Intervalos|Carioca_Quick_Step',
 'acc|Trineo|Empuje;Arrastre|Sled_Push'
+]],
+['Pilates', 'Core, control, postura y movilidad', [
+'sin|The Hundred (los cien)|Piernas en mesa;Piernas extendidas a 45°;Piernas bajas|Tuck_Crunch',
+'sin|Roll up (enrollar columna)|Rodillas flexionadas;Clásico;Con banda de ayuda|Crunch_-_Hands_Overhead',
+'sin|Círculos con una pierna|Pequeños;Amplios;Rodilla de apoyo flexionada|Flat_Bench_Lying_Leg_Raise',
+'sin|Rodar como una pelota|Clásico;Con pausa en equilibrio|Seated_Leg_Tucks',
+'sin|Estiramiento de una pierna|Cabeza apoyada;Clásico|Dead_Bug',
+'sin|Estiramiento de dos piernas|Piernas en mesa;Clásico;Brazos por encima de la cabeza|Tuck_Crunch',
+'sin|Tijeras pilates|Pierna recta;Bajas alternas|Scissor_Kick',
+'sin|Criss-cross|Lento con pausa;Clásico|Cross-Body_Crunch',
+'sin|Estiramiento de columna hacia delante|Piernas abiertas;Piernas juntas|Seated_Floor_Hamstring_Stretch',
+'sin|Sierra (saw)|Clásica;Con respiración extra|Spinal_Stretch',
+'sin|Cisne (swan)|Preparación en antebrazos;Completo;Con balanceo|Hip_Circles_prone',
+'sin|Natación pilates (swimming)|Lento;Rápido|Superman',
+'sin|Patada lateral tumbado|Delante y atrás;Arriba y abajo;Círculos;Bicicleta|Side_Leg_Raises',
+'sin|Almeja (clam)|Clásica;Con elevación de pie|Side_Lying_Groin_Stretch',
+'sin|Puente de hombros|Bilateral;Con pierna extendida;Con patada|Single_Leg_Glute_Bridge',
+'sin|Pelvic curl (articular columna)|Clásico;Con brazos por encima|Pelvic_Tilt_Into_Bridge',
+'sin|Teaser|Preparación con una pierna;Rodillas flexionadas;Completo|Jackknife_Sit-Up',
+'sin|Leg pull front (plancha pilates)|Antebrazos;Manos;Con elevación de pierna|Plank',
+'sin|Side bend (plancha lateral pilates)|Rodilla apoyada;Completa;Con giro|Side_Bridge',
+'sin|Sirena (mermaid)|Sentada;Con giro|Standing_Lateral_Stretch',
+'sin|Giro de columna (spine twist)|Sentado;Con brazos en cruz|Russian_Twist',
+'sin|Gato-vaca|Clásico;Con círculos|Cat_Stretch',
+'sin|Postura del niño|Clásica;Con brazos a un lado|Childs_Pose',
+'sin|Foca (seal)|Clásica|Seated_Leg_Tucks',
+'sin|Flexión pilates|Con rodillas;Completa|Pushups',
+'pil|Pilates con aro|Aductores sentado;Aductores en puente;Presión de pecho;Patada lateral con aro|Band_Hip_Adductions',
+'pil|Pilates con pelota pequeña|Puente apretando la pelota;Hundred con pelota;Roll up con pelota|Physioball_Hip_Bridge',
+'pil|Pilates con fitball|Crunch;Puente;Roll out;Plancha|Exercise_Ball_Crunch',
+'ban|Pilates con banda|Patada de pierna tumbado;Remo sentado;Círculos de brazos;Roll up asistido|Hip_Extension_with_Bands'
 ]]
 ];

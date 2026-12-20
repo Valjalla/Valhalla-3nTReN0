@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
-<meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio y entrenos en circuito por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
+<meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -240,6 +240,9 @@ details.det[open]{padding-bottom:14px}
 .seg.main{display:grid;grid-template-columns:1fr 1fr;gap:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
 .seg.main button{border:0;border-radius:9px;background:none;min-height:40px}
 .seg.main button.on{background:var(--acc);color:#fff}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}
+.btn.wa{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
+.share-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.share-list .btn{min-height:52px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.media{animation:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -372,7 +375,7 @@ function viewEj(v) {
   } else if (st.step === 1) {
     const ex = EX.filter(e => e.m === st.m);
     v.innerHTML = ban + `<span class="crumb">${esc(st.m)}</span><h2 class="ask">¿Con qué material?</h2><p class="sub">Solo aparecen los materiales con ejercicios para ${esc(st.m.toLowerCase())}.</p>
-    <div class="grid">${MATERIALES.filter(([k]) => ex.some(e => e.mat === k)).map(([k, n, d]) => `<button class="opt" data-mat="${k}"><b>${esc(n)}</b><span>${esc(d)}</span><i>${ex.filter(e => e.mat === k).length} ejercicios</i></button>`).join('')}
+    <div class="grid">${MATERIALES.filter(([k]) => ex.some(e => e.mat === k)).map(([k, n, d]) => `<button class="opt" data-mat="${k}"><b>${esc(n)}</b><span>${esc(d)}</span><i>${((n) => n + (n === 1 ? " ejercicio" : " ejercicios"))(ex.filter(e => e.mat === k).length)}</i></button>`).join('')}
     <button class="opt" data-mat="*"><b>Todo el material</b><span>Todos los ejercicios de ${esc(st.m.toLowerCase())}</span><i>${ex.length} ejercicios</i></button></div>`;
   } else if (st.step === 2) {
     const ex = EX.filter(e => e.m === st.m && (st.mat === '*' || e.mat === st.mat));
@@ -513,9 +516,54 @@ function viewTpl(v) {
   ${tpls.length ? tpls.map(t => `<div class="tpl"><b>${esc(t.name)}</b>${t.type === 'circ' ? `<span class="badge">Circuito · ${esc(t.rounds)} vueltas</span>` : ''}<div class="note">${t.items.length} ejercicios${t.type === 'circ' ? '' : ` · ${t.items.reduce((a, p) => a + (parseInt(p.s) || 3), 0)} series`} · ${esc([...new Set(t.items.map(p => p.m))].join(', '))}</div>
     <div class="imgs">${t.items.map(p => thumb(p.ex)).join('')}</div>
     <div class="note">${t.items.map(p => esc(p.name) + ' (' + esc(p.v) + ')' + (p.s || p.r ? ' ' + esc(p.s || 3) + '×' + esc(p.r || '?') : '')).join(' · ')}</div>
-    <div class="btns"><button class="btn p" data-a="tplStart" data-id="${t.id}">Empezar hoy</button><button class="btn" data-a="tplSched" data-id="${t.id}">Programar</button><button class="btn" data-a="tplEdit" data-id="${t.id}">Editar</button><button class="btn" data-a="tplDup" data-id="${t.id}">Duplicar</button><button class="btn" data-a="tplDel" data-id="${t.id}">Borrar</button></div></div>`).join('')
+    <div class="btns"><button class="btn p" data-a="tplStart" data-id="${t.id}">Empezar hoy</button><button class="btn" data-a="tplSched" data-id="${t.id}">Programar</button><button class="btn" data-a="tplShare" data-id="${t.id}">Compartir</button><button class="btn" data-a="tplEdit" data-id="${t.id}">Editar</button><button class="btn" data-a="tplDup" data-id="${t.id}">Duplicar</button><button class="btn" data-a="tplDel" data-id="${t.id}">Borrar</button></div></div>`).join('')
   : '<p class="empty">Aún no tienes entrenos guardados. Crea uno eligiendo ejercicios y pulsa “Guardar como entreno” en tu rutina, o guarda una sesión del calendario.</p>'}
-  <div class="btns"><button class="btn p" data-a="tplNew">+ Crear entreno por series</button><button class="btn p" data-a="tplNewC">+ Crear circuito</button>${undo && undo.kind === 'tpl' ? '<button class="btn" data-a="undo">Deshacer borrado</button>' : ''}</div>`;
+  <div class="btns"><button class="btn p" data-a="tplNew">+ Crear entreno por series</button><button class="btn p" data-a="tplNewC">+ Crear circuito</button><button class="btn" data-a="impOpen">Importar entreno</button>${undo && undo.kind === 'tpl' ? '<button class="btn" data-a="undo">Deshacer borrado</button>' : ''}</div>`;
+}
+
+/* ---------- compartir e importar entrenos ---------- */
+const APP_URL = /github\.io$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/, '') : 'https://valjalla.github.io/Valhalla-3nTReN0/';
+const b64e = s => { const u = new TextEncoder().encode(s); let b = ''; u.forEach(c => b += String.fromCharCode(c)); return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
+const tplLink = t => APP_URL + '#e=' + b64e(JSON.stringify({v: 1, n: t.name, t: t.type === 'circ' ? 'c' : 'n', r: t.rounds, e: t.restEx, rr: t.restRound, i: t.items.map(p => [p.m, p.mat, p.name, p.v, p.s || '', p.r || '', p.k || ''])}));
+function decodeTpl(str) {
+  const m = String(str || '').match(/[#&?]e=([\w-]+)/) || String(str || '').trim().match(/^([\w-]{20,})$/);
+  if (!m) return null;
+  try {
+    const o = JSON.parse(b64d(m[1])); if (o.v !== 1 || !Array.isArray(o.i)) return null;
+    const items = o.i.map(([mm, mat, name, v, s, r, k]) => { const e = EX.find(x => x.m === mm && x.mat === mat && x.name === name) || EX.find(x => x.mat === mat && x.name === name) || EX.find(x => x.name === name);
+      return e ? {ex: e.id, name: e.name, v: String(v || e.vars[0]), m: e.m, mat: e.mat, s: String(s || ''), r: String(r || ''), k: String(k || '')} : null; }).filter(Boolean);
+    if (!items.length) return null;
+    return {name: String(o.n || 'Entreno compartido').slice(0, 80), items, ...(o.t === 'c' ? {type: 'circ', rounds: Math.max(1, parseInt(o.r) || 3), restEx: +o.e || 0, restRound: +o.rr || 0} : {type: 'norm'})};
+  } catch (e) { return null; }
+}
+const tplLines = t => t.items.map(p => `• ${p.name} (${p.v})${t.type === 'circ' ? (p.r ? ' ' + p.r : '') : (p.s || p.r ? ' ' + (p.s || 3) + '×' + (p.r || '?') : '')}`).join('\n');
+const shareMsg = t => `Te paso mi entreno "${t.name}" de Valhalla${t.type === 'circ' ? ` (circuito de ${t.rounds} vueltas)` : ''}:\n${tplLines(t)}\n\nÁbrelo para importarlo en tu app:\n${tplLink(t)}`;
+const standalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+function sheetShare() {
+  const t = tpls.find(x => x.id === st.shareId); if (!t) return closeSheet();
+  const msg = shareMsg(t);
+  $('sh-t').textContent = 'Compartir entreno';
+  $('sh-b').innerHTML = `<p class="sub"><b>${esc(t.name)}</b> · ${t.items.length} ejercicios. Quien lo reciba solo tiene que abrir el enlace para importarlo en su Valhalla.</p>
+  <div class="share-list">${navigator.share ? '<button class="btn p" data-a="shNative">Compartir…</button>' : ''}
+  <a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a>
+  <a class="btn" href="mailto:?subject=${encodeURIComponent('Entreno de Valhalla: ' + t.name)}&body=${encodeURIComponent(msg)}">Email</a>
+  <button class="btn" data-a="shCopy">Copiar enlace</button></div>
+  <p class="note" style="margin-top:12px">El enlace lleva el entreno dentro: nombre, ejercicios, variantes, series y repeticiones. No incluye tus kilos ni tu historial.</p>`;
+  $('sh-f').innerHTML = '<button class="btn" data-a="closeSheet">Cerrar</button>';
+}
+function sheetImp() {
+  const t = st.imp; if (!t) return closeSheet();
+  $('sh-t').textContent = 'Importar entreno';
+  $('sh-b').innerHTML = `<p class="sub">Te han compartido este entreno${t.type === 'circ' ? ` en circuito de ${esc(t.rounds)} vueltas` : ''}.</p>
+  <div class="tpl"><b>${esc(t.name)}</b><div class="imgs">${t.items.map(p => thumb(p.ex)).join('')}</div><div class="note" style="white-space:pre-line">${esc(tplLines(t))}</div></div>
+  ${!standalone() && /iPhone|iPad/.test(navigator.userAgent) ? `<div class="banner"><span>¿Tienes Valhalla en la pantalla de inicio? El iPhone abre los enlaces en Safari, que guarda los datos aparte. Pulsa <b>Copiar para la app</b>, abre Valhalla y en Entrenos pulsa <b>Importar entreno</b>.</span><button class="btn p" data-a="impCopy">Copiar para la app</button></div>` : ''}`;
+  $('sh-f').innerHTML = '<button class="btn" data-a="closeSheet">Cancelar</button><button class="btn p" data-a="impSave">Guardar en mis entrenos</button>';
+}
+function sheetImpText() {
+  $('sh-t').textContent = 'Importar entreno';
+  $('sh-b').innerHTML = `<p class="sub">Copia el enlace que te han enviado por WhatsApp o email y pégalo aquí.</p><textarea class="f" id="imp-txt" aria-label="Enlace del entreno" placeholder="https://…#e=…"></textarea>`;
+  $('sh-f').innerHTML = '<button class="btn" data-a="impPaste">Pegar</button><button class="btn p" data-a="impGo">Importar</button>';
 }
 
 function closeSheet() { $('sheet').hidden = true; st.sheet = null; undo = null; }
@@ -887,7 +935,7 @@ function sheetPick() {
   $('sh-b').innerHTML = `<p class="sub">Elige el entreno para el ${esc(nice(st.day, {weekday: 'long', day: 'numeric', month: 'long'}))}. En el siguiente paso puedes repetirlo cada semana.</p><div class="list">${tpls.map(t => `<button class="row" data-a="pickTpl" data-id="${t.id}"><span class="t"><b>${esc(t.name)}</b><span>${t.items.length} ejercicios · ${esc([...new Set(t.items.map(p => p.m))].join(', '))}</span></span><span class="go">›</span></button>`).join('')}</div>`;
   $('sh-f').innerHTML = '<button class="btn" data-a="closeSheet">Cancelar</button>';
 }
-function openSheet(kind) { st.sheet = kind; ({sched: sheetSched, pick: sheetPick, pplan: sheetPlanSched}[kind] || sheetPlan)(); $('sheet').hidden = false; }
+function openSheet(kind) { st.sheet = kind; ({sched: sheetSched, pick: sheetPick, pplan: sheetPlanSched, share: sheetShare, imp: sheetImp, impText: sheetImpText}[kind] || sheetPlan)(); $('sheet').hidden = false; }
 
 const A = {
   openPlan: () => { st.src = null; openSheet('plan'); }, closeSheet, schedForm: () => { st.src = null; openSheet('sched'); }, schedule,
@@ -953,6 +1001,14 @@ const A = {
   goLive: () => { const r = ses.find(o => o.t0) || cur(); if (r) go({tab: 'cal', open: r.id, day: r.date, month: r.date.slice(0, 7)}); },
   assignTpl: () => openSheet('pick'),
   tplTab: d => go({tplView: d.n}),
+  tplShare: d => { st.shareId = d.id; openSheet('share'); },
+  shNative: async () => { const t = tpls.find(x => x.id === st.shareId); if (!t) return; try { await navigator.share({title: 'Entreno de Valhalla: ' + t.name, text: shareMsg(t)}); } catch (e) {} },
+  shCopy: async () => { const t = tpls.find(x => x.id === st.shareId); if (!t) return; try { await navigator.clipboard.writeText(tplLink(t)); toast('Enlace copiado'); } catch (e) { toast('No se pudo copiar'); } },
+  impOpen: () => openSheet('impText'),
+  impPaste: async () => { try { $('imp-txt').value = await navigator.clipboard.readText(); A.impGo(); } catch (e) { toast('Mantén pulsado el recuadro y elige Pegar'); } },
+  impGo: () => { const o = decodeTpl($('imp-txt').value); if (!o) return toast('Ese texto no contiene un entreno de Valhalla'); st.imp = o; openSheet('imp'); },
+  impCopy: async () => { try { await navigator.clipboard.writeText(tplLink(st.imp)); toast('Copiado. Ahora abre Valhalla'); } catch (e) { toast('No se pudo copiar'); } },
+  impSave: () => { if (!st.imp) return; tpls.push({id: uid(), ...st.imp}); st.imp = null; save(); closeSheet(); toast('Entreno importado'); go({tab: 'tpl', tplView: 'mine'}); },
   goTab: d => go({tab: d.n}), goPlans: () => go({tab: 'tpl', tplView: 'plans'}), goBody: () => go({tab: 'prog', pv: 'body'}), pv: d => go({pv: d.n}),
   hoyDay: d => go({tab: 'cal', open: null, day: d.d, month: d.d.slice(0, 7)}),
   pickToday: () => { st.day = today(); st.month = today().slice(0, 7); openSheet('pick'); },
@@ -1055,7 +1111,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet'
 
 addEventListener('claude:export', e => e.detail.setRows('#view', EX.flatMap(x => x.vars.map(v => ({'Músculo': x.m, 'Material': MAT[x.mat].n, 'Ejercicio': x.name, 'Variante': v})))));
 
-const start = d => { if (d && d.st) { Object.assign(st, d.st, {sheet: null}); $('q').value = st.q || ''; $('qx').hidden = !st.q; } render(); };
+const start = d => { if (d && d.st) { Object.assign(st, d.st, {sheet: null}); $('q').value = st.q || ''; $('qx').hidden = !st.q; }
+  const inc = /[#&]e=/.test(location.hash) && decodeTpl(location.hash);
+  if (inc) { st.tab = 'tpl'; st.tplView = 'mine'; st.imp = inc; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+  render(); if (inc) openSheet('imp'); };
 // Frase motivadora al abrir la app (3 segundos o toque para saltar)
 {
   const sp = $('splash'), F = window.FRASES || [];

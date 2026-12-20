@@ -6,7 +6,7 @@ const S = (name, items) => ({name, type: 'norm', items});
 const C = (name, rounds, restEx, restRound, items) => ({name, type: 'circ', rounds, restEx, restRound, items});
 const P = (id, mat, lvl, name, dias, semanas, wd, desc, prog, fases, ses) => ({id, mat, lvl, name, dias, semanas, wd, desc, prog, fases, ses});
 
-window.PLAN_MATS = ['Sin material', 'Calistenia', 'Mancuernas', 'Gimnasio', 'Bandas', 'Kettlebell', 'Cardio'];
+window.PLAN_MATS = ['Sin material', 'Calistenia', 'Mancuernas', 'Gimnasio', 'Bandas', 'Kettlebell', 'Cardio', 'Pilates'];
 window.PLAN_LVLS = ['Principiante', 'Intermedio', 'Avanzado'];
 
 window.PLANES = [
@@ -293,6 +293,47 @@ P('car-3b', 'Cardio', 3, 'Cardio avanzado: media maratón', 5, 12, [1, 2, 4, 5, 
   'Preparación de 12 semanas para media maratón si ya corres 10 km con soltura.',
   ['La tirada larga sube 10 minutos cada dos semanas hasta 1 h 45 min.', 'Series y cuestas en días no consecutivos.', 'Semanas 11-12: reduce volumen antes de la carrera.'],
   [[1, 12, 0]],
-  [S('Series', ['ext|Running|Rodaje suave|1|15', 'ext|Running|Series|1|30']), S('Rodaje', ['ext|Running|Rodaje suave|1|45']), S('Cuestas', ['ext|Running|Cuestas|1|40']), S('Rodaje', ['ext|Running|Carrera continua|1|50']), S('Tirada larga', ['ext|Running|Tirada larga|1|80'])])
+  [S('Series', ['ext|Running|Rodaje suave|1|15', 'ext|Running|Series|1|30']), S('Rodaje', ['ext|Running|Rodaje suave|1|45']), S('Cuestas', ['ext|Running|Cuestas|1|40']), S('Rodaje', ['ext|Running|Carrera continua|1|50']), S('Tirada larga', ['ext|Running|Tirada larga|1|80'])]),
+/* ---------------- PILATES ---------------- */
+P('pil-1a', 'Pilates', 1, 'Pilates esencial en esterilla', 3, 6, [1, 3, 5],
+  'Introducción al pilates de suelo: respiración, centro activo y columna móvil. Solo necesitas una esterilla.',
+  ['Semanas 1-2: movimientos lentos y pocas repeticiones, cuida la respiración.', 'Semanas 3-4: +1 serie por ejercicio.', 'Semanas 5-6: pasa a las variantes clásicas (Hundred con piernas a 45°, roll up sin ayuda).'],
+  [[1, 2, 0], [3, 6, 1]],
+  [S('Centro y respiración', ['sin|Pelvic curl (articular columna)|Clásico|2|8', 'sin|The Hundred (los cien)|Piernas en mesa|1|50', 'sin|Roll up (enrollar columna)|Rodillas flexionadas|2|6', 'sin|Círculos con una pierna|Pequeños|2|6', 'sin|Estiramiento de una pierna|Cabeza apoyada|2|8', 'sin|Postura del niño|Clásica|1|30 s']),
+   S('Columna y cadera', ['sin|Gato-vaca|Clásico|2|8', 'sin|Puente de hombros|Bilateral|2|10', 'sin|Almeja (clam)|Clásica|2|12', 'sin|Patada lateral tumbado|Delante y atrás|2|10', 'sin|Cisne (swan)|Preparación en antebrazos|2|6', 'sin|Estiramiento de columna hacia delante|Piernas abiertas|2|6'])]),
+P('pil-1b', 'Pilates', 1, 'Pilates suave para la espalda', 2, 6, [2, 4],
+  'Dos sesiones tranquilas para ganar movilidad y fuerza en la espalda y el abdomen profundo. Para días de oficina y mucho sofá.',
+  ['Semanas 1-3: rango cómodo y sin dolor.', 'Semanas 4-6: +1 serie y algo más de rango en cada ejercicio.'],
+  [[1, 3, 0], [4, 6, 1]],
+  [S('Movilidad', ['sin|Gato-vaca|Con círculos|2|8', 'sin|Pelvic curl (articular columna)|Clásico|2|8', 'sin|Giro de columna (spine twist)|Sentado|2|6', 'sin|Sirena (mermaid)|Sentada|2|5', 'sin|Postura del niño|Con brazos a un lado|2|30 s']),
+   S('Fortalece', ['sin|Estiramiento de una pierna|Cabeza apoyada|2|8', 'sin|Natación pilates (swimming)|Lento|2|20 s', 'sin|Puente de hombros|Bilateral|2|10', 'sin|Side bend (plancha lateral pilates)|Rodilla apoyada|2|20 s', 'sin|Leg pull front (plancha pilates)|Antebrazos|2|20 s'])]),
+P('pil-2a', 'Pilates', 2, 'Pilates clásico intermedio', 3, 8, [1, 3, 5],
+  'Secuencias del repertorio clásico de suelo, con más ritmo y control. Si llevas unos meses haciendo pilates.',
+  ['Semanas 1-3: 2 series de cada ejercicio.', 'Semanas 4-8: +1 serie; enlaza los ejercicios sin pausas largas.'],
+  [[1, 3, 0], [4, 8, 1]],
+  [S('Serie abdominal', ['sin|The Hundred (los cien)|Piernas extendidas a 45°|1|100', 'sin|Roll up (enrollar columna)|Clásico|2|8', 'sin|Rodar como una pelota|Clásico|2|8', 'sin|Estiramiento de una pierna|Clásico|2|10', 'sin|Estiramiento de dos piernas|Clásico|2|8', 'sin|Tijeras pilates|Pierna recta|2|10', 'sin|Criss-cross|Clásico|2|10']),
+   S('Extensión y lateral', ['sin|Cisne (swan)|Completo|2|6', 'sin|Natación pilates (swimming)|Rápido|2|30 s', 'sin|Patada lateral tumbado|Arriba y abajo|2|10', 'sin|Patada lateral tumbado|Círculos|2|8', 'sin|Side bend (plancha lateral pilates)|Completa|2|5', 'sin|Sierra (saw)|Clásica|2|6']),
+   S('Cuerpo completo', ['sin|Pelvic curl (articular columna)|Con brazos por encima|2|8', 'sin|Puente de hombros|Con pierna extendida|2|6', 'sin|Teaser|Preparación con una pierna|2|5', 'sin|Leg pull front (plancha pilates)|Manos|2|30 s', 'sin|Flexión pilates|Con rodillas|2|6', 'sin|Sirena (mermaid)|Con giro|2|5'])]),
+P('pil-2b', 'Pilates', 2, 'Pilates con accesorios', 3, 8, [1, 3, 5],
+  'Aro, pelota pequeña, banda y fitball para dar más resistencia y variedad al trabajo de suelo.',
+  ['Semanas 1-4: 2 series.', 'Semanas 5-8: +1 serie o banda más dura.'],
+  [[1, 4, 0], [5, 8, 1]],
+  [S('Aro y pelota', ['pil|Pilates con pelota pequeña|Hundred con pelota|1|100', 'pil|Pilates con pelota pequeña|Puente apretando la pelota|2|12', 'pil|Pilates con aro|Aductores sentado|2|12', 'pil|Pilates con aro|Presión de pecho|2|12', 'pil|Pilates con aro|Patada lateral con aro|2|10', 'sin|Criss-cross|Lento con pausa|2|10']),
+   S('Banda', ['ban|Pilates con banda|Roll up asistido|2|8', 'ban|Pilates con banda|Patada de pierna tumbado|2|10', 'ban|Pilates con banda|Remo sentado|2|12', 'ban|Pilates con banda|Círculos de brazos|2|10', 'sin|Almeja (clam)|Con elevación de pie|2|12']),
+   S('Fitball', ['pil|Pilates con fitball|Puente|2|12', 'pil|Pilates con fitball|Crunch|2|12', 'pil|Pilates con fitball|Roll out|2|8', 'pil|Pilates con fitball|Plancha|2|30 s', 'sin|Natación pilates (swimming)|Lento|2|30 s'])]),
+P('pil-3a', 'Pilates', 3, 'Pilates avanzado: repertorio completo', 4, 8, [1, 2, 4, 5],
+  'Repertorio clásico avanzado con transiciones fluidas. Para quien domina el centro y los ejercicios intermedios.',
+  ['Semanas 1-3: 2 series con control máximo.', 'Semanas 4-8: 3 series; haz la sesión seguida, sin pausas entre ejercicios.'],
+  [[1, 3, 0], [4, 8, 1]],
+  [S('Clásico A', ['sin|The Hundred (los cien)|Piernas bajas|1|100', 'sin|Roll up (enrollar columna)|Clásico|2|10', 'sin|Círculos con una pierna|Amplios|2|8', 'sin|Rodar como una pelota|Con pausa en equilibrio|2|8', 'sin|Estiramiento de dos piernas|Brazos por encima de la cabeza|2|10', 'sin|Teaser|Completo|2|5', 'sin|Foca (seal)|Clásica|2|8']),
+   S('Clásico B', ['sin|Cisne (swan)|Con balanceo|2|6', 'sin|Natación pilates (swimming)|Rápido|2|40 s', 'sin|Leg pull front (plancha pilates)|Con elevación de pierna|2|8', 'sin|Side bend (plancha lateral pilates)|Con giro|2|6', 'sin|Patada lateral tumbado|Bicicleta|2|8', 'sin|Flexión pilates|Completa|2|8']),
+   S('Columna', ['sin|Pelvic curl (articular columna)|Con brazos por encima|2|10', 'sin|Puente de hombros|Con patada|2|8', 'sin|Sierra (saw)|Con respiración extra|2|8', 'sin|Giro de columna (spine twist)|Con brazos en cruz|2|8', 'sin|Sirena (mermaid)|Con giro|2|6', 'sin|Estiramiento de columna hacia delante|Piernas juntas|2|8']),
+   S('Core intenso', ['sin|Tijeras pilates|Bajas alternas|3|16', 'sin|Criss-cross|Clásico|3|16', 'sin|Teaser|Completo|3|6', 'sin|Estiramiento de una pierna|Clásico|3|16', 'sin|Leg pull front (plancha pilates)|Con elevación de pierna|3|10'])]),
+P('pil-3b', 'Pilates', 3, 'Pilates en circuito', 3, 8, [1, 3, 5],
+  'Circuitos de pilates a ritmo alto que suben pulsaciones sin impacto.',
+  ['Semanas 1-3: 3 vueltas.', 'Semanas 4-6: 4 vueltas.', 'Semanas 7-8: 5 vueltas.'],
+  [[1, 3, 0], [4, 6, 1], [7, 8, 2]],
+  [C('Circuito core', 3, 10, 60, ['sin|The Hundred (los cien)|Piernas extendidas a 45°|1|50', 'sin|Estiramiento de dos piernas|Clásico|1|10', 'sin|Criss-cross|Clásico|1|16', 'sin|Teaser|Rodillas flexionadas|1|6', 'sin|Leg pull front (plancha pilates)|Manos|1|30 s']),
+   C('Circuito cuerpo completo', 3, 10, 60, ['sin|Puente de hombros|Con patada|1|8', 'sin|Patada lateral tumbado|Bicicleta|1|8', 'sin|Natación pilates (swimming)|Rápido|1|30 s', 'sin|Side bend (plancha lateral pilates)|Completa|1|6', 'sin|Flexión pilates|Completa|1|8', 'sin|Rodar como una pelota|Clásico|1|8'])]),
 ];
 })();
