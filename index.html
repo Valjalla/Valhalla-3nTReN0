@@ -272,6 +272,9 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .lat{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin-right:2px;background:var(--bg);border:1px solid var(--line)}.lat.u{color:light-dark(#8a4b00,#f0a73a);border-color:currentColor}.lat.b{color:light-dark(var(--acc),#6fe0ad);border-color:currentColor}
 .vchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .vchip{min-height:36px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--acc) 55%,var(--line));background:var(--bg);color:light-dark(var(--acc),#6fe0ad);padding:0 12px;font-weight:600;font-size:14px}
+.dif{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin-right:2px;border:1px solid}.dif.r{color:light-dark(#1d6fb8,#7ab8f0);border-color:currentColor}.dif.p{color:light-dark(#b3261e,#f28b82);border-color:currentColor}
+.difh{margin:14px 0 6px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}.difh.r{color:light-dark(#1d6fb8,#7ab8f0)}.difh.p{color:light-dark(#b3261e,#f28b82)}
+.vchip.r::after{content:' ↓';color:light-dark(#1d6fb8,#7ab8f0)}.vchip.p::after{content:' ↑';color:light-dark(#b3261e,#f28b82)}.vchip.on::after{color:#fff}
 .vchip.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .sets.uni{grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 44px 44px}.sets.uni .n{font-size:16px;text-align:left}
 .sd{display:block;font-family:Inter,sans-serif;font-size:11px;font-weight:700;color:light-dark(#8a4b00,#f0a73a);line-height:1.1}.crow small .sd{display:inline}
@@ -351,6 +354,17 @@ const UNI_EX = /zancad|búlgara|step-up|pistol|shrimp|cosaca|maleta|concentrado|
 const UNI_V = /unilateral|una pierna|una mano|un brazo|altern|maleta|arquero|pistol|con pierna extendida|con patada|con elevación de pierna|kroc|tres apoyos|meadows|curtsy|cruzad|derecha|izquierda|pie en silla|desde step|desde disco|lateral \(abducción\)/i;
 const BI_V = /bilateral|dos manos|dos kettlebells|simultáneo|doble/i;
 EX.forEach(e => { e.lat = e.vars.map(v => e.m === 'Cardio' ? '' : BI_V.test(v) ? 'b' : (UNI_V.test(v) || UNI_EX.test(e.name)) ? 'u' : 'b'); });
+// dificultad de cada variante dentro de su ejercicio: -1 regresión (más fácil), 0 base, 1 progresión (más difícil)
+const DIF_REG = /asistid|rodillas apoyadas|con rodillas$|rodilla apoyada|^rodillas$|parcial|sin flexión|^lentos?$|manos elevadas|con apoyo|sin peso|a una silla|al banco|negativ|contra la pared|en pared|rango corto|pulsos|piernas flexionadas|rodillas flexionadas|preparación|cabeza apoyada|piernas en mesa|ayuda|ritmo suave|ritmo muy suave|^caminar|paseo|andando|sin impacto|^básico|técnica|pequeños|^tuck|desde banco|ruta llana|rodaje suave|trote suave|isométric/i, DIF_PROG = /lastre|explosiv|con salto|saltando|arquero|déficit|una y media|1½|tempo|palmada|una pierna|una mano|pistol|^complet|extendid|piernas rectas|con elevación|con toque|spiderman|rkc|bottom-up|overhead|zercher|intervalos|sprint|hiit|tabata|cuesta|doble salto|ondas dobles|doble rack|^series|fartlek|con giro|amplios|bajas|con alcance|kroc|cheat|con mochila|tirada larga|rápid|desnivel|explosivas|subidas|bajadas|con peso|en anillas|ondas dobles|^cruzado$|de dos en dos|muscle|con pausa abajo|bulgar/i;
+const DIF_BWREG = /inclinad|bilateral|de rodillas|apoyado en/i, DIF_BWPROG = /declinad|pies elevados|unilateral|45°/i
+const DIF_BW = new Set(['sin', 'cal', 'trx', 'pil']);
+EX.forEach(e => { e.dif = e.vars.map(v => { let r = DIF_REG.test(v), p = DIF_PROG.test(v);
+  if (DIF_BW.has(e.mat)) { if (DIF_BWREG.test(v)) r = true; if (DIF_BWPROG.test(v)) p = true; }
+  if (/rollout|rueda|pallof|plancha|fallout/i.test(e.name) && /de rodillas/i.test(v)) r = true;
+  if (/pino|sissy|handstand/i.test(e.name) && /libre/i.test(v)) p = true;
+  return r && !p ? -1 : p && !r ? 1 : 0; }); });
+const DIFN = {'-1': 'Regresión', 0: 'Base', 1: 'Progresión'}, DIFH = {'-1': '↓ Regresiones · más fácil', 0: 'Base', 1: '↑ Progresiones · más difícil'};
+const difTag = d => d ? `<span class="dif ${d < 0 ? 'r' : 'p'}">${d < 0 ? '↓' : '↑'} ${DIFN[d]}</span> ` : '';
 const exHas = e => !st.lat || e.lat.includes(st.lat);
 const LATN = {b: 'Bilateral', u: 'Unilateral'};
 // Ejercicios unilaterales (un lado cada vez): se apuntan las series de cada lado por separado
@@ -453,7 +467,7 @@ function viewEj(v) {
     const t2 = targetSes();
     v.innerHTML = ban + latSeg() + `<h2 class="ask">Resultados</h2><p class="sub">${total} ${total === 1 ? 'ejercicio' : 'ejercicios'} en toda la base${st.lat ? ' con variante ' + LATN[st.lat].toLowerCase() + ' · <button class="btn" style="min-height:32px;padding:0 10px" data-a="lat" data-n="">Quitar filtro</button>' : ''}. Toca una variante para añadirla ${t2 ? 'a la sesión' : 'a tu rutina'}.</p>`
       + (hits.length ? `<div class="list">${hits.map(({e, vi}) => `<div class="tpl" style="margin:0"><button class="row" style="border:0;padding:0;background:none;min-height:0" data-hit="${e.id}">${thumb(e.id)}<span class="t"><b>${esc(e.name)}</b><span>${esc(e.m)} · ${esc(MAT[e.mat].n)}</span></span><span class="go">›</span></button>
-        <div class="vchips">${vi.map(i => { const on = inList(e.id, e.vars[i]); return `<button class="vchip ${on ? 'on' : ''}" data-qadd="${e.id}:${i}" aria-pressed="${on}">${on ? '✓' : '+'} ${esc(e.vars[i])}</button>`; }).join('')}</div></div>`).join('')}</div>`
+        <div class="vchips">${[...vi].sort((a, b) => e.dif[a] - e.dif[b] || a - b).map(i => { const on = inList(e.id, e.vars[i]); return `<button class="vchip ${on ? 'on' : ''} ${e.dif[i] < 0 ? 'r' : e.dif[i] > 0 ? 'p' : ''}" title="${DIFN[e.dif[i]]}" data-qadd="${e.id}:${i}" aria-pressed="${on}">${on ? '✓' : '+'} ${esc(e.vars[i])}</button>`; }).join('')}</div></div>`).join('')}</div>`
         : `<p class="empty">No hay ejercicios que coincidan con “${esc(st.q)}”. Prueba con menos palabras.</p>`);
     return;
   }
@@ -477,8 +491,9 @@ function viewEj(v) {
     ${e.img ? `<div class="media" data-zoom="${e.id}" role="button" aria-label="${esc(e.name)}: ampliar posición inicial y final" style="background-image:url('${imgSrc(e.id)}')"><span class="tag">Inicio y final del movimiento</span><span class="zh">⤢ Ampliar</span></div>` : ''}
     <h2 class="ask">Elige la variante</h2><p class="sub">${t ? 'Se añaden a la sesión seleccionada.' : 'Se añaden a tu rutina, que luego programas en el calendario.'}</p>
     ${e.lat.some(Boolean) && new Set(e.lat).size > 1 ? latSeg() : ''}
-    <div class="list">${e.vars.map((vr, i) => { const on = inList(e.id, vr); if (st.lat && e.lat[i] && e.lat[i] !== st.lat && new Set(e.lat).size > 1) return '';
-      return `<div class="row"><span class="t"><b>${esc(vr)}</b><span>${e.lat[i] && !norm(vr).includes(norm(LATN[e.lat[i]])) ? `<span class="lat ${e.lat[i]}">${LATN[e.lat[i]]}</span> ` : ''}${esc(e.name)}</span></span><button class="btn ${on ? 'ok' : 'p'}" data-add="${i}" aria-pressed="${on}">${on ? '✓ Añadido' : '+ Añadir'}</button></div>`; }).join('')}</div>
+    ${new Set(e.dif).size > 1 ? '<p class="note" style="margin:0 0 6px">Ordenadas de más fácil a más difícil: las regresiones simplifican el ejercicio y las progresiones lo complican.</p>' : ''}<div class="list">${e.vars.map((vr, i) => i).filter(i => !(st.lat && e.lat[i] && e.lat[i] !== st.lat && new Set(e.lat).size > 1)).sort((a, b) => e.dif[a] - e.dif[b] || a - b).map((i, k, arr) => { const vr = e.vars[i], on = inList(e.id, vr); if (st.lat && e.lat[i] && e.lat[i] !== st.lat && new Set(e.lat).size > 1) return '';
+      const hd = new Set(e.dif).size > 1 && (k === 0 || e.dif[arr[k - 1]] !== e.dif[i]) ? `<p class="difh ${e.dif[i] < 0 ? 'r' : e.dif[i] > 0 ? 'p' : ''}">${DIFH[e.dif[i]]}</p>` : '';
+      return hd + `<div class="row"><span class="t"><b>${esc(vr)}</b><span>${difTag(e.dif[i])}${e.lat[i] && !norm(vr).includes(norm(LATN[e.lat[i]])) ? `<span class="lat ${e.lat[i]}">${LATN[e.lat[i]]}</span> ` : ''}${esc(e.name)}</span></span><button class="btn ${on ? 'ok' : 'p'}" data-add="${i}" aria-pressed="${on}">${on ? '✓ Añadido' : '+ Añadir'}</button></div>`; }).join('')}</div>
     ${videoBlock(e)}`;
   }
 }

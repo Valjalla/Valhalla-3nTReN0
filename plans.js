@@ -6,7 +6,7 @@ const S = (name, items) => ({name, type: 'norm', items});
 const C = (name, rounds, restEx, restRound, items) => ({name, type: 'circ', rounds, restEx, restRound, items});
 const P = (id, mat, lvl, name, dias, semanas, wd, desc, prog, fases, ses) => ({id, mat, lvl, name, dias, semanas, wd, desc, prog, fases, ses});
 
-window.PLAN_MATS = ['Sin material', 'Calistenia', 'Mancuernas', 'Gimnasio', 'Bandas', 'Kettlebell', 'Cardio', 'Pilates'];
+window.PLAN_MATS = ['Sin material', 'Calistenia', 'Mancuernas', 'Gimnasio', 'Bandas', 'Kettlebell', 'Musculación + cardio', 'Cardio', 'Pilates'];
 window.PLAN_LVLS = ['Principiante', 'Intermedio', 'Avanzado'];
 
 window.PLANES = [
@@ -547,13 +547,76 @@ P('pil-2c', 'Pilates', 2, "Pilates: circuito fullbody intermedio", 3, 8, [1, 3, 
   [[1, 3, 0], [4, 8, 1]],
   [C("Fullbody A", 3, 20, 90, ["sin|Pelvic curl (articular columna)|Clásico|1|8", "sin|Flexión pilates|Completa|1|6", "sin|Patada lateral tumbado|Arriba y abajo|1|10", "sin|Natación pilates (swimming)|Rápido|1|30 s", "sin|Estiramiento de dos piernas|Clásico|1|8", "sin|Side bend (plancha lateral pilates)|Completa|1|5", "sin|Sierra (saw)|Clásica|1|6"]),
    C("Fullbody B", 3, 20, 90, ["sin|Puente de hombros|Con pierna extendida|1|6", "sin|Leg pull front (plancha pilates)|Manos|1|30 s", "sin|Almeja (clam)|Con elevación de pie|1|12", "sin|Cisne (swan)|Completo|1|6", "sin|Criss-cross|Clásico|1|10", "sin|Giro de columna (spine twist)|Sentado|1|6"])]),
+/* ---------------- MUSCULACIÓN + CARDIO ---------------- */
+P('mix-c1', 'Musculación + cardio', 1, 'Casa: fuerza y cardio suave', 3, 6, [1, 3, 5],
+  'Cada sesión empieza con fuerza de cuerpo completo y termina con un bloque corto de cardio sin impacto. Primero la fuerza, que es lo que más técnica pide, y el cardio al final para no llegar cansado a los ejercicios de fuerza.',
+  ['Semanas 1-2: 2 series de fuerza y 6 min de cardio.', 'Semanas 3-4: +1 serie de fuerza.', 'Semanas 5-6: alarga el cardio a 10 min o pasa a jumping jacks clásicos.'],
+  [[1, 2, 0], [3, 6, 1]],
+  [S('Fuerza + cardio A', ['sin|Sentadilla|A una silla (box squat)|2|12', 'sin|Flexiones|Inclinadas (manos elevadas)|2|8', 'sin|Remo bajo mesa|Rodillas flexionadas|2|8', 'sin|Puente de glúteo|Bilateral|2|12', 'sin|Dead bug|Clásico|2|8', 'sin|Jumping jacks|Sin impacto|1|3', 'sin|Skipping|Talones al glúteo|1|3']),
+   S('Fuerza + cardio B', ['sin|Zancadas|Hacia atrás|2|8', 'sin|Flexiones|Con rodillas apoyadas|2|10', 'sin|Deslizamientos dorsales con toalla|Bilateral|2|8', 'sin|Hip thrust en sofá o banco|Bilateral|2|12', 'sin|Plancha|Frontal|2|20 s', 'sin|Subir escaleras|Andando|1|6'])]),
+P('mix-c2', 'Musculación + cardio', 2, 'Casa: mancuernas y comba', 4, 8, [1, 2, 4, 5],
+  'Dos días de fuerza con mancuernas que acaban con un HIIT corto, y dos días de cardio con comba y core. Los días de fuerza alternan torso y pierna para que cada zona descanse.',
+  ['Semanas 1-3: 3 series y HIIT de 6 min.', 'Semanas 4-6: +1 serie; el HIIT pasa a 8 min.', 'Semanas 7-8: comba con doble salto en los intervalos.'],
+  [[1, 3, 0], [4, 8, 1]],
+  [S('Torso + HIIT', ['man|Press con mancuernas|Plano|3|10', 'man|Remo con mancuerna|Bilateral en banco inclinado|3|10', 'man|Press de hombros|Sentado|3|10', 'man|Curl con mancuernas|Alterno|2|12', 'sin|Burpees|Sin flexión|1|3', 'sin|Escaladores (mountain climbers)|Clásicos|3|30 s']),
+   S('Comba y core', ['acc|Comba|Básico|3|4', 'sin|Plancha|Con toque de hombro|3|30 s', 'acc|Comba|Alterno|2|3', 'sin|Hollow body|Isométrico|3|20 s', 'sin|Skipping|Rodillas altas|2|2']),
+   S('Pierna + HIIT', ['man|Sentadilla goblet|Normal|3|12', 'man|Peso muerto rumano con mancuernas|Bilateral|3|10', 'man|Zancadas con mancuernas|Hacia atrás|3|8', 'man|Hip thrust con mancuerna|Bilateral|3|12', 'sin|Jumping jacks|Clásicos|1|3', 'sin|Sentadilla|Con salto|2|15'])]),
+P('mix-c3', 'Musculación + cardio', 3, 'Casa: híbrido en circuito', 4, 8, [1, 2, 4, 5],
+  'Circuitos que intercalan un ejercicio de fuerza y una estación de cardio. El cardio hace de descanso activo para el músculo que acabas de trabajar, y el orden alterna pierna, empuje y tirón.',
+  ['Semanas 1-4: 4 vueltas.', 'Semanas 5-8: 5 vueltas o comba con doble salto.', 'Alterna el circuito A y el B.'],
+  [[1, 4, 0], [5, 8, 1]],
+  [C('Híbrido A', 4, 15, 90, ['man|Sentadilla goblet|Con pausa|1|12', 'acc|Comba|Básico|1|1', 'man|Press con mancuernas|Plano|1|10', 'sin|Burpees|Clásicos|1|1', 'man|Remo con mancuerna|Kroc row|1|10', 'sin|Escaladores (mountain climbers)|Cruzados|1|40 s']),
+   C('Híbrido B', 4, 15, 90, ['man|Zancadas con mancuernas|Hacia atrás|1|10', 'acc|Comba|Doble salto|1|1', 'man|Press de hombros|Arnold|1|10', 'sin|Sentadilla|Con salto|1|15', 'man|Peso muerto rumano con mancuernas|Bilateral|1|12', 'sin|Skipping|Rodillas altas|1|1'])]),
+P('mix-g1', 'Musculación + cardio', 1, 'Gimnasio: máquinas y cardio', 3, 6, [1, 3, 5],
+  'Circuito de máquinas guiadas para aprender a moverte con seguridad y cardio suave al final en bici o elíptica.',
+  ['Semanas 1-2: 2 series y 15 min de cardio suave.', 'Semanas 3-4: +1 serie.', 'Semanas 5-6: 20 min de cardio, ritmo continuo.'],
+  [[1, 2, 0], [3, 6, 1]],
+  [S('Máquinas + bici', ['maq|Prensa de piernas|45°|2|12', 'maq|Press de pecho en máquina|Plano sentado|2|12', 'maq|Remo en máquina|Con apoyo en pecho|2|12', 'maq|Curl femoral tumbado|Bilateral|2|12', 'maq|Press de hombros en máquina|Neutro|2|12', 'maq|Bici estática|Ritmo suave|1|15']),
+   S('Máquinas + elíptica', ['maq|Prensa de piernas|Horizontal|2|12', 'pol|Jalón al pecho|Prono abierto|2|12', 'maq|Press de pecho en máquina|Convergente|2|12', 'pol|Face pull|Cuerda alta|2|15', 'maq|Elíptica|Continua|1|15'])]),
+P('mix-g2', 'Musculación + cardio', 2, 'Gimnasio: torso, pierna y cardio', 4, 8, [1, 2, 4, 5],
+  'Dos días de fuerza (torso y pierna) con un final de intervalos y dos días de cardio con trabajo de core. Después del día de pierna el cardio es en elíptica o remo, de bajo impacto.',
+  ['Semanas 1-3: 3 series de 8-12.', 'Semanas 4-6: +1 serie en los dos primeros ejercicios.', 'Semanas 7-8: cardio de 35 min o intervalos más largos.'],
+  [[1, 3, 0], [4, 8, 1]],
+  [S('Torso + intervalos', ['bar|Press banca|Plano|3|8', 'pol|Jalón al pecho|Neutro estrecho (triángulo)|3|10', 'man|Press de hombros|Sentado|3|10', 'maq|Remo en máquina|Agarre neutro|3|10', 'pol|Extensión en polea alta|Cuerda|2|12', 'maq|Cinta de correr|Intervalos (HIIT)|1|10']),
+   S('Cardio + core A', ['maq|Remo ergómetro|Continuo|1|20', 'sin|Plancha|Frontal|3|40 s', 'maq|Bici estática|Ritmo continuo|1|10', 'sin|Dead bug|Con pausa|3|10']),
+   S('Pierna + cardio suave', ['bar|Sentadilla|Trasera barra alta|3|8', 'bar|Peso muerto rumano|Normal|3|10', 'maq|Prensa de piernas|45°|3|12', 'maq|Curl femoral tumbado|Bilateral|3|12', 'maq|Elíptica|Continua|1|12']),
+   S('Cardio + core B', ['maq|Cinta de correr|Caminar en inclinación|1|25', 'sin|Plancha|Lateral|3|30 s', 'sin|Hollow body|Isométrico|3|20 s'])]),
+P('mix-g3', 'Musculación + cardio', 3, 'Gimnasio: híbrido avanzado', 5, 8, [1, 2, 3, 5, 6],
+  'Fuerza pesada en los ejercicios básicos, con finales metabólicos y un día de intervalos de alta intensidad. Los días pesados ponen la fuerza antes del cardio para no perder rendimiento.',
+  ['Semanas 1-4: 4 series en los básicos.', 'Semanas 5-8: +1 serie y sprints más largos.', 'Si duermes poco o vas muy cargado, cambia el día de intervalos por cardio suave.'],
+  [[1, 4, 0], [5, 8, 1]],
+  [S('Empuje pesado + air bike', ['bar|Press banca|Plano|4|6', 'bar|Press militar|De pie|4|6', 'cal|Fondos en paralelas (tríceps)|Con lastre|3|8', 'pol|Extensión en polea alta|Cuerda|3|12', 'maq|Air bike|Sprints|1|8']),
+   S('Pierna pesada + remo', ['bar|Sentadilla|Trasera barra baja|4|5', 'bar|Peso muerto rumano|Normal|4|8', 'bar|Hip thrust|Normal|3|10', 'maq|Curl femoral tumbado|Bilateral|3|10', 'maq|Remo ergómetro|Intervalos|1|8']),
+   S('Intervalos', ['maq|Cinta de correr|Cuestas|1|20', 'maq|Air bike|Tabata|1|4', 'sin|Escaladores (mountain climbers)|Cruzados|3|40 s']),
+   S('Tirón pesado + escaladora', ['bar|Peso muerto|Convencional|4|5', 'cal|Dominadas|Con lastre|4|6', 'bar|Remo con barra|Pendlay|3|8', 'pol|Face pull|Cuerda alta|3|15', 'maq|Escaladora|Intervalos|1|10'])]),
+P('mix-e1', 'Musculación + cardio', 1, 'Aire libre: caminar y fuerza en el parque', 3, 6, [1, 3, 5],
+  'Marcha rápida para calentar y activar el corazón, y fuerza con tu peso en un banco del parque. Ideal para empezar sin gimnasio.',
+  ['Semanas 1-2: 20 min de marcha y 2 series.', 'Semanas 3-4: +1 serie.', 'Semanas 5-6: mete tramos de trote suave en la marcha.'],
+  [[1, 2, 0], [3, 6, 1]],
+  [S('Marcha + parque', ['ext|Caminar|Marcha rápida|1|20', 'sin|Sentadilla|A una silla (box squat)|2|12', 'sin|Flexiones|Inclinadas (manos elevadas)|2|8', 'sin|Step-up en escalón|Frontal|2|8', 'cal|Remo invertido (australianas)|Prono|2|8', 'sin|Plancha|Frontal|2|20 s'])]),
+P('mix-e2', 'Musculación + cardio', 2, 'Aire libre: carrera y calistenia', 4, 8, [1, 2, 4, 5],
+  'Dos días de carrera (rodaje y series) y dos de calistenia en el parque. Las series de carrera van en días distintos de la pierna para que llegues fresco.',
+  ['Semanas 1-3: rodaje de 25 min y 3 series de calistenia.', 'Semanas 4-6: rodaje de 30 min; +1 serie.', 'Semanas 7-8: series de carrera más largas o fartlek.'],
+  [[1, 3, 0], [4, 8, 1]],
+  [S('Calistenia torso', ['cal|Dominadas|Asistidas con banda|3|6', 'cal|Fondos en paralelas (pecho)|Asistidos con banda|3|8', 'cal|Remo invertido (australianas)|Pies elevados|3|10', 'sin|Flexiones|Clásicas|3|12', 'cal|Elevación de piernas colgado|Rodillas|3|10']),
+   S('Rodaje', ['ext|Running|Rodaje suave|1|25', 'sin|Zancadas|Caminando|2|10']),
+   S('Calistenia pierna', ['sin|Sentadilla búlgara|Pie en silla|3|10', 'sin|Zancadas|Hacia atrás|3|10', 'sin|Puente de glúteo|Unilateral|3|10', 'sin|Elevación de talones|Unilateral|3|15', 'sin|Plancha|Con toque de hombro|3|30 s']),
+   S('Series de carrera', ['ext|Running|Carrera continua|1|10', 'ext|Running|Series|1|15', 'ext|Caminar|Marcha rápida|1|5'])]),
+P('mix-e3', 'Musculación + cardio', 3, 'Aire libre: híbrido avanzado', 5, 8, [1, 2, 3, 5, 6],
+  'Calistenia avanzada, cuestas y sprints. Los sprints y las cuestas van separados del día de pierna, y el fartlek sirve de día de volumen aeróbico.',
+  ['Semanas 1-4: 4 series en calistenia y 6 sprints.', 'Semanas 5-8: +1 serie y 8 sprints.', 'Deja al menos un día entre sprints y pierna.'],
+  [[1, 4, 0], [5, 8, 1]],
+  [S('Calistenia empuje y tirón', ['cal|Dominadas|Prono|4|8', 'cal|Fondos en paralelas (tríceps)|Torso vertical|4|10', 'cal|Remo invertido (australianas)|En anillas|3|12', 'sin|Flexiones|Arquero|3|8', 'cal|Elevación de piernas colgado|Piernas rectas|3|10']),
+   S('Cuestas', ['ext|Running|Rodaje suave|1|10', 'ext|Running|Cuestas|1|20', 'ext|Running|Rodaje suave|1|10']),
+   S('Pierna explosiva', ['sin|Sentadilla búlgara|Con salto|4|8', 'sin|Zancadas|Saltando|3|10', 'sin|Peso muerto a una pierna|Con alcance al suelo|3|10', 'sin|Sentadilla|Con salto|3|12', 'sin|Hollow body|Balanceo|3|30 s']),
+   S('Fartlek y sprints', ['ext|Running|Fartlek|1|30', 'ext|Sprints|En cuesta|1|8'])])
 ];
 // Planes de cuerpo completo (fullbody) y orden por tipo y nivel
-const FB = new Set(['sin-1a', 'sin-1b', 'man-1a', 'man-1b', 'gym-1a', 'gym-1b', 'gym-2b', 'ban-1a', 'kb-1a', 'kb-1b', 'kb-2b', 'cal-1a']);
+const FB = new Set(['mix-c1', 'mix-g1', 'mix-e1', 'mix-c3', 'sin-1a', 'sin-1b', 'man-1a', 'man-1b', 'gym-1a', 'gym-1b', 'gym-2b', 'ban-1a', 'kb-1a', 'kb-1b', 'kb-2b', 'cal-1a']);
 window.PLANES.forEach(p => { p.fb = FB.has(p.id) || /-\dc$/.test(p.id) || p.ses.some(x => /fullbody|cuerpo completo/i.test(x.name)); p.circ = p.ses.some(x => x.type === 'circ'); });
 // Filtros: tipo (disc) > material (sub) > nivel
-window.PLAN_DISC = ['Musculación', 'Cardio', 'Pilates'];
-window.PLAN_SUBS = {'Musculación': ['Sin material', 'Calistenia', 'Mancuernas', 'Gimnasio', 'Bandas', 'Kettlebell'], 'Cardio': ['Aire libre', 'Máquinas', 'En casa', 'Mixto'], 'Pilates': ['Sin material', 'Aro', 'Pelota', 'Fitball', 'Banda', 'Varios accesorios']};
+window.PLAN_DISC = ['Musculación', 'Musculación + cardio', 'Cardio', 'Pilates'];
+window.PLAN_SUBS = {'Musculación + cardio': ['En casa', 'Gimnasio', 'Aire libre'], 'Musculación': ['Sin material', 'Calistenia', 'Mancuernas', 'Gimnasio', 'Bandas', 'Kettlebell'], 'Cardio': ['Aire libre', 'Máquinas', 'En casa', 'Mixto'], 'Pilates': ['Sin material', 'Aro', 'Pelota', 'Fitball', 'Banda', 'Varios accesorios']};
 window.PLANES.forEach(p => {
   const its = p.ses.flatMap(x => x.items), mats = new Set(its.map(i => i.split('|')[0]));
   if (p.mat === 'Pilates') {
@@ -563,7 +626,8 @@ window.PLANES.forEach(p => {
   } else if (p.mat === 'Cardio') {
     p.disc = 'Cardio';
     p.sub = [...mats].every(m => m === 'ext') ? 'Aire libre' : [...mats].every(m => m === 'maq') ? 'Máquinas' : [...mats].every(m => m === 'acc' || m === 'sin') ? 'En casa' : 'Mixto';
-  } else { p.disc = 'Musculación'; p.sub = p.mat; }
+  } else if (p.mat === 'Musculación + cardio') { p.disc = p.mat; p.sub = {c: 'En casa', g: 'Gimnasio', e: 'Aire libre'}[p.id[4]]; }
+  else { p.disc = 'Musculación'; p.sub = p.mat; }
 });
 window.PLANES.sort((a, b) => window.PLAN_MATS.indexOf(a.mat) - window.PLAN_MATS.indexOf(b.mat) || a.lvl - b.lvl);
 })();
