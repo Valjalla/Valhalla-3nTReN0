@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="28">
+<meta name="app-version" content="29">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -277,6 +277,10 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .difh{margin:14px 0 6px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}.difh.r{color:light-dark(#1d6fb8,#7ab8f0)}.difh.p{color:light-dark(#b3261e,#f28b82)}
 .vchip.r::after{content:' ↓';color:light-dark(#1d6fb8,#7ab8f0)}.vchip.p::after{content:' ↑';color:light-dark(#b3261e,#f28b82)}.vchip.on::after{color:#fff}
 .btn.bk{min-height:36px;padding:0 12px;font-size:14px;margin:0 0 12px;box-shadow:none}
+.owntag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:0 6px;margin-left:4px;vertical-align:2px;background:var(--acc);color:#fff}
+.ofv{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:center;margin-bottom:6px}.ofv .f{min-width:0}.ofv select.f{width:auto;padding-right:8px}
+@media (max-width:520px){.ofv{grid-template-columns:1fr 1fr auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}.ofv input{grid-column:1/-1}.ofv select.f{width:100%}}
+.ofph{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ofp{display:flex;flex-direction:column;gap:4px;cursor:pointer}.ofp span{aspect-ratio:4/3;border-radius:12px;border:1.5px dashed color-mix(in srgb,var(--acc) 55%,var(--line));background:var(--bg) center/cover no-repeat;display:grid;place-items:center;font-size:28px;color:var(--acc)}.ofp b{font-size:14px;text-align:center}
 .vchip.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .sets.uni{grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 44px 44px}.sets.uni .n{font-size:16px;text-align:left}
 .sd{display:block;font-family:Inter,sans-serif;font-size:11px;font-weight:700;color:light-dark(#8a4b00,#f0a73a);line-height:1.1}.crow small .sd{display:inline}
@@ -365,9 +369,14 @@ EX.forEach(e => { e.dif = e.vars.map(v => { let r = DIF_REG.test(v), p = DIF_PRO
   if (/rollout|rueda|pallof|plancha|fallout/i.test(e.name) && /de rodillas/i.test(v)) r = true;
   if (/pino|sissy|handstand/i.test(e.name) && /libre/i.test(v)) p = true;
   return r && !p ? -1 : p && !r ? 1 : 0; }); });
+// ejercicios creados por el usuario: se suman a la base y funcionan como los demás
+let own = []; try { own = JSON.parse(localStorage.getItem('entreno.propios')) || []; } catch (e) {}
+const ownEx = o => ({id: o.id, m: o.m, mat: o.mat, name: o.name, vars: o.vars.map(v => v.n), lat: o.m === 'Cardio' ? o.vars.map(() => '') : o.vars.map(v => v.l || 'b'), dif: o.vars.map(v => +v.d || 0), foto: o.foto || '', desc: o.desc || '', own: true, hide: !!o.hide});
+own.forEach(o => EX.push(ownEx(o)));
+const saveOwn = () => { try { localStorage.setItem('entreno.propios', JSON.stringify(own)); return true; } catch (e) { toast('No queda espacio en el móvil para guardar las fotos. Prueba sin foto.'); return false; } };
 const DIFN = {'-1': 'Regresión', 0: 'Base', 1: 'Progresión'}, DIFH = {'-1': '↓ Regresiones · más fácil', 0: 'Base', 1: '↑ Progresiones · más difícil'};
 const difTag = d => d ? `<span class="dif ${d < 0 ? 'r' : 'p'}">${d < 0 ? '↓' : '↑'} ${DIFN[d]}</span> ` : '';
-const exHas = e => !st.lat || e.lat.includes(st.lat);
+const exHas = e => !e.hide && (!st.lat || e.lat.includes(st.lat));
 const LATN = {b: 'Bilateral', u: 'Unilateral'};
 // Ejercicios unilaterales (un lado cada vez): se apuntan las series de cada lado por separado
 const UPPER = new Set(['Pecho', 'Espalda', 'Hombros', 'Trapecio', 'Bíceps', 'Tríceps', 'Antebrazo']), LOWER = new Set(['Cuádriceps', 'Isquiotibiales', 'Glúteos', 'Gemelos', 'Aductores']);
@@ -402,7 +411,7 @@ const latSeg = () => `<p class="flabel" style="margin-top:0">Lateralidad</p><div
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
 const fmt = (n, d = 0) => n.toLocaleString('es-ES', {maximumFractionDigits: d});
-const imgSrc = id => { const e = exById(id); return e && e.img ? `img/${e.img}.jpg` : ''; };
+const imgSrc = id => { const e = exById(id); return e && e.foto ? e.foto : e && e.img ? `img/${e.img}.jpg` : ''; };
 const thumb = id => { const s = imgSrc(id); return s ? `<span class="thumb" data-zoom="${id}" role="button" aria-label="Ampliar foto" style="background-image:url('${s}')"></span>` : ''; };
 function zoomOpen(id) {
   const e = exById(id), s = imgSrc(id); if (!e || !s) return;
@@ -476,7 +485,8 @@ function viewEj(v) {
   }
   if (st.step === 0) {
     const EXf = EX.filter(exHas);
-    v.innerHTML = ban + latSeg() + `<h2 class="ask">¿Qué músculo quieres trabajar?</h2><p class="sub">${EXf.length} ejercicios${st.lat ? ' con variante ' + LATN[st.lat].toLowerCase() : ''} en ${MUSCULOS.length} grupos musculares.</p>
+    const nOwn = own.filter(o => !o.hide).length;
+    v.innerHTML = ban + latSeg() + `<div class="btns" style="margin:0 0 14px"><button class="btn p" data-a="ownNew">+ Crear ejercicio</button>${nOwn ? `<button class="btn" data-a="ownList">Mis ejercicios (${nOwn})</button>` : ''}</div><h2 class="ask">¿Qué músculo quieres trabajar?</h2><p class="sub">${EXf.length} ejercicios${st.lat ? ' con variante ' + LATN[st.lat].toLowerCase() : ''} en ${MUSCULOS.length} grupos musculares.</p>
     <div class="grid">${MUSCULOS.map(([m, d]) => { const n = EXf.filter(e => e.m === m).length; return n ? `<button class="opt" data-m="${esc(m)}"><b>${esc(m)}</b><span>${esc(d)}</span><i>${n} ${n === 1 ? 'ejercicio' : 'ejercicios'}</i></button>` : ''; }).join('')}</div>`;
   } else if (st.step === 1) {
     const ex = EX.filter(e => e.m === st.m && exHas(e));
@@ -487,11 +497,13 @@ function viewEj(v) {
     const ex = EX.filter(e => e.m === st.m && (st.mat === '*' || e.mat === st.mat) && exHas(e));
     v.innerHTML = ban + backIn + (st.m === 'Cardio' ? '' : latSeg()) + `<span class="crumb">${esc(st.m)}</span><span class="crumb">${esc(st.mat === '*' ? 'Todo el material' : MAT[st.mat].n)}</span>
     <h2 class="ask">¿Qué ejercicio?</h2><p class="sub">${ex.length} ejercicios.</p>
-    <div class="list">${ex.map(e => `<button class="row" data-ex="${e.id}">${thumb(e.id)}<span class="t"><b>${esc(e.name)}</b><span>${(n => n + (n === 1 ? ' variante' : ' variantes') + (st.lat ? ' ' + (st.lat === 'u' ? 'unilateral' : 'bilateral') + (n === 1 ? '' : 'es') : ''))(st.lat ? e.lat.filter(x => x === st.lat).length : e.vars.length)}${!st.lat && e.lat.includes('u') && e.lat.includes('b') ? ' · bilateral y unilateral' : !st.lat && e.lat[0] === 'u' ? ' · unilateral' : ''}${st.mat === '*' ? ' · ' + esc(MAT[e.mat].n) : ''}</span></span><span class="go">›</span></button>`).join('')}</div>`;
+    <div class="list">${ex.map(e => `<button class="row" data-ex="${e.id}">${thumb(e.id)}<span class="t"><b>${esc(e.name)}${e.own ? ' <span class="owntag">Propio</span>' : ''}</b><span>${(n => n + (n === 1 ? ' variante' : ' variantes') + (st.lat ? ' ' + (st.lat === 'u' ? 'unilateral' : 'bilateral') + (n === 1 ? '' : 'es') : ''))(st.lat ? e.lat.filter(x => x === st.lat).length : e.vars.length)}${!st.lat && e.lat.includes('u') && e.lat.includes('b') ? ' · bilateral y unilateral' : !st.lat && e.lat[0] === 'u' ? ' · unilateral' : ''}${st.mat === '*' ? ' · ' + esc(MAT[e.mat].n) : ''}</span></span><span class="go">›</span></button>`).join('')}</div>
+    <div class="btns"><button class="btn" data-a="ownNew" data-om="${esc(st.m)}" data-omat="${st.mat === '*' ? '' : st.mat}">+ Crear un ejercicio de ${esc(st.m.toLowerCase())}</button></div>`;
   } else {
     const e = exById(st.ex);
     v.innerHTML = ban + backIn + `<span class="crumb">${esc(e.m)}</span><span class="crumb">${esc(MAT[e.mat].n)}</span>
-    ${e.img ? `<div class="media" data-zoom="${e.id}" role="button" aria-label="${esc(e.name)}: ampliar posición inicial y final" style="background-image:url('${imgSrc(e.id)}')"><span class="tag">Inicio y final del movimiento</span><span class="zh">⤢ Ampliar</span></div>` : ''}
+    ${e.img || e.foto ? `<div class="media" data-zoom="${e.id}" role="button" aria-label="${esc(e.name)}: ampliar posición inicial y final" style="background-image:url('${imgSrc(e.id)}')"><span class="tag">Inicio y final del movimiento</span><span class="zh">⤢ Ampliar</span></div>` : ''}
+    ${e.own ? `<div class="tpl" style="margin:0 0 12px"><b>Ejercicio propio</b>${e.desc ? `<p class="sub" style="white-space:pre-line;margin:6px 0 0">${esc(e.desc)}</p>` : ''}<div class="btns"><button class="btn" data-a="ownEdit" data-id="${e.id}">Editar ejercicio</button></div></div>` : ''}
     <h2 class="ask">Elige la variante</h2><p class="sub">${t ? 'Se añaden a la sesión seleccionada.' : 'Se añaden a tu rutina, que luego programas en el calendario.'}</p>
     ${e.lat.some(Boolean) && new Set(e.lat).size > 1 ? latSeg() : ''}
     ${new Set(e.dif).size > 1 ? '<p class="note" style="margin:0 0 6px">Ordenadas de más fácil a más difícil: las regresiones simplifican el ejercicio y las progresiones lo complican.</p>' : ''}<div class="list">${e.vars.map((vr, i) => i).filter(i => !(st.lat && e.lat[i] && e.lat[i] !== st.lat && new Set(e.lat).size > 1)).sort((a, b) => e.dif[a] - e.dif[b] || a - b).map((i, k, arr) => { const vr = e.vars[i], on = inList(e.id, vr); if (st.lat && e.lat[i] && e.lat[i] !== st.lat && new Set(e.lat).size > 1) return '';
@@ -735,7 +747,7 @@ function genPlan(g) {
   const mats = new Set(g.mats), slots = GEN_TIPOS[g.tipo][1], noHinge = ['sup', 'emp', 'tir'].includes(g.tipo);
   const isoRe = /plancha|hollow|isométric|colgarse|dead hang|puente lateral|side bridge|wall sit/i;
   const choose = m => {
-    let c = EX.filter(e => e.m === m && mats.has(e.mat) && !used.has(e.id) && !(noHinge && /peso muerto|buenos días|rack pull/i.test(e.name)));
+    let c = EX.filter(e => !e.hide && e.m === m && mats.has(e.mat) && !used.has(e.id) && !(noHinge && /peso muerto|buenos días|rack pull/i.test(e.name)));
     if (lv === 1) c = c.filter(e => !GEN_HARD.test(e.name));
     if (!c.length) return null;
     // la primera vez que sale un músculo, un multiarticular; las siguientes, mejor un ejercicio de apoyo o aislamiento
@@ -817,20 +829,63 @@ function sheetGen() {
 const genRun = () => { const g = st.gen; g.res = genPlan(g); g.name = `${GEN_TIPOS[g.tipo][0].replace(/ \(.*\)/, '')} · ${g.min} min${g.car ? ' + cardio' : ''}${g.seq === 'circ' ? ' · circuito' : ''}`; };
 const genTpl = () => { const g = st.gen, r = g.res; return {id: uid(), name: ($('gen-name')?.value || g.name).trim() || g.name, items: r.items, wu: !!g.wu, ...(r.circ ? {type: 'circ', ...r.conf} : {type: 'norm'})}; };
 
+
+/* ---------- crear ejercicios propios ---------- */
+const OWN_LAT = [['b', 'Bilateral'], ['u', 'Unilateral']];
+function sheetOwn() {
+  const f = st.exf, ed = !!f.id, card = f.m === 'Cardio';
+  $('sh-t').textContent = ed ? 'Editar ejercicio' : 'Crear ejercicio';
+  $('sh-b').innerHTML = `<p class="sub" style="margin-top:0">Rellena los datos y quedará como uno más: aparece en los filtros y en la búsqueda, y lo puedes añadir a rutinas, sesiones y entrenos compartidos.</p>
+  <div class="form"><label class="l">Nombre del ejercicio *<input class="f" id="of-name" value="${esc(f.name)}" placeholder="Ej.: Remo con mochila"></label>
+  <label class="l">Músculo principal *<select class="f" id="of-m">${MUSCULOS.map(([m]) => `<option ${m === f.m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></label>
+  <label class="l">Material *<select class="f" id="of-mat">${MATERIALES.map(([k, n]) => `<option value="${k}" ${k === f.mat ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label></div>
+  <p class="flabel" style="margin-top:16px">Variantes *</p><p class="note" style="margin:0 0 8px">Cada forma de hacerlo. Indica si es más fácil (regresión) o más difícil (progresión)${card ? '' : ' y si se trabaja un lado cada vez'}.</p>
+  <div id="of-vars">${f.vars.map((v, i) => `<div class="ofv"><input class="f" data-ofv="${i}" value="${esc(v.n)}" placeholder="${i ? 'Otra variante' : 'Normal'}" aria-label="Nombre de la variante ${i + 1}">
+    <select class="f" data-ofd="${i}" aria-label="Dificultad">${[[-1, '↓ Regresión'], [0, 'Base'], [1, '↑ Progresión']].map(([k, n]) => `<option value="${k}" ${k === +v.d ? 'selected' : ''}>${n}</option>`).join('')}</select>
+    ${card ? '' : `<select class="f" data-ofl="${i}" aria-label="Lateralidad">${OWN_LAT.map(([k, n]) => `<option value="${k}" ${k === v.l ? 'selected' : ''}>${n}</option>`).join('')}</select>`}
+    <button class="mini" data-a="ofDel" data-i="${i}" aria-label="Quitar variante" ${f.vars.length > 1 ? '' : 'disabled'}>✕</button></div>`).join('')}</div>
+  <div class="btns"><button class="btn" data-a="ofAdd">+ Añadir variante</button></div>
+  <label class="l" style="margin-top:12px">Técnica y consejos (opcional)<textarea class="f" id="of-desc" placeholder="Posición inicial, cómo se hace, errores a evitar…">${esc(f.desc)}</textarea></label>
+  <p class="flabel" style="margin-top:16px">Fotos (opcional)</p><p class="note" style="margin:0 0 8px">Una de la posición inicial y otra de la final, como en el resto de ejercicios. Puedes hacerlas con la cámara.</p>
+  <div class="ofph">${['ini', 'fin'].map((k, j) => `<label class="ofp">${f['p' + k] ? `<span style="background-image:url('${f['p' + k]}')"></span>` : `<span class="e">＋</span>`}<b>${j ? '2 · Final' : '1 · Inicio'}</b><input type="file" accept="image/*" data-ofp="${k}" hidden></label>`).join('')}</div>
+  <label class="l" style="margin-top:12px">Vídeo de YouTube (opcional)<input class="f" id="of-vid" inputmode="url" value="${esc(f.vid)}" placeholder="https://youtu.be/…"></label>`;
+  $('sh-f').innerHTML = `${ed ? '<button class="btn dl" data-a="ownDel">Borrar</button>' : ''}<button class="btn" data-a="closeSheet">Cancelar</button><button class="btn p" data-a="ownSave">${ed ? 'Guardar cambios' : 'Crear ejercicio'}</button>`;
+}
+const ofRead = () => { const f = st.exf; if (!f || !$('of-name')) return f;
+  f.name = $('of-name').value; f.m = $('of-m').value; f.mat = $('of-mat').value; f.desc = $('of-desc').value; f.vid = $('of-vid').value;
+  f.vars.forEach((v, i) => { v.n = document.querySelector(`[data-ofv="${i}"]`).value; v.d = +document.querySelector(`[data-ofd="${i}"]`).value; const l = document.querySelector(`[data-ofl="${i}"]`); if (l) v.l = l.value; });
+  return f; };
+// une la foto de inicio y la de final en una sola imagen 960×360 (igual que las de la base)
+function ofSprite(a, b) { return new Promise(res => {
+  const c = document.createElement('canvas'); c.width = 960; c.height = 360; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 960, 360);
+  const draw = (src, dx) => new Promise(r => { if (!src) return r(); const im = new Image(); im.onload = () => { const s = Math.max(480 / im.width, 360 / im.height), w = im.width * s, h = im.height * s; x.save(); x.beginPath(); x.rect(dx, 0, 480, 360); x.clip(); x.drawImage(im, dx + (480 - w) / 2, (360 - h) / 2, w, h); x.restore(); r(); }; im.onerror = r; im.src = src; });
+  draw(a || b, 0).then(() => draw(b || a, 480)).then(() => res(c.toDataURL('image/jpeg', .72))); }); }
+const ofSmall = file => new Promise(res => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const s = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * s; c.height = im.height * s; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .8)); }; im.onerror = () => res(''); im.src = r.result; }; r.readAsDataURL(file); });
+function sheetOwnList() {
+  $('sh-t').textContent = 'Mis ejercicios';
+  const L = own.filter(o => !o.hide);
+  $('sh-b').innerHTML = L.length ? `<div class="list">${L.map(o => `<div class="row">${thumb(o.id)}<span class="t"><b>${esc(o.name)}</b><span>${esc(o.m)} · ${esc(MAT[o.mat]?.n)} · ${o.vars.length} ${o.vars.length === 1 ? 'variante' : 'variantes'}</span></span><button class="btn" data-a="ownOpen" data-id="${o.id}">Ver</button><button class="btn" data-a="ownEdit" data-id="${o.id}">Editar</button></div>`).join('')}</div>` : '<p class="empty">Aún no has creado ejercicios.</p>';
+  $('sh-f').innerHTML = '<button class="btn" data-a="closeSheet">Cerrar</button><button class="btn p" data-a="ownNew">+ Crear ejercicio</button>';
+}
+
 /* ---------- compartir e importar entrenos ---------- */
 const APP_URL = /github\.io$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/, '') : 'https://valjalla.github.io/Valhalla-3nTReN0/';
 const b64e = s => { const u = new TextEncoder().encode(s); let b = ''; u.forEach(c => b += String.fromCharCode(c)); return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
-const tplLink = t => APP_URL + '#e=' + b64e(JSON.stringify({v: 1, n: t.name, t: t.type === 'circ' ? 'c' : 'n', r: t.rounds, e: t.restEx, rr: t.restRound, w: t.wu ? 1 : 0, i: t.items.map(p => [p.m, p.mat, p.name, p.v, p.s || '', p.r || '', p.k || ''])}));
+const tplLink = t => APP_URL + '#e=' + b64e(JSON.stringify({v: 1, n: t.name, t: t.type === 'circ' ? 'c' : 'n', r: t.rounds, e: t.restEx, rr: t.restRound, w: t.wu ? 1 : 0, i: t.items.map(p => [p.m, p.mat, p.name, p.v, p.s || '', p.r || '', p.k || '']), x: [...new Set(t.items.map(p => p.ex))].map(id => own.find(o => o.id === id)).filter(Boolean).map(o => [o.m, o.mat, o.name, o.vars.map(v => [v.n, v.d, v.l]), o.desc || ''])}));
 function decodeTpl(str) {
   const m = String(str || '').match(/[#&?]e=([\w-]+)/) || String(str || '').trim().match(/^([\w-]{20,})$/);
   if (!m) return null;
   try {
     const o = JSON.parse(b64d(m[1])); if (o.v !== 1 || !Array.isArray(o.i)) return null;
-    const items = o.i.map(([mm, mat, name, v, s, r, k]) => { const e = EX.find(x => x.m === mm && x.mat === mat && x.name === name) || EX.find(x => x.mat === mat && x.name === name) || EX.find(x => x.name === name);
+    // ejercicios propios de quien lo comparte: si aquí no existen, se crearán al guardar
+    const defs = Array.isArray(o.x) ? o.x.map(([m2, mat2, n2, vs, ds]) => ({m: String(m2), mat: MAT[mat2] ? mat2 : 'sin', name: String(n2).slice(0, 80), vars: (vs || []).map(([a, b, c]) => ({n: String(a).slice(0, 60), d: +b || 0, l: c === 'u' ? 'u' : c === '' ? '' : 'b'})), desc: String(ds || '').slice(0, 2000)})).filter(d => d.name && d.vars.length && MUSCULOS.some(([mm]) => mm === d.m)) : [];
+    const pend = [];
+    const items = o.i.map(([mm, mat, name, v, s, r, k]) => { const e = EX.find(x => !x.hide && x.m === mm && x.mat === mat && x.name === name) || EX.find(x => x.mat === mat && x.name === name) || EX.find(x => x.name === name);
+      if (!e) { const d = defs.find(x => x.name === name && x.mat === mat); if (d) { if (!pend.includes(d)) pend.push(d); return {ex: null, name, v: String(v || d.vars[0].n), m: d.m, mat: d.mat, s: String(s || ''), r: String(r || ''), k: String(k || ''), pend: d.name}; } }
       return e ? {ex: e.id, name: e.name, v: String(v || e.vars[0]), m: e.m, mat: e.mat, s: String(s || ''), r: String(r || ''), k: String(k || '')} : null; }).filter(Boolean);
     if (!items.length) return null;
-    return {name: String(o.n || 'Entreno compartido').slice(0, 80), items, wu: !!o.w, ...(o.t === 'c' ? {type: 'circ', rounds: Math.max(1, parseInt(o.r) || 3), restEx: +o.e || 0, restRound: +o.rr || 0} : {type: 'norm'})};
+    return {name: String(o.n || 'Entreno compartido').slice(0, 80), items, pend, wu: !!o.w, ...(o.t === 'c' ? {type: 'circ', rounds: Math.max(1, parseInt(o.r) || 3), restEx: +o.e || 0, restRound: +o.rr || 0} : {type: 'norm'})};
   } catch (e) { return null; }
 }
 const tplLines = t => t.items.map(p => `• ${p.name} (${p.v})${t.type === 'circ' ? (p.r ? ' ' + p.r : '') : (p.s || p.r ? ' ' + (p.s || 3) + '×' + (p.r || '?') : '')}`).join('\n');
@@ -851,7 +906,7 @@ function sheetShare() {
 function sheetImp() {
   const t = st.imp; if (!t) return closeSheet();
   $('sh-t').textContent = 'Importar entreno';
-  $('sh-b').innerHTML = `<p class="sub">Te han compartido este entreno${t.type === 'circ' ? ` en circuito de ${esc(t.rounds)} vueltas` : ''}.</p>
+  $('sh-b').innerHTML = `<p class="sub">Te han compartido este entreno${t.type === 'circ' ? ` en circuito de ${esc(t.rounds)} vueltas` : ''}.</p>${t.pend && t.pend.length ? `<p class="note">Incluye ${t.pend.length === 1 ? 'un ejercicio creado' : t.pend.length + ' ejercicios creados'} por quien lo comparte (${t.pend.map(d => esc(d.name)).join(', ')}). Se añadirá${t.pend.length === 1 ? '' : 'n'} a tus ejercicios al guardar.</p>` : ''}
   <div class="tpl"><b>${esc(t.name)}</b><div class="imgs">${t.items.map(p => thumb(p.ex)).join('')}</div><div class="note" style="white-space:pre-line">${esc(tplLines(t))}</div></div>
   ${!standalone() && /iPhone|iPad/.test(navigator.userAgent) ? `<div class="banner"><span>¿Tienes Valhalla en la pantalla de inicio? El iPhone abre los enlaces en Safari, que guarda los datos aparte. Pulsa <b>Copiar para la app</b>, abre Valhalla y en Entrenos pulsa <b>Importar entreno</b>.</span><button class="btn p" data-a="impCopy">Copiar para la app</button></div>` : ''}`;
   $('sh-f').innerHTML = '<button class="btn" data-a="closeSheet">Cancelar</button><button class="btn p" data-a="impSave">Guardar en mis entrenos</button>';
@@ -1268,7 +1323,7 @@ function sheetPick() {
   $('sh-b').innerHTML = `<p class="sub">Elige el entreno para el ${esc(nice(st.day, {weekday: 'long', day: 'numeric', month: 'long'}))}. En el siguiente paso puedes repetirlo cada semana.</p><div class="list">${tpls.map(t => `<button class="row" data-a="pickTpl" data-id="${t.id}"><span class="t"><b>${esc(t.name)}</b><span>${t.items.length} ejercicios · ${esc([...new Set(t.items.map(p => p.m))].join(', '))}</span></span><span class="go">›</span></button>`).join('')}</div>`;
   $('sh-f').innerHTML = '<button class="btn" data-a="closeSheet">Cancelar</button>';
 }
-function openSheet(kind) { st.sheet = kind; ({bulk: sheetBulk, sched: sheetSched, pick: sheetPick, pplan: sheetPlanSched, share: sheetShare, imp: sheetImp, impText: sheetImpText, gen: sheetGen}[kind] || sheetPlan)(); $('sheet').hidden = false; }
+function openSheet(kind) { st.sheet = kind; ({bulk: sheetBulk, sched: sheetSched, pick: sheetPick, pplan: sheetPlanSched, share: sheetShare, imp: sheetImp, impText: sheetImpText, gen: sheetGen, own: sheetOwn, ownl: sheetOwnList}[kind] || sheetPlan)(); $('sheet').hidden = false; }
 
 const A = {
   openPlan: () => { st.src = null; openSheet('plan'); }, closeSheet, schedForm: () => { st.src = null; openSheet('sched'); }, schedule,
@@ -1294,6 +1349,27 @@ const A = {
   genAgain: () => { st.gen.seed = (st.gen.seed * 7 + 13) % 1e9; genRun(); sheetGen(); $('sh-b').scrollTop = 0; },
   genSave: d => { const t = genTpl(); tpls.push(t); save(); closeSheet(); if (d.n === 'go') A.tplStart({id: t.id}); else { toast('Entreno guardado'); go({tab: 'tpl', tplView: 'mine'}); } },
   genEdit: () => { const t = genTpl(); if (plan.length) undo = {kind: 'plan', data: JSON.stringify(plan)}; plan = t.items.map(p => ({...p})); st.editTpl = null; st.planName = t.name; cfg.pm = t.type === 'circ' ? {type: 'circ', rounds: t.rounds, restEx: t.restEx, restRound: t.restRound, wu: t.wu} : {...cfg.pm, type: 'norm', wu: t.wu}; saveT(); save(); closeSheet(); go({tab: 'ej', step: 0, target: null}); openSheet('plan'); },
+  ownNew: d => { st.exf = {id: null, name: '', m: d.om || (st.tab === 'ej' && st.m) || MUSCULOS[0][0], mat: d.omat || (st.tab === 'ej' && st.mat && st.mat !== '*' ? st.mat : 'sin'), vars: [{n: '', d: 0, l: 'b'}], desc: '', pini: '', pfin: '', vid: ''}; openSheet('own'); },
+  ownList: () => openSheet('ownl'),
+  ownOpen: d => { const e = exById(d.id); closeSheet(); go({tab: 'ej', q: '', step: 3, m: e.m, mat: e.mat, ex: e.id}); },
+  ownEdit: d => { const o = own.find(x => x.id === d.id); if (!o) return; st.exf = {id: o.id, name: o.name, m: o.m, mat: o.mat, vars: o.vars.map(v => ({...v})), desc: o.desc || '', pini: o.pini || '', pfin: o.pfin || '', vid: vids[o.id] || ''}; openSheet('own'); },
+  ofAdd: () => { ofRead().vars.push({n: '', d: 0, l: 'b'}); sheetOwn(); setTimeout(() => document.querySelector(`[data-ofv="${st.exf.vars.length - 1}"]`)?.focus(), 50); },
+  ofDel: d => { const f = ofRead(); if (f.vars.length > 1) f.vars.splice(+d.i, 1); sheetOwn(); },
+  ownSave: async () => { const f = ofRead(); f.name = f.name.trim();
+    if (!f.name) { $('of-name').focus(); return toast('Ponle un nombre al ejercicio'); }
+    if (EX.some(e => !e.hide && e.id !== f.id && e.m === f.m && e.mat === f.mat && norm(e.name) === norm(f.name))) return toast('Ya existe un ejercicio con ese nombre, músculo y material');
+    let vars = f.vars.map(v => ({n: v.n.trim(), d: +v.d || 0, l: f.m === 'Cardio' ? '' : v.l || 'b'})).filter(v => v.n);
+    if (!vars.length) vars = [{n: 'Normal', d: 0, l: f.m === 'Cardio' ? '' : (f.vars[0].l || 'b')}];
+    if (new Set(vars.map(v => norm(v.n))).size < vars.length) return toast('Hay dos variantes con el mismo nombre');
+    const foto = f.pini || f.pfin ? await ofSprite(f.pini, f.pfin) : '';
+    const o = {id: f.id || 'c' + uid(), m: f.m, mat: f.mat, name: f.name, vars, desc: f.desc.trim(), foto, pini: f.pini, pfin: f.pfin};
+    const i = own.findIndex(x => x.id === o.id), prev = i >= 0 ? own[i] : null; if (i >= 0) own[i] = o; else own.push(o);
+    if (!saveOwn()) { if (prev) own[i] = prev; else own.pop(); return; }
+    const k = EX.findIndex(e => e.id === o.id); if (k >= 0) EX[k] = ownEx(o); else EX.push(ownEx(o));
+    if (f.vid && ytId(f.vid)) vids[o.id] = f.vid.trim(); else if (!f.vid) delete vids[o.id]; save();
+    closeSheet(); toast(prev ? 'Ejercicio actualizado' : 'Ejercicio creado'); go({tab: 'ej', q: '', step: 3, m: o.m, mat: o.mat, ex: o.id}); },
+  ownDel: () => { const f = st.exf, o = own.find(x => x.id === f.id); if (!o || !confirm('¿Borrar este ejercicio? Desaparece de la lista, pero tus sesiones y entrenos que ya lo usan lo conservan.')) return;
+    o.hide = true; saveOwn(); const e = exById(o.id); if (e) e.hide = true; closeSheet(); toast('Ejercicio borrado'); go({tab: 'ej', q: '', step: 0}); },
   goBack: () => { if (navDepth > 0) history.back(); else backAction(); },
   tplStart: d => { const t = tpls.find(x => x.id === d.id); const s = makeSes(today(), t.name, t.items, t); ses.push(s); save(); go({tab: 'cal', day: today(), month: today().slice(0, 7), open: s.id}); toast('Sesión de hoy creada'); },
   tplSched: d => { st.src = d.id; openSheet('sched'); },
@@ -1355,7 +1431,10 @@ const A = {
   impPaste: async () => { try { $('imp-txt').value = await navigator.clipboard.readText(); A.impGo(); } catch (e) { toast('Mantén pulsado el recuadro y elige Pegar'); } },
   impGo: () => { const o = decodeTpl($('imp-txt').value); if (!o) return toast('Ese texto no contiene un entreno de Valhalla'); st.imp = o; openSheet('imp'); },
   impCopy: async () => { try { await navigator.clipboard.writeText(tplLink(st.imp)); toast('Copiado. Ahora abre Valhalla'); } catch (e) { toast('No se pudo copiar'); } },
-  impSave: () => { if (!st.imp) return; tpls.push({id: uid(), ...st.imp}); st.imp = null; save(); closeSheet(); toast('Entreno importado'); go({tab: 'tpl', tplView: 'mine'}); },
+  impSave: () => { if (!st.imp) return; const {pend = [], ...ti} = st.imp;
+    pend.forEach(d => { const o = {id: 'c' + uid(), ...d, foto: ''}; own.push(o); EX.push(ownEx(o)); ti.items.forEach(it => { if (it.pend === d.name && it.mat === d.mat) { it.ex = o.id; delete it.pend; } }); });
+    if (pend.length) { saveOwn(); toast(pend.length === 1 ? 'Se ha creado 1 ejercicio nuevo' : `Se han creado ${pend.length} ejercicios nuevos`); }
+    tpls.push({id: uid(), ...ti}); st.imp = null; save(); closeSheet(); toast('Entreno importado'); go({tab: 'tpl', tplView: 'mine'}); },
   goTab: d => go({tab: d.n}), goPlans: () => go({tab: 'tpl', tplView: 'plans'}), goBody: () => go({tab: 'prog', pv: 'body'}), pv: d => go({pv: d.n}),
   hoyDay: d => go({tab: 'cal', open: null, day: d.d, month: d.d.slice(0, 7)}),
   pickToday: () => { st.day = today(); st.month = today().slice(0, 7); openSheet('pick'); },
@@ -1413,8 +1492,8 @@ const A = {
     save(); render(); toast(old ? 'Medición del día actualizada' : 'Medición guardada');
   },
   bodyDel: d => { undo = {kind: 'body', data: JSON.stringify(body)}; body = body.filter(x => x.id !== d.id); save(); render(); },
-  bkCopy: async () => { const t = JSON.stringify({app: 'entreno', v: 4, plan, ses, body, tpls, vids, cfg}); $('bk').value = t; try { await navigator.clipboard.writeText(t); toast('Copiado. Pégalo en Notas para guardarlo'); } catch (e) { $('bk').select(); toast('Selecciona el texto y cópialo'); } },
-  bkLoad: () => { try { const o = JSON.parse($('bk').value); if (o.app !== 'entreno') throw 0; undo = {kind: 'bk', data: JSON.stringify({plan, ses, body, tpls, vids})}; plan = o.plan || []; ses = o.ses || []; body = o.body || []; tpls = o.tpls || []; vids = o.vids || {}; if (o.cfg) { cfg = o.cfg; saveT(); } save(); render(); toast('Datos restaurados'); } catch (e) { toast('El texto no es una copia válida'); } }
+  bkCopy: async () => { const t = JSON.stringify({app: 'entreno', v: 5, plan, ses, body, tpls, vids, cfg, own}); $('bk').value = t; try { await navigator.clipboard.writeText(t); toast('Copiado. Pégalo en Notas para guardarlo'); } catch (e) { $('bk').select(); toast('Selecciona el texto y cópialo'); } },
+  bkLoad: () => { try { const o = JSON.parse($('bk').value); if (o.app !== 'entreno') throw 0; undo = {kind: 'bk', data: JSON.stringify({plan, ses, body, tpls, vids})}; plan = o.plan || []; ses = o.ses || []; body = o.body || []; tpls = o.tpls || []; vids = o.vids || {}; if (o.cfg) { cfg = o.cfg; saveT(); } if (Array.isArray(o.own)) { o.own.forEach(x => { if (!own.some(y => y.id === x.id)) { own.push(x); EX.push(ownEx(x)); } }); saveOwn(); } save(); render(); toast('Datos restaurados'); } catch (e) { toast('El texto no es una copia válida'); } }
 };
 
 document.addEventListener('click', ev => {
@@ -1447,6 +1526,7 @@ document.addEventListener('input', ev => {
 });
 document.addEventListener('change', ev => {
   if (st.sheet === 'bulk' && ev.target.closest('#sh-b')) { bulkCount(); return; }
+  if (ev.target.dataset && ev.target.dataset.ofp && ev.target.files[0]) { const k = ev.target.dataset.ofp; ofRead(); ofSmall(ev.target.files[0]).then(u => { if (u) { st.exf['p' + k] = u; sheetOwn(); } else toast('No se pudo leer la foto'); }); return; }
   if (ev.target.id === 'gen-wu') { st.gen.wu = ev.target.checked; return; }
   if (ev.target.id === 'pl-wu') { cfg.pm.wu = ev.target.checked; saveT(); return; }
   if (ev.target.id === 'al-time' && ev.target.value) { cfg.al.time = ev.target.value; saveT(); return; }
