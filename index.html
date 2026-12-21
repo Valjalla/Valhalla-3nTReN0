@@ -313,8 +313,8 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   </div></div>
   <nav id="tabs" aria-label="Secciones">
     <button data-tab="hoy"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Hoy</button>
-    <button data-tab="ej"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/></svg>Ejercicios</button>
     <button data-tab="tpl"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Entrenos</button>
+    <button data-tab="ej"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/></svg>Ejercicios</button>
     <button data-tab="cal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</button>
     <button data-tab="prog"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progreso</button>
       </nav>
@@ -624,7 +624,7 @@ function viewPlans(v) {
   const list = base.filter(p => (!st.pl || p.lvl === st.pl) && (!st.pt || (st.pt === 'c' ? p.circ : p.fb)));
   const cnt = f => PLANES.filter(f).length;
   const subs = st.pd ? PLAN_SUBS[st.pd].filter(s => cnt(p => p.disc === st.pd && p.sub === s)) : [];
-  v.innerHTML = `<div class="seg"><button data-a="tplTab" data-n="mine">Mis entrenos</button><button data-a="tplTab" data-n="plans" class="on">Planes</button></div>
+  v.innerHTML = `<div class="seg"><button data-a="tplTab" data-n="mine">Mis entrenos</button><button data-a="tplTab" data-n="plans" class="on">Planes predeterminados</button></div>
   <p class="sub">Planes genéricos para personas sin lesiones. Principiante: menos de 6 meses entrenando; intermedio: de 6 meses a 2 años; avanzado: más. Si notas dolor articular, para y consulta a un profesional.</p>
   <p class="flabel">1. Tipo de entreno</p>
   <div class="seg"><button data-a="pDisc" data-n="" class="${!st.pd ? 'on' : ''}">Todos</button>${PLAN_DISC.map(d => `<button data-a="pDisc" data-n="${esc(d)}" class="${st.pd === d ? 'on' : ''}">${esc(d)}<small>${cnt(p => p.disc === d)}</small></button>`).join('')}</div>
@@ -660,9 +660,9 @@ function sheetPlanSched() {
 }
 
 function viewTpl(v) {
-  $('title').textContent = st.tplView === 'plans' ? 'Planes' : 'Mis entrenos'; $('back').hidden = true;
+  $('title').textContent = st.tplView === 'plans' ? 'Planes predeterminados' : 'Mis entrenos'; $('back').hidden = true;
   if (st.tplView === 'plans') return viewPlans(v);
-  v.innerHTML = `<div class="seg"><button data-a="tplTab" data-n="mine" class="on">Mis entrenos</button><button data-a="tplTab" data-n="plans">Planes (${PLANES.length})</button></div><p class="sub">Monta un entreno una vez y repítelo cuando quieras: empiézalo hoy o prográmalo en el calendario.</p>
+  v.innerHTML = `<div class="seg"><button data-a="tplTab" data-n="mine" class="on">Mis entrenos</button><button data-a="tplTab" data-n="plans">Planes predeterminados</button></div><p class="sub">Monta un entreno una vez y repítelo cuando quieras: empiézalo hoy o prográmalo en el calendario.</p>
   <div class="btns" style="margin-bottom:14px"><button class="btn p" data-a="tplNew">+ Entreno por series</button><button class="btn p" data-a="tplNewC">+ Circuito</button><button class="btn" data-a="impOpen">Importar</button>${undo && undo.kind === 'tpl' ? '<button class="btn" data-a="undo">Deshacer borrado</button>' : ''}</div>
   ${tpls.length ? tpls.map(t => { const c = t.type === 'circ', mus = [...new Set(t.items.map(p => p.m))];
     return `<div class="tpl"><b>${esc(t.name)}</b>
@@ -671,7 +671,7 @@ function viewTpl(v) {
     <div class="imgs">${thumbsOf(t.items)}</div>
     <details class="pl"><summary>Ver ejercicios (${t.items.length})</summary>${exList(t.items, c)}</details>
     <div class="btns"><button class="btn p" data-a="tplStart" data-id="${t.id}">▶ Empezar hoy</button><button class="btn" data-a="tplSched" data-id="${t.id}">Programar</button><button class="btn" data-a="tplShare" data-id="${t.id}">Compartir</button><button class="btn" data-a="tplEdit" data-id="${t.id}">Editar</button><button class="btn" data-a="tplDup" data-id="${t.id}">Duplicar</button><button class="btn" data-a="tplDel" data-id="${t.id}">Borrar</button></div></div>`; }).join('')
-  : '<p class="empty">Aún no tienes entrenos guardados. Crea uno con los botones de arriba, guarda un plan desde Planes o importa uno que te compartan.</p>'}`;
+  : '<p class="empty">Aún no tienes entrenos guardados. Crea uno con los botones de arriba, guarda uno de los Planes predeterminados o importa uno que te compartan.</p>'}`;
 }
 
 /* ---------- compartir e importar entrenos ---------- */
