@@ -36,7 +36,7 @@ h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;le
 header{background:linear-gradient(135deg,#0b3b2c,#0f5a40);color:#fff;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:16px}
 .top{display:flex;align-items:center;gap:12px;min-height:44px}
 .top h1{font-size:clamp(32px,7vw,46px);flex:1}
-#back{width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.18);color:#fff;font-size:22px;display:grid;place-items:center}
+#back{width:auto;min-width:44px;padding:0 14px 0 10px;gap:2px;font-weight:600;font-size:16px;height:44px;border-radius:22px;align-items:center;border:0;background:rgba(0,0,0,.18);color:#fff;display:flex;align-items:center}
 [hidden]{display:none!important}
 .steps{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:0 16px}.steps::-webkit-scrollbar{display:none}
 .steps button{flex:none;white-space:nowrap;border:0;border-radius:999px;padding:8px 14px;min-height:40px;background:rgba(0,0,0,.16);color:#fff;font-weight:600;font-size:15px}
@@ -275,6 +275,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .dif{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin-right:2px;border:1px solid}.dif.r{color:light-dark(#1d6fb8,#7ab8f0);border-color:currentColor}.dif.p{color:light-dark(#b3261e,#f28b82);border-color:currentColor}
 .difh{margin:14px 0 6px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}.difh.r{color:light-dark(#1d6fb8,#7ab8f0)}.difh.p{color:light-dark(#b3261e,#f28b82)}
 .vchip.r::after{content:' ↓';color:light-dark(#1d6fb8,#7ab8f0)}.vchip.p::after{content:' ↑';color:light-dark(#b3261e,#f28b82)}.vchip.on::after{color:#fff}
+.btn.bk{min-height:36px;padding:0 12px;font-size:14px;margin:0 0 12px;box-shadow:none}
 .vchip.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .sets.uni{grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 44px 44px}.sets.uni .n{font-size:16px;text-align:left}
 .sd{display:block;font-family:Inter,sans-serif;font-size:11px;font-weight:700;color:light-dark(#8a4b00,#f0a73a);line-height:1.1}.crow small .sd{display:inline}
@@ -294,7 +295,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 </div>
 <header class="pad"><div class="wrap">
   <div class="top">
-    <button id="back" aria-label="Volver" hidden>‹</button>
+    <button id="back" aria-label="Volver al paso anterior" hidden><span style="font-size:24px;line-height:1">‹</span> Atrás</button>
     <h1 id="title">Elige tu ejercicio</h1>
   </div>
   <div id="ejHead">
@@ -445,7 +446,7 @@ let st = {tab: 'hoy', pv: 'train', step: 0, m: null, mat: null, ex: null, q: '',
 let undo = null;
 
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1800); }
-function go(p) { Object.assign(st, p); render(); window.scrollTo({top: 0}); }
+function go(p) { const fwd = (p.step !== undefined && p.step > (st.step || 0) && (p.tab || st.tab) === 'ej') || (p.open && p.open !== st.open); Object.assign(st, p); if (fwd) navPush(); render(); window.scrollTo({top: 0}); }
 
 /* ---------- Ejercicios ---------- */
 const STEPS = ['Músculo', 'Material', 'Ejercicio', 'Variante'];
@@ -459,6 +460,7 @@ function viewEj(v) {
   const vals = [st.m, st.mat ? (st.mat === '*' ? 'Todo' : MAT[st.mat].n) : null, st.ex ? exById(st.ex).name : null, null];
   $('steps').innerHTML = STEPS.map((s, i) => `<button data-step="${i}" class="${i === st.step ? 'on' : i < st.step ? 'done' : ''}" ${i > st.step ? 'disabled' : ''}>${esc(i < st.step && vals[i] ? vals[i] : (i + 1) + '. ' + s)}</button>`).join('');
   $('back').hidden = st.step === 0 && !st.q;
+  const backIn = st.step === 3 && st.fromQ ? `<button class="btn bk" data-a="goBack">‹ Volver a los resultados de “${esc(st.fromQ)}”</button>` : st.step > 0 ? `<button class="btn bk" data-a="goBack">‹ Volver a ${STEPS[st.step - 1].toLowerCase()}</button>` : '';
   $('title').textContent = st.step === 3 && st.ex ? exById(st.ex).name : 'Elige tu ejercicio';
   const t = targetSes();
   const ban = t ? `<div class="banner"><span>Añadiendo a la sesión <b>${esc(t.name)}</b> del ${esc(nice(t.date))}</span><button class="btn p" data-a="endTarget">Volver a la sesión</button></div>` : '';
@@ -477,17 +479,17 @@ function viewEj(v) {
     <div class="grid">${MUSCULOS.map(([m, d]) => { const n = EXf.filter(e => e.m === m).length; return n ? `<button class="opt" data-m="${esc(m)}"><b>${esc(m)}</b><span>${esc(d)}</span><i>${n} ${n === 1 ? 'ejercicio' : 'ejercicios'}</i></button>` : ''; }).join('')}</div>`;
   } else if (st.step === 1) {
     const ex = EX.filter(e => e.m === st.m && exHas(e));
-    v.innerHTML = ban + (st.m === 'Cardio' ? '' : latSeg()) + `<span class="crumb">${esc(st.m)}</span><h2 class="ask">¿Con qué material?</h2><p class="sub">Solo aparecen los materiales con ejercicios para ${esc(st.m.toLowerCase())}.</p>
+    v.innerHTML = ban + backIn + (st.m === 'Cardio' ? '' : latSeg()) + `<span class="crumb">${esc(st.m)}</span><h2 class="ask">¿Con qué material?</h2><p class="sub">Solo aparecen los materiales con ejercicios para ${esc(st.m.toLowerCase())}.</p>
     <div class="grid">${MATERIALES.filter(([k]) => ex.some(e => e.mat === k)).map(([k, n, d]) => `<button class="opt" data-mat="${k}"><b>${esc(n)}</b><span>${esc(d)}</span><i>${((n) => n + (n === 1 ? " ejercicio" : " ejercicios"))(ex.filter(e => e.mat === k).length)}</i></button>`).join('')}
     <button class="opt" data-mat="*"><b>Todo el material</b><span>Todos los ejercicios de ${esc(st.m.toLowerCase())}</span><i>${ex.length} ejercicios</i></button></div>`;
   } else if (st.step === 2) {
     const ex = EX.filter(e => e.m === st.m && (st.mat === '*' || e.mat === st.mat) && exHas(e));
-    v.innerHTML = ban + (st.m === 'Cardio' ? '' : latSeg()) + `<span class="crumb">${esc(st.m)}</span><span class="crumb">${esc(st.mat === '*' ? 'Todo el material' : MAT[st.mat].n)}</span>
+    v.innerHTML = ban + backIn + (st.m === 'Cardio' ? '' : latSeg()) + `<span class="crumb">${esc(st.m)}</span><span class="crumb">${esc(st.mat === '*' ? 'Todo el material' : MAT[st.mat].n)}</span>
     <h2 class="ask">¿Qué ejercicio?</h2><p class="sub">${ex.length} ejercicios.</p>
     <div class="list">${ex.map(e => `<button class="row" data-ex="${e.id}">${thumb(e.id)}<span class="t"><b>${esc(e.name)}</b><span>${(n => n + (n === 1 ? ' variante' : ' variantes') + (st.lat ? ' ' + (st.lat === 'u' ? 'unilateral' : 'bilateral') + (n === 1 ? '' : 'es') : ''))(st.lat ? e.lat.filter(x => x === st.lat).length : e.vars.length)}${!st.lat && e.lat.includes('u') && e.lat.includes('b') ? ' · bilateral y unilateral' : !st.lat && e.lat[0] === 'u' ? ' · unilateral' : ''}${st.mat === '*' ? ' · ' + esc(MAT[e.mat].n) : ''}</span></span><span class="go">›</span></button>`).join('')}</div>`;
   } else {
     const e = exById(st.ex);
-    v.innerHTML = ban + `<span class="crumb">${esc(e.m)}</span><span class="crumb">${esc(MAT[e.mat].n)}</span>
+    v.innerHTML = ban + backIn + `<span class="crumb">${esc(e.m)}</span><span class="crumb">${esc(MAT[e.mat].n)}</span>
     ${e.img ? `<div class="media" data-zoom="${e.id}" role="button" aria-label="${esc(e.name)}: ampliar posición inicial y final" style="background-image:url('${imgSrc(e.id)}')"><span class="tag">Inicio y final del movimiento</span><span class="zh">⤢ Ampliar</span></div>` : ''}
     <h2 class="ask">Elige la variante</h2><p class="sub">${t ? 'Se añaden a la sesión seleccionada.' : 'Se añaden a tu rutina, que luego programas en el calendario.'}</p>
     ${e.lat.some(Boolean) && new Set(e.lat).size > 1 ? latSeg() : ''}
@@ -681,7 +683,7 @@ function viewTpl(v) {
   $('title').textContent = st.tplView === 'plans' ? 'Planes predeterminados' : 'Mis entrenos'; $('back').hidden = true;
   if (st.tplView === 'plans') return viewPlans(v);
   v.innerHTML = `<div class="seg"><button data-a="tplTab" data-n="mine" class="on">Mis entrenos</button><button data-a="tplTab" data-n="plans">Planes predeterminados</button></div><p class="sub">Monta un entreno una vez y repítelo cuando quieras: empiézalo hoy o prográmalo en el calendario.</p>
-  <button class="gencta" data-a="genOpen"><b>✨ Crear con el asistente</b><span>Responde 5 preguntas (material, tipo, nivel, formato y tiempo) y te propone un entreno.</span></button>
+  <button class="gencta" data-a="genOpen"><b>✨ Crear con el asistente</b><span>Responde 6 preguntas (material, tipo, nivel, formato, cardio y tiempo) y te propone un entreno.</span></button>
   <div class="btns" style="margin-bottom:14px"><button class="btn p" data-a="tplNew">+ Entreno por series</button><button class="btn p" data-a="tplNewC">+ Circuito</button><button class="btn" data-a="impOpen">Importar</button>${undo && undo.kind === 'tpl' ? '<button class="btn" data-a="undo">Deshacer borrado</button>' : ''}</div>
   ${tpls.length ? tpls.map(t => { const c = t.type === 'circ', mus = [...new Set(t.items.map(p => p.m))];
     return `<div class="tpl"><b>${esc(t.name)}</b>
@@ -748,7 +750,8 @@ function genPlan(g) {
     const iso = isoRe.test(e.name + ' ' + vs[0]);
     return {ex: e.id, name: e.name, v: pick(vs), m: e.m, mat: e.mat, iso};
   };
-  const budget = g.min - (g.wu ? 5 : 0), reps = circ ? ['', '10', '12', '15'][lv] : ['', '12', '10', '8'][lv];
+  const full = g.min - (g.wu ? 5 : 0), cmin = Math.max(5, Math.min(20, Math.round(g.min * .25 / 5) * 5));
+  const budget = g.car ? (circ ? Math.round(full * .7) : full - cmin) : full, reps = circ ? ['', '10', '12', '15'][lv] : ['', '12', '10', '8'][lv];
   const conf = circ ? {rounds: [0, 2, 3, 4][lv], restEx: [0, 30, 20, 15][lv], restRound: [0, 120, 90, 60][lv]} : {};
   const est = list => estMin(list, circ, conf.rounds, conf.restEx, conf.restRound);
   const seed0 = g.seed || 1;
@@ -773,31 +776,44 @@ function genPlan(g) {
   // en series, los dos primeros (los más exigentes) llevan una serie más en intermedio y avanzado
   ord.forEach((it, j) => { if (!circ) it.s = String(sets + (j < 2 && lv > 1 && sets >= 3 && gTier(it) === 0 && est(items) + 3 <= budget ? 1 : 0)); });
   items.splice(0, items.length, ...ord);
+  if (g.car) {
+    // cardio: con máquinas si hay; si no, sin material. En series va al final (para no llegar cansado a la fuerza); en circuito, estaciones intercaladas
+    const gym = mats.has('maq') || mats.has('pol');
+    const C = gym ? [[], [['Bici estática', 'Ritmo continuo'], ['Elíptica', 'Continua']], [['Cinta de correr', 'Intervalos (HIIT)'], ['Remo ergómetro', 'Intervalos'], ['Bici estática', 'Intervalos']], [['Air bike', 'Sprints'], ['Cinta de correr', 'Cuestas'], ['Remo ergómetro', 'Intervalos']]][lv]
+      : [[], [['Jumping jacks', 'Sin impacto'], ['Skipping', 'Talones al glúteo'], ['Boxeo de sombra', 'Continuo']], [['Burpees', 'Sin flexión'], ['Jumping jacks', 'Clásicos'], ['Skipping', 'Rodillas altas']], [['Burpees', 'Con salto'], ['Skipping', 'Rodillas altas'], ['Boxeo de sombra', 'Continuo']]][lv];
+    const cit = ([n, v], r) => { const e = EX.find(x => x.m === 'Cardio' && x.name === n && x.mat === (gym ? 'maq' : 'sin')); return e ? {ex: e.id, name: n, v, m: 'Cardio', mat: e.mat, s: '1', r: String(r), k: ''} : null; };
+    const off = Math.floor(R() * C.length);
+    if (!circ) { if (gym) items.push(cit(C[off], cmin)); else { const k = cmin >= 10 ? 3 : 2; for (let j = 0; j < k; j++) items.push(cit(C[(off + j) % C.length], Math.max(2, Math.round(cmin / k)))); } }
+    else { const out = []; let q = off; items.forEach((it, j) => { out.push(it); if (j % 2 === 1) out.push(cit(C[q++ % C.length], 1)); }); if (items.length % 2 === 1) out.push(cit(C[q++ % C.length], 1)); items.splice(0, items.length, ...out); }
+    for (let j = items.length - 1; j >= 0; j--) if (!items[j]) items.splice(j, 1);
+    if (circ) { while (conf.rounds > 2 && est(items) > full) conf.rounds--; while (conf.rounds < 6 && estMin(items, true, conf.rounds + 1, conf.restEx, conf.restRound) <= full) conf.rounds++; }
+  }
   return {items, circ, conf, est: est(items) + (g.wu ? 5 : 0)};
 }
 function sheetGen() {
   const g = st.gen; $('sh-t').textContent = 'Asistente de entreno';
-  const N = 5, step = g.step, segB = (a, n, on, txt) => `<button data-a="${a}" data-n="${n}" class="${on ? 'on' : ''}">${txt}</button>`;
+  const N = 6, step = g.step, segB = (a, n, on, txt) => `<button data-a="${a}" data-n="${n}" class="${on ? 'on' : ''}">${txt}</button>`;
   const head = (q, help) => `<p class="note" style="margin:0 0 4px">Paso ${step + 1} de ${N}</p><div class="gbar"><i style="width:${(step + 1) / N * 100}%"></i></div><h3 style="margin:14px 0 4px">${q}</h3>${help ? `<p class="sub" style="margin:0 0 12px">${help}</p>` : ''}`;
   let b = '', ok = true;
   if (step === 0) { b = head('¿Qué material tienes?', 'Elige todos los que puedas usar.') + `<div class="seg gseg">${GEN_MATS.map(k => segB('genMat', k, g.mats.includes(k), esc(MAT[k].n))).join('')}</div>`; ok = g.mats.length > 0; }
   else if (step === 1) { b = head('¿Qué quieres entrenar?') + `<div class="seg gseg">${Object.entries(GEN_TIPOS).map(([k, [n]]) => segB('genSet', 'tipo:' + k, g.tipo === k, esc(n))).join('')}</div>`; ok = !!g.tipo; }
   else if (step === 2) { b = head('¿Cuál es tu nivel?', 'Principiante: menos de 6 meses entrenando. Intermedio: de 6 meses a 2 años. Avanzado: más.') + `<div class="seg gseg">${[1, 2, 3].map(n => segB('genSet', 'lvl:' + n, g.lvl === n, LVL[n])).join('')}</div>`; ok = !!g.lvl; }
   else if (step === 3) { b = head('¿Cómo lo quieres hacer?') + `<div class="seg gseg">${Object.entries(GEN_SEQ).map(([k, n]) => segB('genSet', 'seq:' + k, g.seq === k, n)).join('')}</div><p class="note">${g.seq === 'circ' ? 'Todos los ejercicios seguidos, con poco descanso, y se repite por vueltas.' : g.seq ? 'Todas las series de un ejercicio, descansando entre ellas, y luego el siguiente.' : ''}</p>`; ok = !!g.seq; }
-  else if (step === 4) { b = head('¿Cuánto tiempo tienes?') + `<div class="seg gseg">${GEN_MIN.map(n => segB('genSet', 'min:' + n, g.min === n, n + ' min')).join('')}</div><label class="chkl" style="margin-top:8px"><input type="checkbox" id="gen-wu" ${g.wu ? 'checked' : ''}> Incluir calentamiento (≈5 min, entra en el tiempo)</label>`; ok = !!g.min; }
+  else if (step === 4) { b = head('¿Lo combinas con cardio?') + `<div class="seg gseg">${segB('genSet', 'car:0', g.car === false, 'Solo fuerza')}${segB('genSet', 'car:1', g.car === true, 'Sí, con cardio')}</div><p class="note">${g.car ? (g.seq === 'circ' ? 'Se intercalan estaciones de cardio de 1 minuto cada dos ejercicios de fuerza: suben las pulsaciones mientras descansa el músculo trabajado.' : 'Un bloque de cardio al final (≈25% del tiempo), después de la fuerza, para no llegar cansado a los ejercicios técnicos.') + (g.mats.includes('maq') || g.mats.includes('pol') ? ' Usará máquinas de cardio (bici, cinta, elíptica, remo).' : ' Será cardio sin material (jumping jacks, skipping, burpees…).') : ''}</p>`; ok = g.car !== null && g.car !== undefined; }
+  else if (step === 5) { b = head('¿Cuánto tiempo tienes?') + `<div class="seg gseg">${GEN_MIN.map(n => segB('genSet', 'min:' + n, g.min === n, n + ' min')).join('')}</div><label class="chkl" style="margin-top:8px"><input type="checkbox" id="gen-wu" ${g.wu ? 'checked' : ''}> Incluir calentamiento (≈5 min, entra en el tiempo)</label>`; ok = !!g.min; }
   else {
     const r = g.res, t = GEN_TIPOS[g.tipo][0];
     b = r.items.length < 3 ? `<p class="empty">Con ese material no hay suficientes ejercicios para ${esc(t.toLowerCase())}. Vuelve atrás y añade algún material más.</p>` : `<input class="f" id="gen-name" value="${esc(g.name)}" aria-label="Nombre del entreno" style="margin-bottom:10px">
-    <div class="pl"><div class="tags"><span>${LVL[g.lvl]}</span><span>${r.circ ? `Circuito · ${r.conf.rounds} vueltas` : 'Por series'}</span>${g.wu ? '<span>Con calentamiento</span>' : ''}${g.mats.map(k => `<span>${esc(MAT[k].n)}</span>`).join('')}</div></div>
+    <div class="pl"><div class="tags"><span>${LVL[g.lvl]}</span><span>${r.circ ? `Circuito · ${r.conf.rounds} vueltas` : 'Por series'}</span>${g.car ? '<span>Con cardio</span>' : ''}${g.wu ? '<span>Con calentamiento</span>' : ''}${g.mats.map(k => `<span>${esc(MAT[k].n)}</span>`).join('')}</div></div>
     <div class="stats"><div><b>${r.items.length}</b><span>ejercicios</span></div><div><b>${r.circ ? r.conf.rounds : r.items.reduce((a, p) => a + (parseInt(p.s) || 3), 0)}</b><span>${r.circ ? 'vueltas' : 'series'}</span></div><div><b>≈${r.est}</b><span>min</span></div><div><b>${r.circ ? fmtT(r.conf.restEx) : fmtT(cfg.restSet)}</b><span>descanso</span></div></div>
-    <p class="note">${r.circ ? `Descanso de ${fmtT(r.conf.restEx)} entre ejercicios y ${fmtT(r.conf.restRound)} entre vueltas. El orden alterna pierna, empuje, tirón y core para que descanse el músculo que acabas de trabajar.` : 'Orden según la fatiga: primero los multiarticulares de músculos grandes (cuando estás más fresco), luego los de apoyo, después el aislamiento y al final el core, que estabiliza todo lo anterior.'}</p>
+    <p class="note">${r.circ ? `Descanso de ${fmtT(r.conf.restEx)} entre ejercicios y ${fmtT(r.conf.restRound)} entre vueltas. El orden alterna pierna, empuje, tirón y core para que descanse el músculo que acabas de trabajar.` : 'Orden según la fatiga: primero los multiarticulares de músculos grandes (cuando estás más fresco), luego los de apoyo, después el aislamiento y al final el core, que estabiliza todo lo anterior.' + (g.car ? ' El cardio va al final, cuando ya has hecho la fuerza.' : '')}</p>
     ${exList(r.items, r.circ)}`;
   }
   $('sh-b').innerHTML = b;
   $('sh-f').innerHTML = step < N ? `${step ? '<button class="btn" data-a="genBack">Atrás</button>' : '<button class="btn" data-a="closeSheet">Cancelar</button>'}<button class="btn p" data-a="genNext" ${ok ? '' : 'disabled'}>${step === N - 1 ? 'Generar propuesta' : 'Siguiente'}</button>`
     : `<button class="btn" data-a="genBack">Cambiar respuestas</button><button class="btn" data-a="genAgain">↻ Otra propuesta</button>${g.res.items.length >= 3 ? '<button class="btn" data-a="genEdit">Editar</button><button class="btn" data-a="genSave">Guardar en mis entrenos</button><button class="btn p" data-a="genSave" data-n="go">▶ Guardar y empezar hoy</button>' : ''}`;
 }
-const genRun = () => { const g = st.gen; g.res = genPlan(g); g.name = `${GEN_TIPOS[g.tipo][0].replace(/ \(.*\)/, '')} · ${g.min} min${g.seq === 'circ' ? ' · circuito' : ''}`; };
+const genRun = () => { const g = st.gen; g.res = genPlan(g); g.name = `${GEN_TIPOS[g.tipo][0].replace(/ \(.*\)/, '')} · ${g.min} min${g.car ? ' + cardio' : ''}${g.seq === 'circ' ? ' · circuito' : ''}`; };
 const genTpl = () => { const g = st.gen, r = g.res; return {id: uid(), name: ($('gen-name')?.value || g.name).trim() || g.name, items: r.items, wu: !!g.wu, ...(r.circ ? {type: 'circ', ...r.conf} : {type: 'norm'})}; };
 
 /* ---------- compartir e importar entrenos ---------- */
@@ -1265,14 +1281,15 @@ const A = {
   tplEdit: d => { const t = tpls.find(x => x.id === d.id); plan = t.items.map(p => ({...p})); st.editTpl = t.id; st.planName = t.name; cfg.pm = t.type === 'circ' ? {type: 'circ', rounds: t.rounds, restEx: t.restEx, restRound: t.restRound, wu: !!t.wu} : {...cfg.pm, type: 'norm', wu: !!t.wu}; saveT(); save(); go({tab: 'ej', step: 0, target: null}); openSheet('plan'); },
   tplDup: d => { const t = tpls.find(x => x.id === d.id); tpls.push({...t, id: uid(), name: t.name + ' (copia)', items: t.items.map(p => ({...p}))}); save(); render(); },
   tplDel: d => { undo = {kind: 'tpl', data: JSON.stringify(tpls)}; tpls = tpls.filter(x => x.id !== d.id); save(); render(); },
-  genOpen: () => { const p = cfg.gen || {}; st.gen = {step: 0, mats: p.mats || ['sin'], tipo: p.tipo || null, lvl: p.lvl || null, seq: p.seq || null, min: p.min || null, wu: p.wu !== false, seed: Date.now() % 1e9}; openSheet('gen'); },
+  genOpen: () => { const p = cfg.gen || {}; st.gen = {step: 0, mats: p.mats || ['sin'], tipo: p.tipo || null, lvl: p.lvl || null, seq: p.seq || null, car: typeof p.car === 'boolean' ? p.car : null, min: p.min || null, wu: p.wu !== false, seed: Date.now() % 1e9}; openSheet('gen'); },
   genMat: d => { const g = st.gen, i = g.mats.indexOf(d.n); if (i >= 0) g.mats.splice(i, 1); else g.mats.push(d.n); sheetGen(); },
-  genSet: d => { const [k, v] = d.n.split(':'); st.gen[k] = k === 'lvl' || k === 'min' ? +v : v; sheetGen(); },
-  genNext: () => { const g = st.gen; g.step++; if (g.step === 5) { cfg.gen = {mats: g.mats, tipo: g.tipo, lvl: g.lvl, seq: g.seq, min: g.min, wu: g.wu}; saveT(); genRun(); } sheetGen(); $('sh-b').scrollTop = 0; },
-  genBack: () => { const g = st.gen; g.step = Math.min(g.step, 5) - 1; sheetGen(); },
+  genSet: d => { const [k, v] = d.n.split(':'); st.gen[k] = k === 'lvl' || k === 'min' ? +v : k === 'car' ? v === '1' : v; sheetGen(); },
+  genNext: () => { const g = st.gen; g.step++; if (g.step === 6) { cfg.gen = {mats: g.mats, tipo: g.tipo, lvl: g.lvl, seq: g.seq, car: g.car, min: g.min, wu: g.wu}; saveT(); genRun(); } sheetGen(); $('sh-b').scrollTop = 0; },
+  genBack: () => { const g = st.gen; g.step = Math.min(g.step, 6) - 1; sheetGen(); },
   genAgain: () => { st.gen.seed = (st.gen.seed * 7 + 13) % 1e9; genRun(); sheetGen(); $('sh-b').scrollTop = 0; },
   genSave: d => { const t = genTpl(); tpls.push(t); save(); closeSheet(); if (d.n === 'go') A.tplStart({id: t.id}); else { toast('Entreno guardado'); go({tab: 'tpl', tplView: 'mine'}); } },
   genEdit: () => { const t = genTpl(); if (plan.length) undo = {kind: 'plan', data: JSON.stringify(plan)}; plan = t.items.map(p => ({...p})); st.editTpl = null; st.planName = t.name; cfg.pm = t.type === 'circ' ? {type: 'circ', rounds: t.rounds, restEx: t.restEx, restRound: t.restRound, wu: t.wu} : {...cfg.pm, type: 'norm', wu: t.wu}; saveT(); save(); closeSheet(); go({tab: 'ej', step: 0, target: null}); openSheet('plan'); },
+  goBack: () => { if (navDepth > 0) history.back(); else backAction(); },
   tplStart: d => { const t = tpls.find(x => x.id === d.id); const s = makeSes(today(), t.name, t.items, t); ses.push(s); save(); go({tab: 'cal', day: today(), month: today().slice(0, 7), open: s.id}); toast('Sesión de hoy creada'); },
   tplSched: d => { st.src = d.id; openSheet('sched'); },
   sesToTpl: () => { const s = cur(); tpls.push({id: uid(), name: s.name, wu: !!(s.wu && s.wu.length), ...(s.circ ? {type: 'circ', ...s.circ} : {type: 'norm'}), items: s.items.map(it => ({ex: it.ex, name: it.name, v: it.v, m: it.m, mat: it.mat, s: String(it.sets.length), r: it.sets[0]?.r || '', k: it.sets[0]?.k || ''}))}); save(); toast('Guardado en Entrenos'); },
@@ -1403,7 +1420,7 @@ document.addEventListener('click', ev => {
   if (d.m) return go({step: 1, m: d.m, mat: null, ex: null});
   if (d.mat) return go({step: 2, mat: d.mat, ex: null});
   if (d.ex) return go({step: 3, ex: d.ex});
-  if (d.hit) { const e = exById(d.hit); $('q').value = ''; $('qx').hidden = true; return go({q: '', step: 3, m: e.m, mat: e.mat, ex: e.id}); }
+  if (d.hit) { const e = exById(d.hit); const fq = st.q; $('q').value = ''; $('qx').hidden = true; return go({q: '', step: 3, m: e.m, mat: e.mat, ex: e.id, fromQ: fq}); }
   if (d.step) return go({step: +d.step, q: ''});
   if (d.add !== undefined) return toggleVariant(+d.add);
   if (d.qadd) { const [id, i] = d.qadd.split(':'); return toggleVariant(+i, id); }
@@ -1433,11 +1450,18 @@ document.addEventListener('change', ev => {
   if (ev.target.id === 'rs-set' || ev.target.id === 'rs-ex') { cfg[ev.target.id === 'rs-set' ? 'restSet' : 'restEx'] = +ev.target.value; saveT(); render(); return; }
   if (ev.target.id === 'ss-date' && ev.target.value) { const s = cur(); s.date = ev.target.value; st.day = s.date; st.month = s.date.slice(0, 7); save(); toast('Sesión movida al ' + nice(s.date)); }
 });
-$('back').onclick = () => {
+// volver al paso anterior: botón ‹ Atrás, botones de cada pantalla y el gesto de deslizar desde el borde (historial)
+function backAction() {
+  if (!$('sheet').hidden) { if (st.sheet === 'gen' && st.gen && st.gen.step > 0) return A.genBack(); if (st.sheet === 'sched' && !st.src) return openSheet('plan'); return closeSheet(); }
   if (st.tab === 'cal' && st.open) return go({open: null});
+  if (st.tab === 'ej' && st.step === 3 && st.fromQ) { const q = st.fromQ; $('q').value = q; $('qx').hidden = false; return go({q, step: 0, fromQ: null}); }
   if (st.q) { $('q').value = ''; $('qx').hidden = true; return go({q: ''}); }
-  if (st.step > 0) go({step: st.step - 1});
-};
+  if (st.tab === 'ej' && st.step > 0) return go({step: st.step - 1, fromQ: null});
+}
+let navDepth = 0;
+const navPush = () => { try { history.pushState({v: ++navDepth}, ''); } catch (e) {} };
+addEventListener('popstate', () => { navDepth = Math.max(0, navDepth - 1); backAction(); });
+$('back').onclick = () => { if (navDepth > 0) history.back(); else backAction(); };
 $('qx').onclick = () => { $('q').value = ''; $('qx').hidden = true; go({q: ''}); $('q').focus(); };
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet').hidden) closeSheet(); });
