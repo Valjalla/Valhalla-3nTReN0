@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="27">
+<meta name="app-version" content="28">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -914,7 +914,8 @@ function viewHoy(v) {
       <div class="btns">${tpls.length ? `<button class="btn" data-a="pickToday">Hacer un entreno guardado</button>` : '<button class="btn" data-a="goPlans">Ver planes</button>'}<button class="btn g" data-a="freeSes">Entreno libre</button></div></div>`;
   }
   const lb = [...body].filter(x => has(x, 'peso')).sort((a, b) => a.date.localeCompare(b.date)).pop();
-  v.innerHTML = `<p class="hello">${esc(dstr.charAt(0).toUpperCase() + dstr.slice(1))}</p>${hero}
+  const hkCard = cfg.hkOn && cfg.hkSkip !== t && !body.some(x => x.date === t && x.nota === 'Salud') ? `<div class="banner hk"><span>❤️ <b>Datos de Salud de hoy</b><br>Si el Atajo ya se ha ejecutado, impórtalos con un toque.</span><div class="btns" style="margin:0"><button class="btn p" data-a="hkPaste">Importar</button><button class="btn" data-a="hkSkip">Hoy no</button></div></div>` : '';
+  v.innerHTML = `<p class="hello">${esc(dstr.charAt(0).toUpperCase() + dstr.slice(1))}</p>${hkCard}${hero}
   <h3>Esta semana <span class="note" style="font-family:Inter,sans-serif;font-weight:600;font-size:15px">· ${wDone} de ${wS.length} ${wS.length === 1 ? 'sesión hecha' : 'sesiones hechas'}</span></h3>
   <div class="week">${week.map((d, i) => { const l = byDay[d] || []; const cls = l.length ? (l.every(isDone) ? 'done' : 'plan') : ''; return `<button data-a="hoyDay" data-d="${d}" class="${cls} ${d === t ? 'today' : ''}" aria-label="${esc(nice(d, {weekday: 'long', day: 'numeric'}))}${l.length ? ', ' + l.length + ' sesiones' : ''}"><small>${'LMXJVSD'[i]}</small>${parse(d).getDate()}${l.length ? '<i></i>' : ''}</button>`; }).join('')}</div>
   ${next && todayS.length ? `<h3>Próximo</h3><div class="list"><button class="row" data-a="hoyGo" data-id="${next.id}"><span class="t"><b>${esc(next.name)}</b><span>${esc(nice(next.date, {weekday: 'long', day: 'numeric', month: 'short'}))} · ${next.items.length} ejercicios</span></span><span class="go">›</span></button></div>` : ''}
@@ -1119,7 +1120,7 @@ function importHealth(txt) {
   if (!recs.length) return toast('No encontré datos. Revisa el texto del Atajo');
   undo = {kind: 'body', data: JSON.stringify(body)};
   recs.forEach(r => { const old = body.find(x => x.date === r.date); if (old) BKEYS.forEach(k => { if (r[k]) old[k] = r[k]; }); else body.push({id: uid(), nota: 'Salud', peso: '', grasa: '', musc: '', cint: '', pasos: '', kcal: '', ...r}); });
-  save(); render(); toast(recs.length > 1 ? `${recs.length} días importados de Salud` : 'Datos de Salud importados');
+  cfg.hkOn = true; saveT(); save(); render(); toast(recs.length > 1 ? `${recs.length} días importados de Salud` : 'Datos de Salud importados');
 }
 const has = (x, k) => x && x[k] !== '' && x[k] != null;
 function viewBody(v) {
@@ -1155,18 +1156,21 @@ function viewBody(v) {
   ${[...b].reverse().map(x => `<tr><td>${esc(nice(x.date, {day: 'numeric', month: 'short', year: '2-digit'}))}</td><td class="r">${esc(x.peso)}</td><td class="r">${esc(x.grasa)}</td><td class="r">${esc(x.musc)}</td><td class="r">${esc(x.cint)}</td><td class="r">${esc(x.pasos)}</td><td class="r">${esc(x.kcal)}</td><td>${esc(x.nota)}</td><td><button class="mini" data-a="bodyDel" data-id="${esc(x.id)}" aria-label="Borrar medición">✕</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Aún no hay mediciones. Añade la primera arriba.</p>'}
   ${undo && undo.kind === 'body' ? '<div class="btns"><button class="btn" data-a="undo">Deshacer borrado</button></div>' : ''}
   <details class="det"><summary>Importar desde Salud (Renpho, Zepp, Garmin…)</summary>
-  <p class="sub">Renpho, Zepp Life, Xiaomi, Garmin y la mayoría de básculas y relojes guardan sus datos en la app Salud. Un Atajo los copia y aquí los pegas con un toque.</p>
+  <p class="sub">Renpho, Zepp Life, Xiaomi, Garmin y la mayoría de básculas y relojes guardan sus datos en la app Salud. Un Atajo de iPhone los lee cada día y los manda a Valhalla.</p>
   <div class="btns"><button class="btn p" data-a="hkPaste">Pegar datos de Salud</button><button class="btn" data-a="hkManual">Pegar a mano</button></div>
   <div id="hk-box" hidden><textarea class="f" id="hk-txt" aria-label="Texto del Atajo" placeholder="fecha: 2026-12-20&#10;pasos: 8432&#10;kcal: 512&#10;peso: 78,4&#10;grasa: 19,1"></textarea><div class="btns"><button class="btn p" data-a="hkImport">Importar</button></div></div>
-  <details style="margin-top:12px"><summary style="min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer">Cómo crear el Atajo (una sola vez)</summary>
+  <details style="margin-top:12px"><summary style="min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer">Cómo hacerlo automático (una sola vez)</summary>
+  <p class="sub"><b>1. Crea el Atajo</b> en la app Atajos: pulsa <b>+</b> y llámalo “Valhalla Salud”.</p>
   <ol class="sub" style="padding-left:20px">
-    <li>Abre la app <b>Atajos</b> y crea un atajo nuevo llamado “Entreno Salud”.</li>
-    <li>Añade <b>Buscar muestras de salud</b>: tipo <i>Pasos</i>, fecha de inicio <i>hoy</i>, agrupar por <i>día</i>, valor <i>suma</i>. Repite para <i>Energía activa</i> (suma), <i>Peso</i>, <i>Porcentaje de grasa corporal</i> y <i>Masa corporal magra</i>, ordenando por fecha más reciente y límite 1.</li>
-    <li>Añade <b>Texto</b> con estas líneas, insertando cada resultado como variable: <br><code>fecha: (Fecha actual, formato ISO 8601)</code><br><code>pasos: (Pasos)</code><br><code>kcal: (Energía activa)</code><br><code>peso: (Peso)</code><br><code>grasa: (Grasa corporal)</code><br><code>musculo: (Masa magra)</code></li>
-    <li>Añade <b>Copiar al portapapeles</b> con ese texto.</li>
-    <li>Ejecuta el atajo, abre esta app y pulsa <b>Pegar datos de Salud</b>. Si quieres, en Atajos &gt; Automatización puedes hacer que se ejecute solo cada noche.</li>
+    <li><b>Buscar muestras de salud</b>: tipo <i>Pasos</i>, fecha <i>hoy</i>, agrupar por <i>día</i>, valor <i>suma</i>. Repite con <i>Energía activa</i> (suma), <i>Peso</i>, <i>Porcentaje de grasa corporal</i> y <i>Masa corporal magra</i> (ordenar por más reciente, límite 1).</li>
+    <li><b>Texto</b>, una línea por dato, insertando cada resultado como variable:<br><code>fecha: (Fecha actual, ISO 8601)</code><br><code>pasos: (Pasos)</code><br><code>kcal: (Energía activa)</code><br><code>peso: (Peso)</code><br><code>grasa: (Grasa corporal)</code><br><code>musculo: (Masa magra)</code></li>
+    <li><b>Copiar al portapapeles</b> (el Texto).</li>
+    <li><b>Codificar URL</b> (el Texto).</li>
+    <li><b>URL</b>: <code>webapp://valjalla.github.io/Valhalla-3nTReN0/?salud=</code> y justo detrás la variable <i>Texto codificado</i>.</li>
+    <li><b>Abrir URLs</b>.</li>
   </ol>
-  <p class="note">Si un dato no existe en Salud, déjalo fuera; la app solo actualiza lo que reciba. Pegar otra vez el mismo día actualiza ese día.</p></details>
+  <p class="sub"><b>2. Automatízalo</b>: en Atajos › <b>Automatización</b> › <b>+</b> › <b>Hora del día</b> (por ejemplo 21:30, diariamente) › marca <b>Ejecutar inmediatamente</b> › elige el atajo “Valhalla Salud”.</p>
+  <p class="note">Cada noche el Atajo lee Salud, abre Valhalla y los datos se guardan solos. Si el iPhone abre Valhalla sin los datos, los tienes copiados: en Hoy aparece <b>Importar</b> y con un toque se guardan. Repetir el mismo día actualiza ese día. Si un dato no existe en Salud, se ignora.</p></details>
   </details>
 `;
   drawChart();
@@ -1387,6 +1391,7 @@ const A = {
   icsAll: () => offerIcs(ses.filter(s => s.date >= today() && !s.fin).sort((a, b) => a.date.localeCompare(b.date))),
   icsDay: () => { $('ics-out').innerHTML = ''; offerIcs(ses.filter(s => s.date === st.day)); $('ics-out').scrollIntoView({block: 'center'}); },
   icsShare: async () => { try { const f = new File([offerIcs.txt], 'entrenos.ics', {type: 'text/calendar'}); if (navigator.canShare && navigator.canShare({files: [f]})) await navigator.share({files: [f]}); else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = 'entrenos.ics'; a.click(); } } catch (e) {} },
+  hkSkip: () => { cfg.hkSkip = today(); saveT(); render(); },
   hkPaste: async () => { try { const t = await navigator.clipboard.readText(); if (t && t.trim()) return importHealth(t); toast('El portapapeles está vacío. Ejecuta antes el Atajo'); } catch (e) { $('hk-box').hidden = false; $('hk-txt').focus(); toast('Pega el texto aquí y pulsa Importar'); } },
   hkManual: () => { $('hk-box').hidden = false; $('hk-txt').focus(); },
   hkImport: () => importHealth($('hk-txt').value),
@@ -1472,7 +1477,10 @@ addEventListener('claude:export', e => e.detail.setRows('#view', EX.flatMap(x =>
 const start = d => { if (d && d.st) { Object.assign(st, d.st, {sheet: null}); $('q').value = st.q || ''; $('qx').hidden = !st.q; }
   const inc = /[#&]e=/.test(location.hash) && decodeTpl(location.hash);
   if (inc) { st.tab = 'tpl'; st.tplView = 'mine'; st.imp = inc; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
-  render(); if (inc) openSheet('imp'); };
+  // datos de Salud que llegan en la dirección desde el Atajo (?salud=... o #salud=...)
+  let hk = null; try { const hm = location.hash.match(/[#&]salud=([^&]+)/); hk = new URLSearchParams(location.search).get('salud') || (hm && decodeURIComponent(hm[1].replace(/\+/g, ' '))); } catch (e) {}
+  if (hk) { st.tab = 'prog'; st.pv = 'body'; try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+  render(); if (inc) openSheet('imp'); if (hk) importHealth(String(hk).replace(/[;|]/g, '\n')); };
 // Frase motivadora al abrir la app (3 segundos o toque para saltar)
 {
   const sp = $('splash'), F = window.FRASES || [];
