@@ -264,6 +264,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .stats span{font-size:12px;color:var(--mut)}
 .pl .desc{margin:6px 0 0;font-size:15px}
 .sesh{display:flex;align-items:center;gap:8px;margin:12px 0 4px;flex-wrap:wrap}.sesh b{font-size:16px}
+.lat{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;margin-right:2px;background:var(--bg);border:1px solid var(--line)}.lat.u{color:light-dark(#8a4b00,#f0a73a);border-color:currentColor}.lat.b{color:light-dark(var(--acc),#6fe0ad);border-color:currentColor}
 .exl{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
 .exl .thumb{width:44px;height:44px}
 .exl b{display:block;font-weight:600;font-size:15px;line-height:1.2}.exl small{color:var(--mut);font-size:13px}
@@ -335,6 +336,14 @@ MUSCULOS.forEach(([m, desc, rows], mi) => rows.forEach((r, ri) => {
   EX.push({id: mi + '-' + ri, m, mat, name, vars: vars.split(';'), img});
 }));
 const exById = id => EX.find(e => e.id === id);
+// Lateralidad de cada variante: 'u' unilateral (un lado o alterno), 'b' bilateral, '' no aplica (cardio)
+const UNI_EX = /zancad|búlgara|step-up|pistol|shrimp|cosaca|maleta|concentrado|patada de tríceps|una pierna|patada lateral|almeja|clamshell|patada de glúteo|patada en cuadrupedia|turco|windmill|bird dog|aducción tumbado|copenhague|abducción|extensión de rodilla en polea|curl femoral de pie|sirena|paseo lateral/i;
+const UNI_V = /unilateral|una pierna|una mano|un brazo|altern|maleta|arquero|pistol|con pierna extendida|con patada|con elevación de pierna|kroc|tres apoyos|meadows|curtsy|cruzad|derecha|izquierda|pie en silla|desde step|desde disco|lateral \(abducción\)/i;
+const BI_V = /bilateral|dos manos|dos kettlebells|simultáneo|doble/i;
+EX.forEach(e => { e.lat = e.vars.map(v => e.m === 'Cardio' ? '' : BI_V.test(v) ? 'b' : (UNI_V.test(v) || UNI_EX.test(e.name)) ? 'u' : 'b'); });
+const exHas = e => !st.lat || e.lat.includes(st.lat);
+const LATN = {b: 'Bilateral', u: 'Unilateral'};
+const latSeg = () => `<p class="flabel" style="margin-top:0">Lateralidad</p><div class="seg" style="margin-bottom:18px">${[['', 'Todos'], ['b', 'Bilateral'], ['u', 'Unilateral']].map(([k, l]) => `<button data-a="lat" data-n="${k}" class="${(st.lat || '') === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
 const fmt = (n, d = 0) => n.toLocaleString('es-ES', {maximumFractionDigits: d});
@@ -402,33 +411,35 @@ function viewEj(v) {
   const ban = t ? `<div class="banner"><span>Añadiendo a la sesión <b>${esc(t.name)}</b> del ${esc(nice(t.date))}</span><button class="btn p" data-a="endTarget">Volver a la sesión</button></div>` : '';
   if (st.q.trim()) {
     const q = norm(st.q.trim());
-    const hits = EX.filter(e => norm(e.name + ' ' + e.m + ' ' + e.vars.join(' ') + ' ' + MAT[e.mat].n).includes(q)).slice(0, 80);
-    v.innerHTML = ban + `<h2 class="ask">Resultados</h2><p class="sub">${hits.length} ejercicios</p>` + (hits.length ? `<div class="list">${hits.map(e => {
+    const hits = EX.filter(e => exHas(e) && norm(e.name + ' ' + e.m + ' ' + e.vars.join(' ') + ' ' + MAT[e.mat].n).includes(q)).slice(0, 80);
+    v.innerHTML = ban + latSeg() + `<h2 class="ask">Resultados</h2><p class="sub">${hits.length} ejercicios${st.lat ? ' con variante ' + LATN[st.lat].toLowerCase() : ''}</p>` + (hits.length ? `<div class="list">${hits.map(e => {
       const vm = e.vars.filter(x => norm(x).includes(q));
       return `<button class="row" data-hit="${e.id}">${thumb(e.id)}<span class="t"><b>${esc(e.name)}</b><span>${esc(e.m)} · ${esc(MAT[e.mat].n)}${vm.length && !norm(e.name).includes(q) ? ' · ' + esc(vm.join(', ')) : ''}</span></span><span class="go">›</span></button>`;
     }).join('')}</div>` : `<p class="empty">No hay ejercicios que coincidan con “${esc(st.q)}”.</p>`);
     return;
   }
   if (st.step === 0) {
-    v.innerHTML = ban + `<h2 class="ask">¿Qué músculo quieres trabajar?</h2><p class="sub">${EX.length} ejercicios en ${MUSCULOS.length} grupos musculares.</p>
-    <div class="grid">${MUSCULOS.map(([m, d]) => `<button class="opt" data-m="${esc(m)}"><b>${esc(m)}</b><span>${esc(d)}</span><i>${EX.filter(e => e.m === m).length} ejercicios</i></button>`).join('')}</div>`;
+    const EXf = EX.filter(exHas);
+    v.innerHTML = ban + latSeg() + `<h2 class="ask">¿Qué músculo quieres trabajar?</h2><p class="sub">${EXf.length} ejercicios${st.lat ? ' con variante ' + LATN[st.lat].toLowerCase() : ''} en ${MUSCULOS.length} grupos musculares.</p>
+    <div class="grid">${MUSCULOS.map(([m, d]) => { const n = EXf.filter(e => e.m === m).length; return n ? `<button class="opt" data-m="${esc(m)}"><b>${esc(m)}</b><span>${esc(d)}</span><i>${n} ${n === 1 ? 'ejercicio' : 'ejercicios'}</i></button>` : ''; }).join('')}</div>`;
   } else if (st.step === 1) {
-    const ex = EX.filter(e => e.m === st.m);
-    v.innerHTML = ban + `<span class="crumb">${esc(st.m)}</span><h2 class="ask">¿Con qué material?</h2><p class="sub">Solo aparecen los materiales con ejercicios para ${esc(st.m.toLowerCase())}.</p>
+    const ex = EX.filter(e => e.m === st.m && exHas(e));
+    v.innerHTML = ban + (st.m === 'Cardio' ? '' : latSeg()) + `<span class="crumb">${esc(st.m)}</span><h2 class="ask">¿Con qué material?</h2><p class="sub">Solo aparecen los materiales con ejercicios para ${esc(st.m.toLowerCase())}.</p>
     <div class="grid">${MATERIALES.filter(([k]) => ex.some(e => e.mat === k)).map(([k, n, d]) => `<button class="opt" data-mat="${k}"><b>${esc(n)}</b><span>${esc(d)}</span><i>${((n) => n + (n === 1 ? " ejercicio" : " ejercicios"))(ex.filter(e => e.mat === k).length)}</i></button>`).join('')}
     <button class="opt" data-mat="*"><b>Todo el material</b><span>Todos los ejercicios de ${esc(st.m.toLowerCase())}</span><i>${ex.length} ejercicios</i></button></div>`;
   } else if (st.step === 2) {
-    const ex = EX.filter(e => e.m === st.m && (st.mat === '*' || e.mat === st.mat));
-    v.innerHTML = ban + `<span class="crumb">${esc(st.m)}</span><span class="crumb">${esc(st.mat === '*' ? 'Todo el material' : MAT[st.mat].n)}</span>
+    const ex = EX.filter(e => e.m === st.m && (st.mat === '*' || e.mat === st.mat) && exHas(e));
+    v.innerHTML = ban + (st.m === 'Cardio' ? '' : latSeg()) + `<span class="crumb">${esc(st.m)}</span><span class="crumb">${esc(st.mat === '*' ? 'Todo el material' : MAT[st.mat].n)}</span>
     <h2 class="ask">¿Qué ejercicio?</h2><p class="sub">${ex.length} ejercicios.</p>
-    <div class="list">${ex.map(e => `<button class="row" data-ex="${e.id}">${thumb(e.id)}<span class="t"><b>${esc(e.name)}</b><span>${e.vars.length} variantes${st.mat === '*' ? ' · ' + esc(MAT[e.mat].n) : ''}</span></span><span class="go">›</span></button>`).join('')}</div>`;
+    <div class="list">${ex.map(e => `<button class="row" data-ex="${e.id}">${thumb(e.id)}<span class="t"><b>${esc(e.name)}</b><span>${(n => n + (n === 1 ? ' variante' : ' variantes') + (st.lat ? ' ' + (st.lat === 'u' ? 'unilateral' : 'bilateral') + (n === 1 ? '' : 'es') : ''))(st.lat ? e.lat.filter(x => x === st.lat).length : e.vars.length)}${!st.lat && e.lat.includes('u') && e.lat.includes('b') ? ' · bilateral y unilateral' : !st.lat && e.lat[0] === 'u' ? ' · unilateral' : ''}${st.mat === '*' ? ' · ' + esc(MAT[e.mat].n) : ''}</span></span><span class="go">›</span></button>`).join('')}</div>`;
   } else {
     const e = exById(st.ex);
     v.innerHTML = ban + `<span class="crumb">${esc(e.m)}</span><span class="crumb">${esc(MAT[e.mat].n)}</span>
     ${e.img ? `<div class="media" data-zoom="${e.id}" role="button" aria-label="${esc(e.name)}: ampliar posición inicial y final" style="background-image:url('${imgSrc(e.id)}')"><span class="tag">Inicio y final del movimiento</span><span class="zh">⤢ Ampliar</span></div>` : ''}
     <h2 class="ask">Elige la variante</h2><p class="sub">${t ? 'Se añaden a la sesión seleccionada.' : 'Se añaden a tu rutina, que luego programas en el calendario.'}</p>
-    <div class="list">${e.vars.map((vr, i) => { const on = inList(e.id, vr);
-      return `<div class="row"><span class="t"><b>${esc(vr)}</b><span>${esc(e.name)}</span></span><button class="btn ${on ? 'ok' : 'p'}" data-add="${i}" aria-pressed="${on}">${on ? '✓ Añadido' : '+ Añadir'}</button></div>`; }).join('')}</div>
+    ${e.lat.some(Boolean) && new Set(e.lat).size > 1 ? latSeg() : ''}
+    <div class="list">${e.vars.map((vr, i) => { const on = inList(e.id, vr); if (st.lat && e.lat[i] && e.lat[i] !== st.lat && new Set(e.lat).size > 1) return '';
+      return `<div class="row"><span class="t"><b>${esc(vr)}</b><span>${e.lat[i] && !norm(vr).includes(norm(LATN[e.lat[i]])) ? `<span class="lat ${e.lat[i]}">${LATN[e.lat[i]]}</span> ` : ''}${esc(e.name)}</span></span><button class="btn ${on ? 'ok' : 'p'}" data-add="${i}" aria-pressed="${on}">${on ? '✓ Añadido' : '+ Añadir'}</button></div>`; }).join('')}</div>
     ${videoBlock(e)}`;
   }
 }
@@ -1107,6 +1118,7 @@ const A = {
   freeSes: () => { const s = {id: uid(), date: today(), name: 'Entreno libre', items: []}; ses.push(s); save(); go({tab: 'cal', day: s.date, month: s.date.slice(0, 7), open: s.id}); },
   hoyGo: d => { const s = ses.find(x => x.id === d.id); if (!s) return; if (s.date === today() && !s.t0 && !s.fin && !s.acc && !setsDone(s) && s.items.length) { ses.forEach(o => { if (o.t0) { o.acc = elapsed(o); o.t0 = null; } }); s.t0 = Date.now(); save(); toast('¡Entreno en marcha!'); } go({tab: 'cal', open: s.id, day: s.date, month: s.date.slice(0, 7)}); },
   pFilt: d => go({pm: d.n || null}),
+  lat: d => { st.lat = d.n || null; render(); },
   pDisc: d => go({pd: d.n || null, pm: null, pl: 0}),
   pLvl: d => go({pl: +d.n || 0}),
   planSched: d => { st.planId = d.id; openSheet('pplan'); },
