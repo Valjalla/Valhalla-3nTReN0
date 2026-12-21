@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="29">
+<meta name="app-version" content="30">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -281,6 +281,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .ofv{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:center;margin-bottom:6px}.ofv .f{min-width:0}.ofv select.f{width:auto;padding-right:8px}
 @media (max-width:520px){.ofv{grid-template-columns:1fr 1fr auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}.ofv input{grid-column:1/-1}.ofv select.f{width:100%}}
 .ofph{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ofp{display:flex;flex-direction:column;gap:4px;cursor:pointer}.ofp span{aspect-ratio:4/3;border-radius:12px;border:1.5px dashed color-mix(in srgb,var(--acc) 55%,var(--line));background:var(--bg) center/cover no-repeat;display:grid;place-items:center;font-size:28px;color:var(--acc)}.ofp b{font-size:14px;text-align:center}
+.bmr{display:flex;align-items:baseline;gap:8px;margin-top:12px}.bmr b{font-family:"Inter Tight",sans-serif;font-size:36px;color:var(--acc)}.bmr span{color:var(--mut);font-weight:600}
 .vchip.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .sets.uni{grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 44px 44px}.sets.uni .n{font-size:16px;text-align:left}
 .sd{display:block;font-family:Inter,sans-serif;font-size:11px;font-weight:700;color:light-dark(#8a4b00,#f0a73a);line-height:1.1}.crow small .sd{display:inline}
@@ -1178,6 +1179,33 @@ function importHealth(txt) {
   cfg.hkOn = true; saveT(); save(); render(); toast(recs.length > 1 ? `${recs.length} días importados de Salud` : 'Datos de Salud importados');
 }
 const has = (x, k) => x && x[k] !== '' && x[k] != null;
+
+/* ---------- metabolismo basal ---------- */
+// Mifflin-St Jeor (1990): la más exacta en adultos sanos, con y sin obesidad (revisión sistemática, Frankenfield 2005).
+// Ten Haaf (2014): la más exacta y precisa en personas que entrenan (metaanálisis en deportistas, 2023).
+// Katch-McArdle: usa la masa magra; se muestra como referencia si hay % de grasa.
+const pfAge = n => { if (!n) return null; const d = parse(n), t = new Date(); let a = t.getFullYear() - d.getFullYear(); if (t.getMonth() < d.getMonth() || (t.getMonth() === d.getMonth() && t.getDate() < d.getDate())) a--; return a > 0 && a < 120 ? a : null; };
+function bmrCalc() {
+  const pf = cfg.pf || {}, b = [...body].sort((x, y) => x.date.localeCompare(y.date)).reverse();
+  const w = b.find(x => has(x, 'peso')), fat = b.find(x => has(x, 'grasa'));
+  const W = w ? num(w.peso) : null, H = num(pf.alt) || null, A = pfAge(pf.nac), male = pf.sexo === 'h';
+  const miss = [!pf.sexo && 'sexo', !A && 'fecha de nacimiento', !H && 'altura', !W && 'peso (apúntalo abajo en una medición)'].filter(Boolean);
+  if (miss.length) return {miss};
+  const mif = 10 * W + 6.25 * H - 5 * A + (male ? 5 : -161);
+  const haaf = 11.936 * W + 5.87728 * H - 8.129 * A + (male ? 191.027 : 0) + 29.279;
+  const km = fat ? 370 + 21.6 * W * (1 - num(fat.grasa) / 100) : null;
+  const dep = pf.dep === 's';
+  return {W, H, A, male, dep, mif, haaf, km, main: dep ? haaf : mif, form: dep ? 'Ten Haaf (2014)' : 'Mifflin-St Jeor', wDate: w.date};
+}
+function bmrHtml() {
+  const r = bmrCalc(), k = x => Math.round(x).toLocaleString('es-ES');
+  if (r.miss) return `<p class="note" style="margin:8px 0 0">Para calcularlo falta: ${r.miss.join(', ')}.</p>`;
+  return `<div class="bmr"><b>${k(r.main)}</b><span>kcal al día en reposo</span></div>
+  <p class="sub" style="margin:6px 0 0">Fórmula: <b>${r.form}</b>${r.dep ? ', la más fiable en personas que entrenan de forma regular.' : ', la más fiable para adultos en general.'} ${r.male ? 'Hombre' : 'Mujer'}, ${r.A} años, ${fmt(r.H, 0)} cm y ${fmt(r.W, 1)} kg (medición del ${esc(nice(r.wDate))}).</p>
+  <details class="det" style="margin-top:8px"><summary>Otras estimaciones y fuentes</summary>
+  <p class="sub">${r.dep ? `Mifflin-St Jeor: <b>${k(r.mif)} kcal</b>` : `Ten Haaf (deportistas): <b>${k(r.haaf)} kcal</b>`}${r.km ? ` · Katch-McArdle (con tu masa magra): <b>${k(r.km)} kcal</b>` : ''}</p>
+  <p class="note">Es lo que gastas en reposo total (sin moverte ni digerir). Tu gasto real del día es mayor: suma la actividad y el entrenamiento. Las fórmulas aciertan con un margen de ±10% en la mayoría de personas. Fuentes: <a href="https://pure.psu.edu/en/publications/comparison-of-predictive-equations-for-resting-metabolic-rate-in-/" target="_blank" rel="noopener">revisión de 2005 (población general)</a> y <a href="https://pubmed.ncbi.nlm.nih.gov/37632665/" target="_blank" rel="noopener">metaanálisis de 2023 (deportistas)</a>.</p></details>`;
+}
 function viewBody(v) {
   $('title').textContent = 'Progreso'; $('back').hidden = true;
   const b = [...body].sort((x, y) => x.date.localeCompare(y.date));
@@ -1191,6 +1219,11 @@ function viewBody(v) {
   v.innerHTML = `<div class="seg main"><button data-a="pv" data-n="train" class="${st.pv !== 'body' ? 'on' : ''}">Entrenamiento</button><button data-a="pv" data-n="body" class="${st.pv === 'body' ? 'on' : ''}">Cuerpo</button></div><div class="kpis" style="margin-top:14px">${METRICS.map(([k, l, u]) => `<div class="kpi"><b>${val(k, u)}</b><span>${l}</span> ${delta(k, u)}</div>`).join('')}
   ${fatKg != null ? `<div class="kpi"><b>${fmt(fatKg, 1)} kg</b><span>Masa grasa</span></div><div class="kpi"><b>${fmt(num(lb.peso) - fatKg, 1)} kg</b><span>Masa magra</span></div>` : ''}</div>
   ${lb ? `<p class="sub" style="margin-top:8px">Última medición: ${esc(nice(lb.date, {day: 'numeric', month: 'long', year: 'numeric'}))}${f0 && f1 && f0 !== f1 ? ` · peso desde el ${esc(nice(f0.date, {day: 'numeric', month: 'short', year: 'numeric'}))}: ${num(f1.peso) - num(f0.peso) >= 0 ? '+' : '−'}${fmt(Math.abs(num(f1.peso) - num(f0.peso)), 1)} kg` : ''}</p>` : ''}
+  <h3>Metabolismo basal</h3>
+  <div class="tpl" style="margin:0">${(pf => `<div class="seg" style="margin-bottom:8px"><button data-a="pfSet" data-n="sexo:h" class="${pf.sexo === 'h' ? 'on' : ''}">Hombre</button><button data-a="pfSet" data-n="sexo:m" class="${pf.sexo === 'm' ? 'on' : ''}">Mujer</button></div>
+    <div class="form"><label class="l">Fecha de nacimiento<input class="f" type="date" id="pf-nac" value="${esc(pf.nac || '')}"></label><label class="l">Altura (cm)<input class="f" id="pf-alt" inputmode="numeric" value="${esc(pf.alt || '')}" placeholder="175"></label></div>
+    <p class="flabel" style="margin-top:12px">¿Entrenas fuerza o deporte 3 o más días por semana?</p><div class="seg" style="margin-bottom:0"><button data-a="pfSet" data-n="dep:s" class="${pf.dep === 's' ? 'on' : ''}">Sí</button><button data-a="pfSet" data-n="dep:n" class="${pf.dep === 'n' ? 'on' : ''}">No</button></div>`)(cfg.pf || {})}
+    <div id="bmr-out">${bmrHtml()}</div></div>
   <h3>Nueva medición</h3>
   <div class="form">
     <label class="l">Fecha<input class="f" type="date" id="b-date" value="${today()}"></label>
@@ -1470,6 +1503,7 @@ const A = {
   icsAll: () => offerIcs(ses.filter(s => s.date >= today() && !s.fin).sort((a, b) => a.date.localeCompare(b.date))),
   icsDay: () => { $('ics-out').innerHTML = ''; offerIcs(ses.filter(s => s.date === st.day)); $('ics-out').scrollIntoView({block: 'center'}); },
   icsShare: async () => { try { const f = new File([offerIcs.txt], 'entrenos.ics', {type: 'text/calendar'}); if (navigator.canShare && navigator.canShare({files: [f]})) await navigator.share({files: [f]}); else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = 'entrenos.ics'; a.click(); } } catch (e) {} },
+  pfSet: d => { const [k, v] = d.n.split(':'); cfg.pf = {...(cfg.pf || {}), [k]: v}; saveT(); render(); },
   hkSkip: () => { cfg.hkSkip = today(); saveT(); render(); },
   hkPaste: async () => { try { const t = await navigator.clipboard.readText(); if (t && t.trim()) return importHealth(t); toast('El portapapeles está vacío. Ejecuta antes el Atajo'); } catch (e) { $('hk-box').hidden = false; $('hk-txt').focus(); toast('Pega el texto aquí y pulsa Importar'); } },
   hkManual: () => { $('hk-box').hidden = false; $('hk-txt').focus(); },
@@ -1517,6 +1551,7 @@ document.addEventListener('click', ev => {
 
 document.addEventListener('input', ev => {
   const t = ev.target, d = t.dataset;
+  if (t.id === 'pf-nac' || t.id === 'pf-alt') { cfg.pf = {...(cfg.pf || {}), [t.id === 'pf-nac' ? 'nac' : 'alt']: t.value}; saveT(); $('bmr-out').innerHTML = bmrHtml(); return; }
   if (d.pf) { plan[+d.i][d.pf] = t.value; save(); }
   else if (t.id === 'pl-name') st.planName = t.value;
   else if (d.pm) { cfg.pm[d.pm] = d.pm === 'rounds' ? t.value : +t.value; saveT(); }
