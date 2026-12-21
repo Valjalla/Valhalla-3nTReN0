@@ -1225,7 +1225,12 @@ const start = d => { if (d && d.st) { Object.assign(st, d.st, {sheet: null}); $(
 const h = window.claude && window.claude.hot;
 if (h) { h.snapshot(() => ({st})); h.ready ? h.ready(start) : start(h.data || {}); } else start({});
 
-if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude\.ai$|claudeusercontent/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude\.ai$|claudeusercontent/.test(location.hostname)) {
+  navigator.serviceWorker.register('sw.js').then(r => { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update().catch(() => {}); }); }).catch(() => {});
+  // Cuando hay una versión nueva, recarga una vez para mostrarla
+  let reloaded = false; const hadCtrl = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtrl && !reloaded && !ses.some(o => o.t0)) { reloaded = true; location.reload(); } });
+}
 }
 </script>
 </body>
