@@ -65,6 +65,8 @@ h3{font-size:24px;margin:28px 0 10px}
 .btn:active,.row:active,.opt:active{transform:scale(.97)}
 .btn.p{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 2px 6px color-mix(in srgb,var(--acc) 40%,transparent)}
 .btn.p:active{filter:brightness(.9)}
+.btn.del{background:#b3261e;border-color:#b3261e;color:#fff}
+.btn.dl{color:light-dark(#b3261e,#ff8a80);border-color:color-mix(in srgb,#b3261e 55%,var(--line))}
 .btn.ok{background:transparent;color:var(--ok);border:2px solid var(--ok)}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .crumb{display:inline-block;background:var(--sup);color:#fff;border-radius:8px;padding:3px 10px;font-size:14px;font-weight:600;margin:0 6px 10px 0}
@@ -252,6 +254,21 @@ details.det[open]{padding-bottom:14px}
 a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}
 .btn.wa{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
 .share-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.share-list .btn{min-height:52px}
+.flabel{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin:14px 0 6px}
+.flabel+.seg{margin-bottom:4px}
+.seg button:disabled{opacity:.35}
+.seg button small{font-weight:600;opacity:.7;margin-left:4px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.stats div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 8px;text-align:center}
+.stats b{display:block;font-family:"Inter Tight",sans-serif;font-size:20px;line-height:1.1;font-weight:700}
+.stats span{font-size:12px;color:var(--mut)}
+.pl .desc{margin:6px 0 0;font-size:15px}
+.sesh{display:flex;align-items:center;gap:8px;margin:12px 0 4px;flex-wrap:wrap}.sesh b{font-size:16px}
+.exl{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.exl .thumb{width:44px;height:44px}
+.exl b{display:block;font-weight:600;font-size:15px;line-height:1.2}.exl small{color:var(--mut);font-size:13px}
+.exl .sr{font-family:"Inter Tight",sans-serif;font-weight:700;font-size:16px;color:light-dark(var(--acc),#6fe0ad);white-space:nowrap}
+.tpl .imgs .thumb{width:52px;height:52px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.media{animation:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -505,19 +522,41 @@ function planItem(str) {
   const [mat, name, v, sets, r] = str.split('|'); const e = EX.find(x => x.mat === mat && x.name === name);
   return {ex: e.id, name, v, m: e.m, mat, s: sets, r: r || '', k: ''};
 }
+const estMin = (items, circ, rounds, restEx, restRound) => {
+  let s = 0;
+  if (circ) s = (rounds || 3) * items.reduce((a, it) => a + (isC(it) ? num(it.r) * 60 || 60 : 45) + (+restEx || 0), 0) + ((rounds || 3) - 1) * (+restRound || 0);
+  else s = items.reduce((a, it) => a + (isC(it) ? (parseInt(it.s) || 1) * (num(it.r) || 5) * 60 : (parseInt(it.s) || 3) * (45 + (cfg.restSet || 90))), 0);
+  return Math.max(5, Math.round(s / 300) * 5);
+};
+const srTxt = (it, circ) => { const r = String(it.r || '').trim(), cm = isC(it) && /^[\d,.]+$/.test(r) ? ' min' : ''; return circ ? (r ? r + cm : '') : `${it.s || 3}×${r || '?'}${cm}`; };
+const exList = (items, circ) => items.map(it => `<div class="exl">${thumb(it.ex) || '<span></span>'}<span>${/^Pilates con /.test(it.name) ? `<b>${esc(it.v)}</b><small>${esc(it.name.replace(/^Pilates /, ''))}</small>` : `<b>${esc(it.name)}</b><small>${esc(it.v)}</small>`}</span><span class="sr">${esc(srTxt(it, circ))}</span></div>`).join('');
+const thumbsOf = items => [...new Set(items.map(i => i.ex))].slice(0, 8).map(thumb).join('');
 function viewPlans(v) {
-  const list = PLANES.filter(p => (!st.pm || p.mat === st.pm) && (!st.pl || p.lvl === st.pl) && (!st.pt || (st.pt === 'c' ? p.circ : p.fb)));
+  if (!st.pd) st.pm = null;
+  const base = PLANES.filter(p => (!st.pd || p.disc === st.pd) && (!st.pm || p.sub === st.pm));
+  const list = base.filter(p => (!st.pl || p.lvl === st.pl) && (!st.pt || (st.pt === 'c' ? p.circ : p.fb)));
+  const cnt = f => PLANES.filter(f).length;
+  const subs = st.pd ? PLAN_SUBS[st.pd].filter(s => cnt(p => p.disc === st.pd && p.sub === s)) : [];
   v.innerHTML = `<div class="seg"><button data-a="tplTab" data-n="mine">Mis entrenos</button><button data-a="tplTab" data-n="plans" class="on">Planes</button></div>
-  <p class="sub">Planes genéricos para personas sin lesiones. Elige tu material y tu nivel: principiante si llevas menos de 6 meses entrenando, intermedio si llevas de 6 meses a 2 años, avanzado si llevas más. Si notas dolor articular, para y consulta a un profesional.</p>
-  <div class="seg">${['', ...PLAN_MATS].map(m => `<button data-a="pFilt" data-n="${esc(m)}" class="${(st.pm || '') === m ? 'on' : ''}">${esc(m || 'Todo')}</button>`).join('')}</div>
-  <div class="seg">${[0, 1, 2, 3].map(l => `<button data-a="pLvl" data-n="${l}" class="${(st.pl || 0) === l ? 'on' : ''}">${l ? LVL[l] : 'Todos los niveles'}</button>`).join('')}</div>
-  <div class="seg">${[['', 'Todos los formatos'], ['c', 'En circuito'], ['f', 'Fullbody']].map(([k, l]) => `<button data-a="pType" data-n="${k}" class="${(st.pt || '') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-  <p class="note">${list.length} planes</p>
-  ${list.map(p => { const pend = ses.filter(s => s.planRun === p.id && s.date >= today() && !s.fin).length; return `<div class="tpl pl"><b>${esc(p.name)}</b>
-    <div class="tags"><span class="lv${p.lvl}">${LVL[p.lvl]}</span><span>${esc(p.mat)}</span><span>${p.dias} días/semana</span><span>${p.semanas} semanas</span>${p.circ ? '<span>Circuito</span>' : ''}${p.fb ? '<span>Fullbody</span>' : ''}</div>
-    <div>${esc(p.desc)}</div>
+  <p class="sub">Planes genéricos para personas sin lesiones. Principiante: menos de 6 meses entrenando; intermedio: de 6 meses a 2 años; avanzado: más. Si notas dolor articular, para y consulta a un profesional.</p>
+  <p class="flabel">1. Tipo de entreno</p>
+  <div class="seg"><button data-a="pDisc" data-n="" class="${!st.pd ? 'on' : ''}">Todos</button>${PLAN_DISC.map(d => `<button data-a="pDisc" data-n="${esc(d)}" class="${st.pd === d ? 'on' : ''}">${esc(d)}<small>${cnt(p => p.disc === d)}</small></button>`).join('')}</div>
+  ${st.pd ? `<p class="flabel">2. Material</p>
+  <div class="seg"><button data-a="pFilt" data-n="" class="${!st.pm ? 'on' : ''}">Todo</button>${subs.map(s => `<button data-a="pFilt" data-n="${esc(s)}" class="${st.pm === s ? 'on' : ''}">${esc(s)}<small>${cnt(p => p.disc === st.pd && p.sub === s)}</small></button>`).join('')}</div>` : ''}
+  <p class="flabel">${st.pd ? '3' : '2'}. Nivel</p>
+  <div class="seg">${[0, 1, 2, 3].map(l => { const n = l ? base.filter(p => p.lvl === l).length : base.length; return `<button data-a="pLvl" data-n="${l}" class="${(st.pl || 0) === l ? 'on' : ''}" ${n ? '' : 'disabled'}>${l ? LVL[l] : 'Todos'}<small>${n}</small></button>`; }).join('')}</div>
+  <details class="det" ${st.pt ? 'open' : ''}><summary>Formato: ${st.pt === 'c' ? 'en circuito' : st.pt === 'f' ? 'fullbody' : 'todos'}</summary><div class="seg" style="margin:0">${[['', 'Todos'], ['c', 'En circuito'], ['f', 'Fullbody']].map(([k, l]) => `<button data-a="pType" data-n="${k}" class="${(st.pt || '') === k ? 'on' : ''}">${l}</button>`).join('')}</div></details>
+  <p class="note">${list.length} ${list.length === 1 ? 'plan' : 'planes'}</p>
+  ${list.map(p => { const pend = ses.filter(s => s.planRun === p.id && s.date >= today() && !s.fin).length;
+    const S2 = p.ses.map(x => ({x, items: x.items.map(planItem)})), all = S2.flatMap(y => y.items);
+    const mins = S2.map(({x, items}) => estMin(items, x.type === 'circ', x.rounds, x.restEx, x.restRound)), avg = Math.round(mins.reduce((a, b) => a + b, 0) / mins.length / 5) * 5;
+    return `<div class="tpl pl"><b>${esc(p.name)}</b>
+    <div class="tags"><span class="lv${p.lvl}">${LVL[p.lvl]}</span><span>${esc(p.disc === 'Musculación' ? p.sub : p.disc + ' · ' + p.sub)}</span>${p.circ ? '<span>Circuito</span>' : ''}${p.fb ? '<span>Fullbody</span>' : ''}</div>
+    <div class="stats"><div><b>${p.dias}</b><span>días/sem</span></div><div><b>${p.semanas}</b><span>semanas</span></div><div><b>${p.ses.length}</b><span>${p.ses.length === 1 ? 'sesión' : 'sesiones'}</span></div><div><b>≈${avg}</b><span>min</span></div></div>
+    <div class="imgs">${thumbsOf(all)}</div>
+    <p class="desc">${esc(p.desc)}</p>
+    <details><summary>Ver sesiones (${p.ses.length})</summary>${S2.map(({x, items}, k) => `<div class="sesh"><b>${esc(x.name)}</b>${x.type === 'circ' ? `<span class="badge">Circuito · ${x.rounds} vueltas</span>` : ''}<span class="note">≈${mins[k]} min</span></div>${exList(items, x.type === 'circ')}`).join('')}</details>
     <details><summary>Progresión</summary><ul>${p.prog.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>
-    <details><summary>Sesiones (${p.ses.length})</summary>${p.ses.map(x => `<p style="margin:8px 0 2px"><b style="font-size:16px">${esc(x.name)}</b>${x.type === 'circ' ? ` <span class="note">circuito · ${x.rounds} vueltas</span>` : ''}</p><ul>${x.items.map(i => { const [, n, vv, se, r] = i.split('|'); return `<li>${esc(n)} (${esc(vv)}) · ${x.type === 'circ' ? '' : esc(se) + '×'}${esc(r)}${isC(planItem(i)) && /^[\d,]+$/.test(r) ? ' min' : ''}</li>`; }).join('')}</ul>`).join('')}</details>
     <div class="btns"><button class="btn p" data-a="planSched" data-id="${p.id}">Programar plan</button><button class="btn" data-a="planSave" data-id="${p.id}">Guardar en mis entrenos</button>${pend ? `<button class="btn" data-a="planUnsched" data-id="${p.id}">Quitar ${pend} sesiones pendientes</button>` : ''}</div></div>`; }).join('') || '<p class="empty">No hay planes con estos filtros.</p>'}
   ${undo && undo.kind === 'ses' ? '<div class="btns"><button class="btn" data-a="undo">Deshacer</button></div>' : ''}`;
 }
@@ -537,12 +576,15 @@ function viewTpl(v) {
   $('title').textContent = st.tplView === 'plans' ? 'Planes' : 'Mis entrenos'; $('back').hidden = true;
   if (st.tplView === 'plans') return viewPlans(v);
   v.innerHTML = `<div class="seg"><button data-a="tplTab" data-n="mine" class="on">Mis entrenos</button><button data-a="tplTab" data-n="plans">Planes (${PLANES.length})</button></div><p class="sub">Monta un entreno una vez y repítelo cuando quieras: empiézalo hoy o prográmalo en el calendario.</p>
-  ${tpls.length ? tpls.map(t => `<div class="tpl"><b>${esc(t.name)}</b>${t.type === 'circ' ? `<span class="badge">Circuito · ${esc(t.rounds)} vueltas</span>` : ''}<div class="note">${t.items.length} ejercicios${t.type === 'circ' ? '' : ` · ${t.items.reduce((a, p) => a + (parseInt(p.s) || 3), 0)} series`} · ${esc([...new Set(t.items.map(p => p.m))].join(', '))}</div>
-    <div class="imgs">${t.items.map(p => thumb(p.ex)).join('')}</div>
-    <div class="note">${t.items.map(p => esc(p.name) + ' (' + esc(p.v) + ')' + (p.s || p.r ? ' ' + esc(p.s || 3) + '×' + esc(p.r || '?') : '')).join(' · ')}</div>
-    <div class="btns"><button class="btn p" data-a="tplStart" data-id="${t.id}">Empezar hoy</button><button class="btn" data-a="tplSched" data-id="${t.id}">Programar</button><button class="btn" data-a="tplShare" data-id="${t.id}">Compartir</button><button class="btn" data-a="tplEdit" data-id="${t.id}">Editar</button><button class="btn" data-a="tplDup" data-id="${t.id}">Duplicar</button><button class="btn" data-a="tplDel" data-id="${t.id}">Borrar</button></div></div>`).join('')
-  : '<p class="empty">Aún no tienes entrenos guardados. Crea uno eligiendo ejercicios y pulsa “Guardar como entreno” en tu rutina, o guarda una sesión del calendario.</p>'}
-  <div class="btns"><button class="btn p" data-a="tplNew">+ Crear entreno por series</button><button class="btn p" data-a="tplNewC">+ Crear circuito</button><button class="btn" data-a="impOpen">Importar entreno</button>${undo && undo.kind === 'tpl' ? '<button class="btn" data-a="undo">Deshacer borrado</button>' : ''}</div>`;
+  <div class="btns" style="margin-bottom:14px"><button class="btn p" data-a="tplNew">+ Entreno por series</button><button class="btn p" data-a="tplNewC">+ Circuito</button><button class="btn" data-a="impOpen">Importar</button>${undo && undo.kind === 'tpl' ? '<button class="btn" data-a="undo">Deshacer borrado</button>' : ''}</div>
+  ${tpls.length ? tpls.map(t => { const c = t.type === 'circ', mus = [...new Set(t.items.map(p => p.m))];
+    return `<div class="tpl"><b>${esc(t.name)}</b>
+    <div class="pl"><div class="tags">${c ? `<span>Circuito · ${esc(t.rounds)} vueltas</span>` : '<span>Por series</span>'}${mus.slice(0, 4).map(m => `<span>${esc(m)}</span>`).join('')}${mus.length > 4 ? `<span>+${mus.length - 4}</span>` : ''}</div></div>
+    <div class="stats"><div><b>${t.items.length}</b><span>ejercicios</span></div><div><b>${c ? esc(t.rounds) : t.items.reduce((a, p) => a + (parseInt(p.s) || 3), 0)}</b><span>${c ? 'vueltas' : 'series'}</span></div><div><b>≈${estMin(t.items, c, t.rounds, t.restEx, t.restRound)}</b><span>min</span></div><div><b>${mus.length}</b><span>${mus.length === 1 ? 'grupo' : 'grupos'}</span></div></div>
+    <div class="imgs">${thumbsOf(t.items)}</div>
+    <details class="pl"><summary>Ver ejercicios (${t.items.length})</summary>${exList(t.items, c)}</details>
+    <div class="btns"><button class="btn p" data-a="tplStart" data-id="${t.id}">▶ Empezar hoy</button><button class="btn" data-a="tplSched" data-id="${t.id}">Programar</button><button class="btn" data-a="tplShare" data-id="${t.id}">Compartir</button><button class="btn" data-a="tplEdit" data-id="${t.id}">Editar</button><button class="btn" data-a="tplDup" data-id="${t.id}">Duplicar</button><button class="btn" data-a="tplDel" data-id="${t.id}">Borrar</button></div></div>`; }).join('')
+  : '<p class="empty">Aún no tienes entrenos guardados. Crea uno con los botones de arriba, guarda un plan desde Planes o importa uno que te compartan.</p>'}`;
 }
 
 /* ---------- compartir e importar entrenos ---------- */
@@ -588,6 +630,29 @@ function sheetImpText() {
   $('sh-t').textContent = 'Importar entreno';
   $('sh-b').innerHTML = `<p class="sub">Copia el enlace que te han enviado por WhatsApp o email y pégalo aquí.</p><textarea class="f" id="imp-txt" aria-label="Enlace del entreno" placeholder="https://…#e=…"></textarea>`;
   $('sh-f').innerHTML = '<button class="btn" data-a="impPaste">Pegar</button><button class="btn p" data-a="impGo">Importar</button>';
+}
+
+/* ---------- borrar sesiones en bloque ---------- */
+const sesPending = s => !s.fin && !s.t0 && !s.acc && setsDone(s) === 0;
+const sesGroup = s => s.planRun ? 'plan:' + s.planRun : 'n:' + s.name.replace(/ · sem\. \d+$/, '');
+const groupLabel = k => k.startsWith('plan:') ? 'Plan: ' + ((PLANES.find(p => p.id === k.slice(5)) || {}).name || 'plan') : k.slice(2);
+function bulkList() {
+  const f = $('bk-from')?.value || today(), t = $('bk-to')?.value || '9999-12-31', pend = $('bk-pend')?.checked !== false;
+  const gs = new Set([...document.querySelectorAll('[data-bkg]:checked')].map(x => x.dataset.bkg));
+  return ses.filter(s => s.date >= f && s.date <= t && (!pend || sesPending(s)) && gs.has(sesGroup(s)));
+}
+function bulkCount() { const n = bulkList().length, b = $('bk-go'); if (b) { b.textContent = n ? `Borrar ${n} ${n === 1 ? 'sesión' : 'sesiones'}` : 'Nada que borrar'; b.disabled = !n; } }
+function sheetBulk() {
+  const t = today(), fut = ses.filter(s => s.date >= t), groups = {};
+  fut.forEach(s => { const k = sesGroup(s); groups[k] = (groups[k] || 0) + 1; });
+  $('sh-t').textContent = 'Borrar sesiones';
+  $('sh-b').innerHTML = `<p class="sub">Para deshacer una programación equivocada. Elige el periodo y qué entrenos quitar del calendario. Podrás deshacerlo justo después.</p>
+  <div class="form"><label class="l">Desde<input class="f" type="date" id="bk-from" value="${t}"></label><label class="l">Hasta (vacío = sin límite)<input class="f" type="date" id="bk-to"></label></div>
+  <label class="chkl"><input type="checkbox" id="bk-pend" checked> Solo las que no has empezado (conserva lo ya entrenado)</label>
+  <p class="flabel">Entrenos</p>
+  ${Object.keys(groups).length ? Object.entries(groups).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<label class="chkl"><input type="checkbox" data-bkg="${esc(k)}" checked> ${esc(groupLabel(k))} <span class="note">(${n} desde hoy)</span></label>`).join('') : '<p class="empty">No hay sesiones programadas desde hoy. Cambia la fecha "Desde" para ver otras.</p>'}`;
+  $('sh-f').innerHTML = '<button class="btn" data-a="closeSheet">Cancelar</button><button class="btn del" id="bk-go" data-a="bulkGo">Borrar</button>';
+  bulkCount();
 }
 
 function closeSheet() { $('sheet').hidden = true; st.sheet = null; undo = null; }
@@ -647,8 +712,9 @@ function viewCal(v) {
     return `<button data-day="${c}" class="${c.slice(0, 7) !== st.month ? 'out' : ''} ${c === today() ? 'today' : ''} ${c === st.day ? 'sel' : ''}" aria-label="${esc(nice(c, {weekday: 'long', day: 'numeric', month: 'long'}))}${list.length ? ', ' + list.length + ' sesiones' : ''}">${parse(c).getDate()}<span class="dots">${list.map(s => `<i class="${setsAll(s) && setsDone(s) === setsAll(s) ? 'd' : ''}"></i>`).join('')}</span></button>`; }).join('')}</div>
   <h3>${esc(nice(st.day, {weekday: 'long', day: 'numeric', month: 'long'}))}</h3>
   ${dayS.length ? `<div class="list">${dayS.map(s => `<button class="row" data-open="${s.id}"><span class="t"><b>${esc(s.name)}</b><span>${s.items.length} ejercicios · ${setsDone(s)}/${setsAll(s)} series hechas</span></span><span class="go">›</span></button>`).join('')}</div>` : '<p class="empty">Sin sesiones este día.</p>'}
-  <div class="btns">${tpls.length ? '<button class="btn p" data-a="assignTpl">Asignar un entreno</button>' : ''}${dayS.length ? '<button class="btn" data-a="icsDay">Aviso de este día</button>' : ''}<button class="btn ${tpls.length ? '' : 'p'}" data-a="newSes">Nueva sesión vacía</button>${plan.length ? `<button class="btn" data-a="schedHere">Programar mi rutina aquí (${plan.length})</button>` : ''}${undo && undo.kind === 'ses' ? '<button class="btn" data-a="undo">Deshacer borrado</button>' : ''}</div>
+  <div class="btns">${tpls.length ? '<button class="btn p" data-a="assignTpl">Asignar un entreno</button>' : ''}${dayS.length ? '<button class="btn" data-a="icsDay">Aviso de este día</button>' : ''}<button class="btn ${tpls.length ? '' : 'p'}" data-a="newSes">Nueva sesión vacía</button>${plan.length ? `<button class="btn" data-a="schedHere">Programar mi rutina aquí (${plan.length})</button>` : ''}${undo && undo.kind === 'ses' ? '<button class="btn p" data-a="undo">Deshacer borrado</button>' : ''}</div>
   ${upcoming()}
+  ${ses.some(s => s.date >= today()) ? '<div class="btns"><button class="btn dl" data-a="bulkOpen">Borrar varias sesiones…</button></div>' : ''}
   <details class="det"><summary>Avisos en el iPhone</summary>
   <p class="sub">Los avisos se crean en el Calendario del iPhone, que te manda la notificación a la hora indicada los días con entreno, aunque esta app esté cerrada.</p>
   <div class="form"><label class="l">Hora del entreno<input class="f" type="time" id="al-time" value="${esc(cfg.al.time)}"></label>
@@ -727,7 +793,8 @@ function viewSes(v) {
 
 function circHtml(s) {
   const R = Math.max(...s.items.map(it => it.sets.length));
-  let h = `<h3>Orden del circuito</h3><div class="list">${s.items.map((it, i) => `<div class="row" style="padding:8px 8px 8px 12px;min-height:0">${thumb(it.ex)}<span class="t"><b>${i + 1}. ${esc(it.name)}</b><span>${esc(it.v)}</span></span><button class="mini" data-a="itUp" data-i="${i}" aria-label="Subir" ${i ? '' : 'disabled'}>↑</button><button class="mini" data-a="itDel" data-i="${i}" aria-label="Quitar ejercicio">✕</button></div>`).join('')}</div>`;
+  const ord = `<details class="det"><summary>Cambiar orden o quitar ejercicios (${s.items.length})</summary><div class="list">${s.items.map((it, i) => `<div class="row" style="padding:8px 8px 8px 12px;min-height:0">${thumb(it.ex)}<span class="t"><b>${i + 1}. ${esc(it.name)}</b><span>${esc(it.v)}</span></span><button class="mini" data-a="itUp" data-i="${i}" aria-label="Subir" ${i ? '' : 'disabled'}>↑</button><button class="mini" data-a="itDel" data-i="${i}" aria-label="Quitar ejercicio">✕</button></div>`).join('')}</div></details>`;
+  let h = '';
   for (let j = 0; j < R; j++) {
     const done = s.items.filter(it => it.sets[j] && it.sets[j].d).length;
     h += `<div class="round"><h4>Vuelta ${j + 1} de ${R}<span>${done}/${s.items.length} hechos</span></h4>${s.items.map((it, i) => { const x = it.sets[j]; if (!x) return ''; return `<div class="crow">${thumb(it.ex) || '<span></span>'}<span><b>${esc(it.name)}</b><small>${esc(it.v)}</small></span>
@@ -735,7 +802,7 @@ function circHtml(s) {
       <input id="k-${i}-${j}" inputmode="decimal" data-set="${i}-${j}-k" value="${esc(x.k)}" placeholder="${isC(it) ? 'km' : 'kg'}" aria-label="${isC(it) ? 'Kilómetros' : 'Kilos'} vuelta ${j + 1}">
       <button class="chk ${x.d ? 'on' : ''}" data-a="setDone" data-i="${i}" data-j="${j}" aria-pressed="${x.d}" aria-label="Hecho">✓</button></div>`; }).join('')}</div>`;
   }
-  return h + `<div class="btns"><button class="btn" data-a="roundAdd">+ Vuelta</button><button class="btn" data-a="roundDel" ${R > 1 ? '' : 'disabled'}>− Vuelta</button></div>`;
+  return h + `<div class="btns"><button class="btn" data-a="roundAdd">+ Vuelta</button><button class="btn" data-a="roundDel" ${R > 1 ? '' : 'disabled'}>− Vuelta</button></div>` + ord;
 }
 
 // series hechas la última vez que se hizo ese ejercicio y variante
@@ -959,7 +1026,7 @@ function sheetPick() {
   $('sh-b').innerHTML = `<p class="sub">Elige el entreno para el ${esc(nice(st.day, {weekday: 'long', day: 'numeric', month: 'long'}))}. En el siguiente paso puedes repetirlo cada semana.</p><div class="list">${tpls.map(t => `<button class="row" data-a="pickTpl" data-id="${t.id}"><span class="t"><b>${esc(t.name)}</b><span>${t.items.length} ejercicios · ${esc([...new Set(t.items.map(p => p.m))].join(', '))}</span></span><span class="go">›</span></button>`).join('')}</div>`;
   $('sh-f').innerHTML = '<button class="btn" data-a="closeSheet">Cancelar</button>';
 }
-function openSheet(kind) { st.sheet = kind; ({sched: sheetSched, pick: sheetPick, pplan: sheetPlanSched, share: sheetShare, imp: sheetImp, impText: sheetImpText}[kind] || sheetPlan)(); $('sheet').hidden = false; }
+function openSheet(kind) { st.sheet = kind; ({bulk: sheetBulk, sched: sheetSched, pick: sheetPick, pplan: sheetPlanSched, share: sheetShare, imp: sheetImp, impText: sheetImpText}[kind] || sheetPlan)(); $('sheet').hidden = false; }
 
 const A = {
   openPlan: () => { st.src = null; openSheet('plan'); }, closeSheet, schedForm: () => { st.src = null; openSheet('sched'); }, schedule,
@@ -1040,11 +1107,14 @@ const A = {
   freeSes: () => { const s = {id: uid(), date: today(), name: 'Entreno libre', items: []}; ses.push(s); save(); go({tab: 'cal', day: s.date, month: s.date.slice(0, 7), open: s.id}); },
   hoyGo: d => { const s = ses.find(x => x.id === d.id); if (!s) return; if (s.date === today() && !s.t0 && !s.fin && !s.acc && !setsDone(s) && s.items.length) { ses.forEach(o => { if (o.t0) { o.acc = elapsed(o); o.t0 = null; } }); s.t0 = Date.now(); save(); toast('¡Entreno en marcha!'); } go({tab: 'cal', open: s.id, day: s.date, month: s.date.slice(0, 7)}); },
   pFilt: d => go({pm: d.n || null}),
+  pDisc: d => go({pd: d.n || null, pm: null, pl: 0}),
   pLvl: d => go({pl: +d.n || 0}),
   planSched: d => { st.planId = d.id; openSheet('pplan'); },
   planSave: d => { const p = PLANES.find(x => x.id === d.id);
     p.ses.forEach(x => tpls.push({id: uid(), name: `${p.name} · ${x.name}`, items: x.items.map(planItem), ...(x.type === 'circ' ? {type: 'circ', rounds: x.rounds, restEx: x.restEx, restRound: x.restRound} : {type: 'norm'})}));
     save(); toast(`${p.ses.length} entrenos guardados`); },
+  bulkOpen: () => openSheet('bulk'),
+  bulkGo: () => { const del = new Set(bulkList().map(s => s.id)); if (!del.size) return; const data = JSON.stringify(ses); ses = ses.filter(s => !del.has(s.id)); save(); closeSheet(); undo = {kind: 'ses', data, open: null}; st.open = null; render(); toast(del.size + (del.size === 1 ? ' sesión borrada' : ' sesiones borradas')); },
   planUnsched: d => { undo = {kind: 'ses', data: JSON.stringify(ses), open: null}; const t = today(); ses = ses.filter(s => !(s.planRun === d.id && s.date >= t && !s.fin)); save(); render(); toast('Sesiones pendientes quitadas'); },
   planGo: () => {
     const p = PLANES.find(x => x.id === st.planId), d0 = $('pp-date').value || today();
@@ -1118,6 +1188,7 @@ document.addEventListener('input', ev => {
   else if (t.id === 'q') { $('qx').hidden = !t.value; st.q = t.value; render(); }
 });
 document.addEventListener('change', ev => {
+  if (st.sheet === 'bulk' && ev.target.closest('#sh-b')) { bulkCount(); return; }
   if (ev.target.id === 'al-time' && ev.target.value) { cfg.al.time = ev.target.value; saveT(); return; }
   if (ev.target.id === 'al-before') { cfg.al.before = +ev.target.value; saveT(); return; }
   if (ev.target.id === 'ss-time' && ev.target.value) { cur().time = ev.target.value; save(); return; }

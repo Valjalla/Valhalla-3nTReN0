@@ -349,9 +349,9 @@ window.MUSCULOS = [
 'sin|Postura del niño|Clásica;Con brazos a un lado|Childs_Pose',
 'sin|Foca (seal)|Clásica|Seated_Leg_Tucks',
 'sin|Flexión pilates|Con rodillas;Completa|Pushups',
-'pil|Pilates con aro|Aductores sentado;Aductores en puente;Presión de pecho;Patada lateral con aro|Band_Hip_Adductions',
-'pil|Pilates con pelota pequeña|Puente apretando la pelota;Hundred con pelota;Roll up con pelota|Physioball_Hip_Bridge',
-'pil|Pilates con fitball|Crunch;Puente;Roll out;Plancha|Exercise_Ball_Crunch',
-'ban|Pilates con banda|Patada de pierna tumbado;Remo sentado;Círculos de brazos;Roll up asistido|Hip_Extension_with_Bands'
+'pil|Pilates con aro|Aductores sentado;Aductores en puente;Presión de pecho;Patada lateral con aro;Abductores con aro en tobillos;Roll up con aro;Hundred con aro;Presión por encima de la cabeza;Bíceps con aro;Rotación de tronco con aro|Band_Hip_Adductions',
+'pil|Pilates con pelota pequeña|Puente apretando la pelota;Hundred con pelota;Roll up con pelota;Crunch con pelota en lumbar;Pelota entre tobillos (elevaciones);Paso de pelota mano-pie;Plancha con manos en pelota;Rotación con pelota;Cisne con pelota|Physioball_Hip_Bridge',
+'pil|Pilates con fitball|Crunch;Puente;Roll out;Plancha;Pike;Curl femoral;Extensión de espalda;Sentadilla en pared;Paso de pelota;Equilibrio sentado|Exercise_Ball_Crunch',
+'ban|Pilates con banda|Patada de pierna tumbado;Remo sentado;Círculos de brazos;Roll up asistido;Puente con banda en rodillas;Almeja con banda;Sirena con banda;Cisne con banda;Tijeras con banda;Press de pecho tumbado|Hip_Extension_with_Bands'
 ]]
 ];

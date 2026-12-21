@@ -335,6 +335,79 @@ P('pil-3b', 'Pilates', 3, 'Pilates en circuito', 3, 8, [1, 3, 5],
   [[1, 3, 0], [4, 6, 1], [7, 8, 2]],
   [C('Circuito core', 3, 10, 60, ['sin|The Hundred (los cien)|Piernas extendidas a 45°|1|50', 'sin|Estiramiento de dos piernas|Clásico|1|10', 'sin|Criss-cross|Clásico|1|16', 'sin|Teaser|Rodillas flexionadas|1|6', 'sin|Leg pull front (plancha pilates)|Manos|1|30 s']),
    C('Circuito cuerpo completo', 3, 10, 60, ['sin|Puente de hombros|Con patada|1|8', 'sin|Patada lateral tumbado|Bicicleta|1|8', 'sin|Natación pilates (swimming)|Rápido|1|30 s', 'sin|Side bend (plancha lateral pilates)|Completa|1|6', 'sin|Flexión pilates|Completa|1|8', 'sin|Rodar como una pelota|Clásico|1|8'])]),
+/* ---------------- PILATES POR ACCESORIO ---------------- */
+P('pil-aro1', 'Pilates', 1, "Pilates con aro: iniciación", 2, 6, [2, 4],
+  "El aro (anillo mágico) añade resistencia suave a aductores, pecho y brazos y ayuda a sentir el centro.",
+  ["Semanas 1-3: 2 series, movimientos lentos y controlados.", "Semanas 4-6: +1 serie por ejercicio."],
+  [[1, 3, 0], [4, 6, 1]],
+  [S("Clase A con aro", ["pil|Pilates con aro|Aductores sentado|2|8", "pil|Pilates con aro|Presión de pecho|2|8", "pil|Pilates con aro|Roll up con aro|2|8", "pil|Pilates con aro|Abductores con aro en tobillos|2|8", "sin|Natación pilates (swimming)|Lento|2|20 s", "pil|Pilates con aro|Hundred con aro|2|50"]),
+   S("Clase B con aro", ["pil|Pilates con aro|Aductores en puente|2|8", "pil|Pilates con aro|Presión por encima de la cabeza|2|8", "pil|Pilates con aro|Patada lateral con aro|2|8", "pil|Pilates con aro|Rotación de tronco con aro|2|8", "pil|Pilates con aro|Bíceps con aro|2|8", "sin|Cisne (swan)|Preparación en antebrazos|2|8"])]),
+P('pil-aro2', 'Pilates', 2, "Pilates con aro: intermedio", 3, 8, [1, 3, 5],
+  "El aro (anillo mágico) añade resistencia suave a aductores, pecho y brazos y ayuda a sentir el centro.",
+  ["Semanas 1-4: 3 series.", "Semanas 5-8: +1 serie o accesorio más resistente."],
+  [[1, 4, 0], [5, 8, 1]],
+  [S("Clase A con aro", ["pil|Pilates con aro|Aductores sentado|3|10", "pil|Pilates con aro|Presión de pecho|3|10", "pil|Pilates con aro|Roll up con aro|3|10", "pil|Pilates con aro|Abductores con aro en tobillos|3|10", "sin|Natación pilates (swimming)|Lento|3|30 s", "pil|Pilates con aro|Hundred con aro|3|100"]),
+   S("Clase B con aro", ["pil|Pilates con aro|Aductores en puente|3|10", "pil|Pilates con aro|Presión por encima de la cabeza|3|10", "pil|Pilates con aro|Patada lateral con aro|3|10", "pil|Pilates con aro|Rotación de tronco con aro|3|10", "pil|Pilates con aro|Bíceps con aro|3|10", "sin|Cisne (swan)|Completo|3|10"])]),
+P('pil-aro3', 'Pilates', 3, "Pilates con aro: avanzado", 4, 8, [1, 2, 4, 5],
+  "El aro (anillo mágico) añade resistencia suave a aductores, pecho y brazos y ayuda a sentir el centro.",
+  ["Semanas 1-4: 3 series; la clase B va en circuito.", "Semanas 5-8: +1 serie o vuelta; enlaza sin pausas."],
+  [[1, 4, 0], [5, 8, 1]],
+  [S("Clase A con aro", ["pil|Pilates con aro|Aductores sentado|3|12", "pil|Pilates con aro|Presión de pecho|3|12", "pil|Pilates con aro|Roll up con aro|3|12", "pil|Pilates con aro|Abductores con aro en tobillos|3|12", "sin|Natación pilates (swimming)|Rápido|3|40 s", "pil|Pilates con aro|Hundred con aro|3|100"]),
+   C("Clase B con aro", 3, 15, 60, ["pil|Pilates con aro|Aductores en puente|1|12", "pil|Pilates con aro|Presión por encima de la cabeza|1|12", "pil|Pilates con aro|Patada lateral con aro|1|12", "pil|Pilates con aro|Rotación de tronco con aro|1|12", "pil|Pilates con aro|Bíceps con aro|1|12", "sin|Cisne (swan)|Completo|1|12"])]),
+P('pil-pel1', 'Pilates', 1, "Pilates con pelota pequeña: iniciación", 2, 6, [2, 4],
+  "La pelota pequeña da feedback al apretar y apoya la zona lumbar: ideal para activar el suelo pélvico y el core.",
+  ["Semanas 1-3: 2 series, movimientos lentos y controlados.", "Semanas 4-6: +1 serie por ejercicio."],
+  [[1, 3, 0], [4, 6, 1]],
+  [S("Clase A con pelota pequeña", ["pil|Pilates con pelota pequeña|Puente apretando la pelota|2|8", "pil|Pilates con pelota pequeña|Hundred con pelota|2|50", "pil|Pilates con pelota pequeña|Crunch con pelota en lumbar|2|8", "pil|Pilates con pelota pequeña|Pelota entre tobillos (elevaciones)|2|8", "sin|Natación pilates (swimming)|Lento|2|20 s", "pil|Pilates con pelota pequeña|Rotación con pelota|2|8"]),
+   S("Clase B con pelota pequeña", ["pil|Pilates con pelota pequeña|Roll up con pelota|2|8", "pil|Pilates con pelota pequeña|Paso de pelota mano-pie|2|8", "pil|Pilates con pelota pequeña|Plancha con manos en pelota|2|20 s", "pil|Pilates con pelota pequeña|Cisne con pelota|2|8", "sin|Almeja (clam)|Clásica|2|8", "sin|Patada lateral tumbado|Delante y atrás|2|8"])]),
+P('pil-pel2', 'Pilates', 2, "Pilates con pelota pequeña: intermedio", 3, 8, [1, 3, 5],
+  "La pelota pequeña da feedback al apretar y apoya la zona lumbar: ideal para activar el suelo pélvico y el core.",
+  ["Semanas 1-4: 3 series.", "Semanas 5-8: +1 serie o accesorio más resistente."],
+  [[1, 4, 0], [5, 8, 1]],
+  [S("Clase A con pelota pequeña", ["pil|Pilates con pelota pequeña|Puente apretando la pelota|3|10", "pil|Pilates con pelota pequeña|Hundred con pelota|3|100", "pil|Pilates con pelota pequeña|Crunch con pelota en lumbar|3|10", "pil|Pilates con pelota pequeña|Pelota entre tobillos (elevaciones)|3|10", "sin|Natación pilates (swimming)|Lento|3|30 s", "pil|Pilates con pelota pequeña|Rotación con pelota|3|10"]),
+   S("Clase B con pelota pequeña", ["pil|Pilates con pelota pequeña|Roll up con pelota|3|10", "pil|Pilates con pelota pequeña|Paso de pelota mano-pie|3|10", "pil|Pilates con pelota pequeña|Plancha con manos en pelota|3|30 s", "pil|Pilates con pelota pequeña|Cisne con pelota|3|10", "sin|Almeja (clam)|Clásica|3|10", "sin|Patada lateral tumbado|Arriba y abajo|3|10"])]),
+P('pil-pel3', 'Pilates', 3, "Pilates con pelota pequeña: avanzado", 4, 8, [1, 2, 4, 5],
+  "La pelota pequeña da feedback al apretar y apoya la zona lumbar: ideal para activar el suelo pélvico y el core.",
+  ["Semanas 1-4: 3 series; la clase B va en circuito.", "Semanas 5-8: +1 serie o vuelta; enlaza sin pausas."],
+  [[1, 4, 0], [5, 8, 1]],
+  [S("Clase A con pelota pequeña", ["pil|Pilates con pelota pequeña|Puente apretando la pelota|3|12", "pil|Pilates con pelota pequeña|Hundred con pelota|3|100", "pil|Pilates con pelota pequeña|Crunch con pelota en lumbar|3|12", "pil|Pilates con pelota pequeña|Pelota entre tobillos (elevaciones)|3|12", "sin|Natación pilates (swimming)|Rápido|3|40 s", "pil|Pilates con pelota pequeña|Rotación con pelota|3|12"]),
+   C("Clase B con pelota pequeña", 3, 15, 60, ["pil|Pilates con pelota pequeña|Roll up con pelota|1|12", "pil|Pilates con pelota pequeña|Paso de pelota mano-pie|1|12", "pil|Pilates con pelota pequeña|Plancha con manos en pelota|1|40 s", "pil|Pilates con pelota pequeña|Cisne con pelota|1|12", "sin|Almeja (clam)|Clásica|1|12", "sin|Patada lateral tumbado|Círculos|1|12"])]),
+P('pil-fit1', 'Pilates', 1, "Pilates con fitball: iniciación", 2, 6, [2, 4],
+  "El fitball suma inestabilidad: cada ejercicio trabaja el equilibrio y el core profundo.",
+  ["Semanas 1-3: 2 series, movimientos lentos y controlados.", "Semanas 4-6: +1 serie por ejercicio."],
+  [[1, 3, 0], [4, 6, 1]],
+  [S("Clase A con fitball", ["pil|Pilates con fitball|Puente|2|8", "pil|Pilates con fitball|Crunch|2|8", "pil|Pilates con fitball|Curl femoral|2|8", "pil|Pilates con fitball|Plancha|2|20 s", "pil|Pilates con fitball|Extensión de espalda|2|8", "pil|Pilates con fitball|Equilibrio sentado|2|20 s"]),
+   S("Clase B con fitball", ["pil|Pilates con fitball|Sentadilla en pared|2|8", "pil|Pilates con fitball|Roll out|2|8", "pil|Pilates con fitball|Paso de pelota|2|8", "pil|Pilates con fitball|Plancha|2|20 s", "pil|Pilates con fitball|Extensión de espalda|2|8", "sin|Sirena (mermaid)|Sentada|2|8"])]),
+P('pil-fit2', 'Pilates', 2, "Pilates con fitball: intermedio", 3, 8, [1, 3, 5],
+  "El fitball suma inestabilidad: cada ejercicio trabaja el equilibrio y el core profundo.",
+  ["Semanas 1-4: 3 series.", "Semanas 5-8: +1 serie o accesorio más resistente."],
+  [[1, 4, 0], [5, 8, 1]],
+  [S("Clase A con fitball", ["pil|Pilates con fitball|Puente|3|10", "pil|Pilates con fitball|Crunch|3|10", "pil|Pilates con fitball|Curl femoral|3|10", "pil|Pilates con fitball|Plancha|3|30 s", "pil|Pilates con fitball|Extensión de espalda|3|10", "pil|Pilates con fitball|Equilibrio sentado|3|30 s"]),
+   S("Clase B con fitball", ["pil|Pilates con fitball|Sentadilla en pared|3|10", "pil|Pilates con fitball|Roll out|3|10", "pil|Pilates con fitball|Paso de pelota|3|10", "pil|Pilates con fitball|Pike|3|10", "pil|Pilates con fitball|Extensión de espalda|3|10", "sin|Sirena (mermaid)|Sentada|3|10"])]),
+P('pil-fit3', 'Pilates', 3, "Pilates con fitball: avanzado", 4, 8, [1, 2, 4, 5],
+  "El fitball suma inestabilidad: cada ejercicio trabaja el equilibrio y el core profundo.",
+  ["Semanas 1-4: 3 series; la clase B va en circuito.", "Semanas 5-8: +1 serie o vuelta; enlaza sin pausas."],
+  [[1, 4, 0], [5, 8, 1]],
+  [S("Clase A con fitball", ["pil|Pilates con fitball|Puente|3|12", "pil|Pilates con fitball|Crunch|3|12", "pil|Pilates con fitball|Curl femoral|3|12", "pil|Pilates con fitball|Plancha|3|40 s", "pil|Pilates con fitball|Extensión de espalda|3|12", "pil|Pilates con fitball|Equilibrio sentado|3|40 s"]),
+   C("Clase B con fitball", 3, 15, 60, ["pil|Pilates con fitball|Sentadilla en pared|1|12", "pil|Pilates con fitball|Roll out|1|12", "pil|Pilates con fitball|Paso de pelota|1|12", "pil|Pilates con fitball|Pike|1|12", "pil|Pilates con fitball|Extensión de espalda|1|12", "sin|Sirena (mermaid)|Sentada|1|12"])]),
+P('pil-ban1', 'Pilates', 1, "Pilates con banda elástica: iniciación", 2, 6, [2, 4],
+  "La banda elástica da resistencia y también ayuda en los ejercicios más difíciles, como el roll up.",
+  ["Semanas 1-3: 2 series, movimientos lentos y controlados.", "Semanas 4-6: +1 serie por ejercicio."],
+  [[1, 3, 0], [4, 6, 1]],
+  [S("Clase A con banda elástica", ["ban|Pilates con banda|Roll up asistido|2|8", "ban|Pilates con banda|Patada de pierna tumbado|2|8", "ban|Pilates con banda|Remo sentado|2|8", "ban|Pilates con banda|Puente con banda en rodillas|2|8", "ban|Pilates con banda|Almeja con banda|2|8", "ban|Pilates con banda|Cisne con banda|2|8"]),
+   S("Clase B con banda elástica", ["ban|Pilates con banda|Press de pecho tumbado|2|8", "ban|Pilates con banda|Tijeras con banda|2|8", "ban|Pilates con banda|Círculos de brazos|2|8", "ban|Pilates con banda|Sirena con banda|2|8", "sin|Natación pilates (swimming)|Lento|2|20 s", "sin|Puente de hombros|Bilateral|2|8"])]),
+P('pil-ban2', 'Pilates', 2, "Pilates con banda elástica: intermedio", 3, 8, [1, 3, 5],
+  "La banda elástica da resistencia y también ayuda en los ejercicios más difíciles, como el roll up.",
+  ["Semanas 1-4: 3 series.", "Semanas 5-8: +1 serie o accesorio más resistente."],
+  [[1, 4, 0], [5, 8, 1]],
+  [S("Clase A con banda elástica", ["ban|Pilates con banda|Roll up asistido|3|10", "ban|Pilates con banda|Patada de pierna tumbado|3|10", "ban|Pilates con banda|Remo sentado|3|10", "ban|Pilates con banda|Puente con banda en rodillas|3|10", "ban|Pilates con banda|Almeja con banda|3|10", "ban|Pilates con banda|Cisne con banda|3|10"]),
+   S("Clase B con banda elástica", ["ban|Pilates con banda|Press de pecho tumbado|3|10", "ban|Pilates con banda|Tijeras con banda|3|10", "ban|Pilates con banda|Círculos de brazos|3|10", "ban|Pilates con banda|Sirena con banda|3|10", "sin|Natación pilates (swimming)|Lento|3|30 s", "sin|Puente de hombros|Bilateral|3|10"])]),
+P('pil-ban3', 'Pilates', 3, "Pilates con banda elástica: avanzado", 4, 8, [1, 2, 4, 5],
+  "La banda elástica da resistencia y también ayuda en los ejercicios más difíciles, como el roll up.",
+  ["Semanas 1-4: 3 series; la clase B va en circuito.", "Semanas 5-8: +1 serie o vuelta; enlaza sin pausas."],
+  [[1, 4, 0], [5, 8, 1]],
+  [S("Clase A con banda elástica", ["ban|Pilates con banda|Roll up asistido|3|12", "ban|Pilates con banda|Patada de pierna tumbado|3|12", "ban|Pilates con banda|Remo sentado|3|12", "ban|Pilates con banda|Puente con banda en rodillas|3|12", "ban|Pilates con banda|Almeja con banda|3|12", "ban|Pilates con banda|Cisne con banda|3|12"]),
+   C("Clase B con banda elástica", 3, 15, 60, ["ban|Pilates con banda|Press de pecho tumbado|1|12", "ban|Pilates con banda|Tijeras con banda|1|12", "ban|Pilates con banda|Círculos de brazos|1|12", "ban|Pilates con banda|Sirena con banda|1|12", "sin|Natación pilates (swimming)|Rápido|1|40 s", "sin|Puente de hombros|Bilateral|1|12"])]),
 /* ---------------- CIRCUITOS FULLBODY (todos los tipos) ---------------- */
 P('sin-1c', 'Sin material', 1, "Circuito fullbody en casa", 3, 6, [1, 3, 5],
   "Circuito de cuerpo completo para empezar, con pocas vueltas y descansos amplios. El orden alterna pierna, empuje, tirón y core: mientras trabajas un músculo descansa el anterior.",
@@ -478,5 +551,19 @@ P('pil-2c', 'Pilates', 2, "Pilates: circuito fullbody intermedio", 3, 8, [1, 3, 
 // Planes de cuerpo completo (fullbody) y orden por tipo y nivel
 const FB = new Set(['sin-1a', 'sin-1b', 'man-1a', 'man-1b', 'gym-1a', 'gym-1b', 'gym-2b', 'ban-1a', 'kb-1a', 'kb-1b', 'kb-2b', 'cal-1a']);
 window.PLANES.forEach(p => { p.fb = FB.has(p.id) || /-\dc$/.test(p.id) || p.ses.some(x => /fullbody|cuerpo completo/i.test(x.name)); p.circ = p.ses.some(x => x.type === 'circ'); });
+// Filtros: tipo (disc) > material (sub) > nivel
+window.PLAN_DISC = ['Musculación', 'Cardio', 'Pilates'];
+window.PLAN_SUBS = {'Musculación': ['Sin material', 'Calistenia', 'Mancuernas', 'Gimnasio', 'Bandas', 'Kettlebell'], 'Cardio': ['Aire libre', 'Máquinas', 'En casa', 'Mixto'], 'Pilates': ['Sin material', 'Aro', 'Pelota', 'Fitball', 'Banda', 'Varios accesorios']};
+window.PLANES.forEach(p => {
+  const its = p.ses.flatMap(x => x.items), mats = new Set(its.map(i => i.split('|')[0]));
+  if (p.mat === 'Pilates') {
+    p.disc = 'Pilates';
+    const acc = new Set(its.map(i => { const n = i.split('|')[1]; return /aro/.test(n) && /Pilates con/.test(n) ? 'Aro' : /pelota pequeña/.test(n) ? 'Pelota' : /fitball/.test(n) ? 'Fitball' : /Pilates con banda/.test(n) ? 'Banda' : null; }).filter(Boolean));
+    p.sub = acc.size === 0 ? 'Sin material' : acc.size === 1 ? [...acc][0] : 'Varios accesorios';
+  } else if (p.mat === 'Cardio') {
+    p.disc = 'Cardio';
+    p.sub = [...mats].every(m => m === 'ext') ? 'Aire libre' : [...mats].every(m => m === 'maq') ? 'Máquinas' : [...mats].every(m => m === 'acc' || m === 'sin') ? 'En casa' : 'Mixto';
+  } else { p.disc = 'Musculación'; p.sub = p.mat; }
+});
 window.PLANES.sort((a, b) => window.PLAN_MATS.indexOf(a.mat) - window.PLAN_MATS.indexOf(b.mat) || a.lvl - b.lvl);
 })();
