@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="31">
+<meta name="app-version" content="32">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -200,7 +200,8 @@ td.r,th.r{text-align:right}
 .ph h2{flex:1;font-size:28px}
 .pb{overflow-y:auto;padding:12px 16px;flex:1}
 .pf{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
-.pf .p{flex:1}
+.pf .btn{flex-shrink:0}.pf .p{flex:1 0 auto}
+.linkb{background:none;border:0;color:var(--muted);font:inherit;font-size:14px;text-decoration:underline;padding:10px 0;cursor:pointer}
 .it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .it .n{font-family:"Inter Tight",sans-serif;font-size:24px;color:var(--acc);width:28px}
 .it b{font-weight:600}
@@ -210,7 +211,7 @@ td.r,th.r{text-align:right}
 .it input{width:64px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-align:center;font-size:16px}
 .chkl{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}
 .chkl input{width:22px;height:22px;accent-color:var(--acc)}
-#toast{position:fixed;left:50%;bottom:calc(130px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 #toast.on{opacity:1}
 .media{position:relative;background:#fff no-repeat 0 0/200% 100%;border-radius:16px;overflow:hidden;aspect-ratio:4/3;max-height:52vh;margin:0 auto 12px;border:1px solid var(--line);animation:flip 2.4s steps(1) infinite}
 @keyframes flip{0%{background-position:0 0}50%{background-position:100% 0}}
@@ -519,7 +520,7 @@ function viewEj(v) {
     ${e.lat.some(Boolean) && new Set(e.lat).size > 1 ? latSeg() : ''}
     ${new Set(e.dif).size > 1 ? '<p class="note" style="margin:0 0 6px">Ordenadas de más fácil a más difícil: las regresiones simplifican el ejercicio y las progresiones lo complican.</p>' : ''}<div class="list">${e.vars.map((vr, i) => i).filter(i => !(st.lat && e.lat[i] && e.lat[i] !== st.lat && new Set(e.lat).size > 1)).sort((a, b) => e.dif[a] - e.dif[b] || a - b).map((i, k, arr) => { const vr = e.vars[i], on = inList(e.id, vr); if (st.lat && e.lat[i] && e.lat[i] !== st.lat && new Set(e.lat).size > 1) return '';
       const hd = new Set(e.dif).size > 1 && (k === 0 || e.dif[arr[k - 1]] !== e.dif[i]) ? `<p class="difh ${e.dif[i] < 0 ? 'r' : e.dif[i] > 0 ? 'p' : ''}">${DIFH[e.dif[i]]}</p>` : '';
-      return hd + `<div class="row"><span class="t"><b>${esc(vr)}</b><span>${difTag(e.dif[i])}${e.lat[i] && !norm(vr).includes(norm(LATN[e.lat[i]])) ? `<span class="lat ${e.lat[i]}">${LATN[e.lat[i]]}</span> ` : ''}${esc(e.name)}</span></span><button class="btn ${on ? 'ok' : 'p'}" data-add="${i}" aria-pressed="${on}">${on ? '✓ Añadido' : '+ Añadir'}</button></div>`; }).join('')}</div>
+      return hd + `<div class="row"><span class="t"><b>${esc(vr)}</b><span>${difTag(e.dif[i])}${e.lat[i] && !norm(vr).includes(norm(LATN[e.lat[i]])) ? `<span class="lat ${e.lat[i]}">${LATN[e.lat[i]]}</span> ` : ''}</span></span><button class="btn ${on ? 'ok' : 'p'}" data-add="${i}" aria-pressed="${on}">${on ? '✓ Añadido' : '+ Añadir'}</button></div>`; }).join('')}</div>
     ${videoBlock(e)}`;
   }
 }
@@ -569,8 +570,8 @@ function sheetPlan() {
       <label>${isC(p) ? 'Min' : 'Reps'} <input id="pr-${i}" inputmode="numeric" data-pf="r" data-i="${i}" value="${esc(p.r)}" placeholder="${isC(p) ? 30 : 10}"></label>
       <label>${isC(p) ? 'Km' : 'Kg'} <input id="pk-${i}" inputmode="decimal" data-pf="k" data-i="${i}" value="${esc(p.k)}" placeholder="–"></label>
       <button class="mini" data-a="planDel" data-i="${i}" aria-label="Quitar">✕</button>
-    </div></div>`).join('') : '<p class="empty">Aún no hay ejercicios. Elige músculo, material, ejercicio y variante, y pulsa “Añadir”.</p>');
-  $('sh-f').innerHTML = `<button class="btn" data-a="planClear" ${plan.length ? '' : 'disabled'}>Vaciar</button>${undo ? '<button class="btn" data-a="undo">Deshacer</button>' : ''}<button class="btn" data-a="tplSave" ${plan.length ? '' : 'disabled'}>${ed ? 'Guardar cambios' : 'Guardar como entreno'}</button><button class="btn p" data-a="schedForm" ${plan.length ? '' : 'disabled'}>Programar</button>`;
+    </div></div>`).join('') + '<button class="linkb" data-a="planClear">Vaciar la rutina</button>' : '<p class="empty">Aún no hay ejercicios. Elige músculo, material, ejercicio y variante, y pulsa “Añadir”.</p>');
+  $('sh-f').innerHTML = plan.length ? `${undo ? '<button class="btn" data-a="undo">Deshacer</button>' : ''}<button class="btn" data-a="tplSave">${ed ? 'Guardar cambios' : 'Guardar como entreno'}</button><button class="btn" data-a="schedForm">Programar</button><button class="btn p" data-a="planStart">▶ Empezar ahora</button>` : `${undo ? '<button class="btn" data-a="undo">Deshacer</button>' : ''}<button class="btn p" data-a="closeSheet">Elegir ejercicios</button>`;
 }
 
 const srcItems = () => { const t = st.src && tpls.find(x => x.id === st.src); return t ? t.items : plan; };
@@ -982,7 +983,7 @@ function viewHoy(v) {
       <div class="btns"><button class="btn" data-a="goPlans">Ver planes</button><button class="btn g" data-a="goTab" data-n="ej">Crear mi entreno</button></div></div>`;
   } else {
     hero = `<div class="hero rest"><span class="kick">Hoy</span><h2>Día libre</h2><div class="note">${next ? `Próximo entreno: <b>${esc(next.name)}</b>, ${esc(nice(next.date, {weekday: 'long', day: 'numeric', month: 'short'}))}.` : 'No tienes entrenos programados.'} ¿Te apetece entrenar igualmente?</div>
-      <div class="btns">${tpls.length ? `<button class="btn" data-a="pickToday">Hacer un entreno guardado</button>` : '<button class="btn" data-a="goPlans">Ver planes</button>'}<button class="btn g" data-a="freeSes">Entreno libre</button></div></div>`;
+      <div class="btns">${next ? `<button class="btn" data-a="pullNext" data-id="${next.id}">▶ Adelantarlo a hoy</button>` : ''}${tpls.length ? `<button class="btn ${next ? 'g' : ''}" data-a="pickToday">Hacer un entreno guardado</button>` : next ? '' : '<button class="btn" data-a="goPlans">Ver planes</button>'}<button class="btn g" data-a="freeSes">Entreno libre</button></div></div>`;
   }
   const lb = [...body].filter(x => has(x, 'peso')).sort((a, b) => a.date.localeCompare(b.date)).pop();
   const hkCard = cfg.hkOn && cfg.hkSkip !== t && !body.some(x => x.date === t && x.nota === 'Salud') ? `<div class="banner hk"><span>❤️ <b>Datos de Salud de hoy</b><br>Si el Atajo ya se ha ejecutado, impórtalos con un toque.</span><div class="btns" style="margin:0"><button class="btn p" data-a="hkPaste">Importar</button><button class="btn" data-a="hkSkip">Hoy no</button></div></div>` : '';
@@ -1431,6 +1432,8 @@ const A = {
   tplNewC: () => { if (plan.length) undo = {kind: 'plan', data: JSON.stringify(plan)}; plan = []; st.editTpl = null; st.planName = ''; cfg.pm.type = 'circ'; save(); saveT(); go({tab: 'ej', step: 0, target: null}); toast('Elige los ejercicios del circuito y luego pulsa “Ver rutina”'); },
   planUp: d => { const i = +d.i; [plan[i - 1], plan[i]] = [plan[i], plan[i - 1]]; save(); sheetPlan(); },
   planDel: d => { undo = {kind: 'plan', data: JSON.stringify(plan)}; plan.splice(+d.i, 1); save(); sheetPlan(); render(); },
+  planStart: () => { const n = ($('pl-name') && $('pl-name').value.trim()) || st.planName || 'Entrenamiento'; const s = makeSes(today(), n, plan, cfg.pm); ses.push(s); save(); closeSheet(); A.hoyGo({id: s.id}); },
+  pullNext: d => { const s = ses.find(x => x.id === d.id); if (!s) return; undo = {kind: 'ses', data: JSON.stringify(ses), open: null}; s.date = today(); save(); A.hoyGo({id: s.id}); toast('Adelantado a hoy'); },
   planClear: () => { undo = {kind: 'plan', data: JSON.stringify(plan)}; plan = []; save(); sheetPlan(); render(); },
   undo: () => { if (!undo) return; const u = undo; undo = null;
     if (u.kind === 'plan') { plan = JSON.parse(u.data); save(); sheetPlan(); }
