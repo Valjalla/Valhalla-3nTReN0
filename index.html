@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="32">
+<meta name="app-version" content="33">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -181,7 +181,7 @@ nav#tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:v
 .bar .v{font-weight:600;min-width:3.5em;text-align:right}
 .gbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.gbar i{display:block;height:100%;background:var(--acc)}
 .gseg button{min-height:48px;font-size:16px;padding:0 16px}
-.gencta{display:block;width:100%;text-align:left;border:1.5px solid var(--acc);background:linear-gradient(135deg,rgba(15,122,82,.10),rgba(15,122,82,.02));border-radius:16px;padding:14px 16px;margin:0 0 14px;box-shadow:0 2px 8px rgba(15,122,82,.12);color:var(--ink);font:inherit}.gencta b{display:block;font-size:18px;color:var(--acc)}.gencta span{display:block;font-size:14px;color:var(--mut);margin-top:2px}.gencta:active{transform:scale(.98)}
+.gencta{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:linear-gradient(135deg,var(--acc),#0b5e3f);border-radius:16px;padding:14px 16px;margin:0 0 14px;box-shadow:0 4px 12px rgba(15,122,82,.3);color:#fff;font:inherit;cursor:pointer}.gencta .gt{flex:1}.gencta b{display:block;font-size:18px;color:#fff}.gencta .gt span{display:block;font-size:14px;color:rgba(255,255,255,.85);margin-top:2px}.gencta .ga{flex:none;background:#fff;color:var(--acc);font-weight:700;border-radius:999px;padding:8px 14px;font-size:15px}.gencta:active{transform:scale(.98)}
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .seg button{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:600;font-size:15px}
 .seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -709,7 +709,7 @@ function viewTpl(v) {
   $('title').textContent = st.tplView === 'plans' ? 'Planes predeterminados' : 'Mis entrenos'; $('back').hidden = true;
   if (st.tplView === 'plans') return viewPlans(v);
   v.innerHTML = `<div class="seg"><button data-a="tplTab" data-n="mine" class="on">Mis entrenos</button><button data-a="tplTab" data-n="plans">Planes predeterminados</button></div><p class="sub">Monta un entreno una vez y repítelo cuando quieras: empiézalo hoy o prográmalo en el calendario.</p>
-  <button class="gencta" data-a="genOpen"><b>✨ Crear con el asistente</b><span>Responde 6 preguntas (material, tipo, nivel, formato, cardio y tiempo) y te propone un entreno.</span></button>
+  <button class="gencta" data-a="genOpen"><span class="gt"><b>✨ Crear con el asistente</b><span>Responde 6 preguntas (material, tipo, nivel, formato, cardio y tiempo) y te propone un entreno.</span></span><span class="ga">Empezar ›</span></button>
   <div class="btns" style="margin-bottom:14px"><button class="btn p" data-a="tplNew">+ Entreno por series</button><button class="btn p" data-a="tplNewC">+ Circuito</button><button class="btn" data-a="impOpen">Importar</button>${undo && undo.kind === 'tpl' ? '<button class="btn" data-a="undo">Deshacer borrado</button>' : ''}</div>
   ${tpls.length ? tpls.map(t => { const c = t.type === 'circ', mus = [...new Set(t.items.map(p => p.m))];
     return `<div class="tpl"><b>${esc(t.name)}</b>
