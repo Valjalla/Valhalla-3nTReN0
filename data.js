@@ -99,7 +99,7 @@ window.MUSCULOS = [
 'pes|Paseo del granjero|Dos kettlebells;Barra hexagonal;Unilateral (maleta)|Farmers_Walk',
 'ban|Encogimientos con banda|Bilateral;Unilateral|Dumbbell_Shrug',
 'cal|Encogimientos escapulares|Colgado en barra;En paralelas|Scapular_Pull-Up',
-'sin|Elevaciones Y en suelo|Boca abajo;En banco inclinado|Dumbbell_Scaption'
+'sin|Elevaciones Y en suelo|Boca abajo;En banco inclinado|Superman'
 ]],
 ['Bíceps', 'Bíceps braquial y braquial anterior', [
 'bar|Curl con barra|Barra recta;Barra Z;Agarre ancho;Agarre estrecho;Drag curl;Cheat curl|Barbell_Curl',
@@ -115,7 +115,7 @@ window.MUSCULOS = [
 'pol|Curl bayesiano|De espaldas a la polea;Inclinado adelante|Standing_One-Arm_Cable_Curl',
 'ban|Curl con banda|Bilateral;Alterno;Martillo|Close-Grip_EZ-Bar_Curl_with_Band',
 'cal|Dominadas supinas|Agarre estrecho;Con lastre;Negativas;Ancho de hombros;Asistidas con banda;Isométrica arriba;Explosivas|Chin-Up',
-'sin|Curl isométrico con toalla|Toalla bajo el pie;Contra marco de puerta|Dumbbell_Bicep_Curl',
+'sin|Curl isométrico con toalla|Toalla bajo el pie;Contra marco de puerta|',
 'pes|Curl con kettlebell|Bilateral;Martillo;Bottom-up|Hammer_Curls',
 'trx|Curl en TRX|Bilateral;Unilateral|Suspended_Row'
 ]],
@@ -178,8 +178,8 @@ window.MUSCULOS = [
 'sin|Step-up en escalón|Frontal;Lateral|Step-up_with_Knee_Raise',
 'cal|Pistol squat|Asistido;Al banco;Completo|Kettlebell_Pistol_Squat',
 'cal|Shrimp squat|Asistido;Completo|Single-Leg_High_Box_Squat',
-'cal|Sissy squat|Asistido;Libre|Weighted_Sissy_Squat',
-'cal|Nórdico inverso|Parcial;Completo|Weighted_Sissy_Squat',
+'cal|Sissy squat|Asistido;Libre|',
+'cal|Nórdico inverso|Parcial;Completo|',
 'pes|Sentadilla con kettlebell|Goblet;Doble rack;Bottom-up;Con pausa;Una y media (1½)|Front_Squats_With_Two_Kettlebells',
 'pes|Sentadilla con disco|Disco al pecho;Overhead|Goblet_Squat',
 'pes|Empuje de trineo|Agarre alto;Agarre bajo|Sled_Push',
@@ -229,7 +229,7 @@ window.MUSCULOS = [
 'ban|Abducción con banda|Sentado;Tumbado;De pie|Hip_Lift_with_Band',
 'sin|Puente de glúteo|Bilateral;Unilateral;Pies elevados;Isométrico;Frog pump|Butt_Lift_Bridge',
 'sin|Patada en cuadrupedia|Pierna extendida;Rodilla flexionada;Fire hydrant|Glute_Kickback',
-'sin|Hip thrust en sofá o banco|Bilateral;Unilateral|Barbell_Hip_Thrust',
+'sin|Hip thrust en sofá o banco|Bilateral;Unilateral|Butt_Lift_Bridge',
 'pes|Swing con kettlebell|Ruso;Americano;A una mano;Alterno|One-Arm_Kettlebell_Swings',
 'pes|Peso muerto sumo con kettlebell|Una kettlebell;Dos kettlebells|Plie_Dumbbell_Squat',
 'pes|Hip thrust con disco|Bilateral;Unilateral|Barbell_Glute_Bridge'
@@ -242,7 +242,7 @@ window.MUSCULOS = [
 'maq|Gemelo en prensa|Bilateral;Unilateral|Calf_Press_On_The_Leg_Press_Machine',
 'pol|Elevación de talones en polea|Bilateral;Unilateral|Standing_Calf_Raises',
 'ban|Extensión de tobillo con banda|Sentado;Unilateral|Calf_Raises_-_With_Bands',
-'sin|Elevación de talones|Bilateral;Unilateral;En escalón;Saltos (pogo);Isométrico|Rocking_Standing_Calf_Raise',
+'sin|Elevación de talones|Bilateral;Unilateral;En escalón;Saltos (pogo);Isométrico|',
 'pes|Elevación de talones con kettlebell|Unilateral;Paseo de puntillas|Standing_Dumbbell_Calf_Raise'
 ]],
 ['Abdominales', 'Recto abdominal, oblicuos, transverso', [
@@ -293,7 +293,7 @@ window.MUSCULOS = [
 'pol|Aducción en polea|De pie con tobillera|Cable_Hip_Adduction',
 'ban|Aducción con banda|Sentado;De pie|Band_Hip_Adductions',
 'sin|Plancha Copenhague|Rodilla apoyada;Pierna extendida;Con elevación|Side_Bridge',
-'sin|Sentadilla cosaca|Asistida;Completa|Barbell_Side_Split_Squat',
+'sin|Sentadilla cosaca|Asistida;Completa|',
 'sin|Aducción tumbado de lado|Pierna recta;Con pausa|Band_Hip_Adductions',
 'man|Sentadilla sumo con mancuerna|Normal;Pies sobre steps|Plie_Dumbbell_Squat',
 'man|Sentadilla cosaca con mancuerna|Goblet;Contrapeso|Barbell_Side_Split_Squat',
