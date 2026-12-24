@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="33">
+<meta name="app-version" content="34">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -201,6 +201,8 @@ td.r,th.r{text-align:right}
 .pb{overflow-y:auto;padding:12px 16px;flex:1}
 .pf{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
 .pf .btn{flex-shrink:0}.pf .p{flex:1 0 auto}
+.rtabs{display:flex;gap:6px;overflow-x:auto;margin:4px 0 10px;padding-bottom:2px}.rtabs button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font:inherit;font-weight:600;color:var(--ink)}.rtabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.it.rv select.f{padding:8px 10px;font-size:15px;width:100%;margin-top:4px}
 .linkb{background:none;border:0;color:var(--muted);font:inherit;font-size:14px;text-decoration:underline;padding:10px 0;cursor:pointer}
 .it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .it .n{font-family:"Inter Tight",sans-serif;font-size:24px;color:var(--acc);width:28px}
@@ -554,15 +556,22 @@ function toggleVariant(i, exId = st.ex) {
 function sheetPlan() {
   const ed = st.editTpl && tpls.find(t => t.id === st.editTpl);
   $('sh-t').textContent = ed ? 'Editando entreno' : 'Mi rutina';
-  const pm = cfg.pm, circ = pm.type === 'circ';
+  const pm = cfg.pm, circ = pm.type === 'circ', nR = Math.max(1, Math.min(30, parseInt(pm.rounds) || 3)), pr = circ && pm.dv && (st.pr || 0) < nR ? (st.pr || 0) : 0;
+  const rvRow = (p, i) => { const e = exById(p.ex), o = (p.rv || {})[pr] || {}, ov = o.v && o.v !== p.v; return `<div class="it rv" data-idx="${i}"><span class="n">${i + 1}</span><span style="display:flex;gap:10px;align-items:center">${thumb(p.ex)}<span><b>${esc(p.name)}</b><small>Vuelta ${pr + 1} · ${ov ? 'variante cambiada' : o.r || o.k ? 'reps o kilos cambiados' : 'como en la vuelta 1'}</small></span></span><span></span>
+    <div class="ctl"><label style="flex:1 1 100%">Variante <select class="f" data-rv="${i}-v">${(e ? e.vars : [p.v]).map(v => `<option ${v === (o.v || p.v) ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
+      <label>${isC(p) ? 'Min' : 'Reps'} <input inputmode="numeric" data-rv="${i}-r" value="${esc(o.r || '')}" placeholder="${esc(p.r || (isC(p) ? 30 : 10))}"></label>
+      <label>${isC(p) ? 'Km' : 'Kg'} <input inputmode="decimal" data-rv="${i}-k" value="${esc(o.k || '')}" placeholder="${esc(p.k || '–')}"></label></div></div>`; };
   $('sh-b').innerHTML = (plan.length ? `<label class="l" style="margin-bottom:8px">Nombre del entreno<input class="f" id="pl-name" value="${esc(st.planName || (ed ? ed.name : ''))}" placeholder="Pierna A, Torso, Full body…"></label>
     <div class="seg"><button data-a="pType" data-n="norm" class="${circ ? '' : 'on'}">Por series</button><button data-a="pType" data-n="circ" class="${circ ? 'on' : ''}">En circuito</button></div>
     ${circ ? `<p class="sub" style="margin:0 0 8px">Haces todos los ejercicios seguidos, uno tras otro, y repites el circuito las vueltas que elijas.</p>
     <div class="form"><label class="l">¿Cuántas vueltas?<input class="f" id="pl-rounds" inputmode="numeric" data-pm="rounds" value="${esc(pm.rounds)}"></label>
       <label class="l">Descanso entre ejercicios<select class="f" id="pl-rex" data-pm="restEx">${RESTC.map(n => `<option value="${n}" ${n === +pm.restEx ? 'selected' : ''}>${n ? fmtT(n) : 'Sin descanso'}</option>`).join('')}</select></label>
-      <label class="l">Descanso entre vueltas<select class="f" id="pl-rr" data-pm="restRound">${RESTC.map(n => `<option value="${n}" ${n === +pm.restRound ? 'selected' : ''}>${n ? fmtT(n) : 'Sin descanso'}</option>`).join('')}</select></label></div>` : ''}
+      <label class="l">Descanso entre vueltas<select class="f" id="pl-rr" data-pm="restRound">${RESTC.map(n => `<option value="${n}" ${n === +pm.restRound ? 'selected' : ''}>${n ? fmtT(n) : 'Sin descanso'}</option>`).join('')}</select></label></div>
+    <p class="flabel" style="margin-top:10px">¿Cómo son las vueltas?</p><div class="seg"><button data-a="pDv" data-n="0" class="${pm.dv ? '' : 'on'}">Todas iguales</button><button data-a="pDv" data-n="1" class="${pm.dv ? 'on' : ''}">Cada vuelta distinta</button></div>
+    <p class="note" style="margin:0 0 8px">${pm.dv ? 'Monta la vuelta 1 y luego cambia en cada vuelta la variante, las reps o los kilos. Lo que dejes vacío se copia de la vuelta 1.' : 'Montas la rotación una vez y se repite igual en todas las vueltas.'}</p>
+    ${pm.dv && nR > 1 ? `<div class="rtabs">${Array.from({length: nR}, (_, j) => `<button data-a="pRound" data-n="${j}" class="${j === pr ? 'on' : ''}">Vuelta ${j + 1}</button>`).join('')}</div>` : ''}` : ''}
     <label class="chkl" style="margin-top:6px"><input type="checkbox" id="pl-wu" ${pm.wu ? 'checked' : ''}> Incluir calentamiento al principio <span class="note">(opcional)</span></label>
-    <p class="note" style="margin:4px 0 0">Para ordenar, arrastra desde ≡ o usa las flechas.</p>` : '') + (plan.length ? plan.map((p, i) => `<div class="it" data-idx="${i}">
+    ${pr ? '' : '<p class="note" style="margin:4px 0 0">Para ordenar, arrastra desde ≡ o usa las flechas.</p>'}` : '') + (plan.length && pr ? plan.map(rvRow).join('') + `<button class="btn" data-a="pRvClear" style="margin-top:8px">Dejar la vuelta ${pr + 1} igual que la 1</button>` : '') + (plan.length && !pr ? plan.map((p, i) => `<div class="it" data-idx="${i}">
     <span class="n">${i + 1}</span><span style="display:flex;gap:10px;align-items:center">${thumb(p.ex)}<span><b>${esc(p.name)}</b><small>${esc(p.v)} · ${esc(p.m)} · ${esc(MAT[p.mat]?.n)}</small></span></span><span class="mv"><button class="mini grab" data-grab="${i}" aria-label="Arrastrar para ordenar">≡</button></span>
     <div class="ctl">
       <button class="mini" data-a="planUp" data-i="${i}" aria-label="Subir" ${i ? '' : 'disabled'}>↑</button><button class="mini" data-a="planDown" data-i="${i}" aria-label="Bajar" ${i < plan.length - 1 ? '' : 'disabled'}>↓</button>
@@ -570,7 +579,7 @@ function sheetPlan() {
       <label>${isC(p) ? 'Min' : 'Reps'} <input id="pr-${i}" inputmode="numeric" data-pf="r" data-i="${i}" value="${esc(p.r)}" placeholder="${isC(p) ? 30 : 10}"></label>
       <label>${isC(p) ? 'Km' : 'Kg'} <input id="pk-${i}" inputmode="decimal" data-pf="k" data-i="${i}" value="${esc(p.k)}" placeholder="–"></label>
       <button class="mini" data-a="planDel" data-i="${i}" aria-label="Quitar">✕</button>
-    </div></div>`).join('') + '<button class="linkb" data-a="planClear">Vaciar la rutina</button>' : '<p class="empty">Aún no hay ejercicios. Elige músculo, material, ejercicio y variante, y pulsa “Añadir”.</p>');
+    </div></div>`).join('') : '') + (plan.length ? '<div class="btns" style="margin-top:12px"><button class="btn p" data-a="planMore">+ Añadir más ejercicios</button></div><button class="linkb" data-a="planClear">Vaciar la rutina</button>' : '<p class="empty">Aún no hay ejercicios. Elige músculo, material, ejercicio y variante, y pulsa “Añadir”.</p>');
   $('sh-f').innerHTML = plan.length ? `${undo ? '<button class="btn" data-a="undo">Deshacer</button>' : ''}<button class="btn" data-a="tplSave">${ed ? 'Guardar cambios' : 'Guardar como entreno'}</button><button class="btn" data-a="schedForm">Programar</button><button class="btn p" data-a="planStart">▶ Empezar ahora</button>` : `${undo ? '<button class="btn" data-a="undo">Deshacer</button>' : ''}<button class="btn p" data-a="closeSheet">Elegir ejercicios</button>`;
 }
 
@@ -642,8 +651,8 @@ function wuHtml(s) {
 function makeSes(date, name, items, conf) {
   const circ = conf && conf.type === 'circ', rounds = Math.max(1, Math.min(30, parseInt(conf && conf.rounds) || 3));
   const s = {id: uid(), date, name, items: items.map(p => ({ex: p.ex, name: p.name, v: p.v, m: p.m, mat: p.mat,
-    sets: Array.from({length: circ ? rounds : Math.max(1, Math.min(20, parseInt(p.s) || (isC(p) ? 1 : 3)))}, () => sideOf(p) ? {r: p.r || '', k: p.k || '', r2: p.r || '', k2: p.k || '', d: false} : {r: p.r || '', k: p.k || '', d: false})}))};
-  if (circ) s.circ = {rounds, restEx: +conf.restEx || 0, restRound: +conf.restRound || 0};
+    sets: Array.from({length: circ ? rounds : Math.max(1, Math.min(20, parseInt(p.s) || (isC(p) ? 1 : 3)))}, (_, j) => { const o = (circ && conf.dv && p.rv && p.rv[j]) || {}, r = o.r || p.r || '', k = o.k || p.k || '', x = sideOf(p) ? {r, k, r2: r, k2: k, d: false} : {r, k, d: false}; if (o.v && o.v !== p.v) x.v = o.v; return x; })}))};
+  if (circ) s.circ = {rounds, restEx: +conf.restEx || 0, restRound: +conf.restRound || 0, ...(conf.dv ? {dv: true} : {})};
   if (conf && conf.wu && s.items.length) s.wu = genWU(s.items);
   return s;
 }
@@ -889,7 +898,7 @@ function sheetOwnList() {
 const APP_URL = /github\.io$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/, '') : 'https://valjalla.github.io/Valhalla-3nTReN0/';
 const b64e = s => { const u = new TextEncoder().encode(s); let b = ''; u.forEach(c => b += String.fromCharCode(c)); return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
-const tplLink = t => APP_URL + '#e=' + b64e(JSON.stringify({v: 1, n: t.name, t: t.type === 'circ' ? 'c' : 'n', r: t.rounds, e: t.restEx, rr: t.restRound, w: t.wu ? 1 : 0, i: t.items.map(p => [p.m, p.mat, p.name, p.v, p.s || '', p.r || '', p.k || '']), x: [...new Set(t.items.map(p => p.ex))].map(id => own.find(o => o.id === id)).filter(Boolean).map(o => [o.m, o.mat, o.name, o.vars.map(v => [v.n, v.d, v.l]), o.desc || ''])}));
+const tplLink = t => APP_URL + '#e=' + b64e(JSON.stringify({v: 1, n: t.name, t: t.type === 'circ' ? 'c' : 'n', r: t.rounds, e: t.restEx, rr: t.restRound, w: t.wu ? 1 : 0, d: t.dv ? 1 : 0, i: t.items.map(p => [p.m, p.mat, p.name, p.v, p.s || '', p.r || '', p.k || '', ...(t.dv && p.rv ? [p.rv] : [])]), x: [...new Set(t.items.map(p => p.ex))].map(id => own.find(o => o.id === id)).filter(Boolean).map(o => [o.m, o.mat, o.name, o.vars.map(v => [v.n, v.d, v.l]), o.desc || ''])}));
 function decodeTpl(str) {
   const m = String(str || '').match(/[#&?]e=([\w-]+)/) || String(str || '').trim().match(/^([\w-]{20,})$/);
   if (!m) return null;
@@ -898,11 +907,12 @@ function decodeTpl(str) {
     // ejercicios propios de quien lo comparte: si aquí no existen, se crearán al guardar
     const defs = Array.isArray(o.x) ? o.x.map(([m2, mat2, n2, vs, ds]) => ({m: String(m2), mat: MAT[mat2] ? mat2 : 'sin', name: String(n2).slice(0, 80), vars: (vs || []).map(([a, b, c]) => ({n: String(a).slice(0, 60), d: +b || 0, l: c === 'u' ? 'u' : c === '' ? '' : 'b'})), desc: String(ds || '').slice(0, 2000)})).filter(d => d.name && d.vars.length && MUSCULOS.some(([mm]) => mm === d.m)) : [];
     const pend = [];
-    const items = o.i.map(([mm, mat, name, v, s, r, k]) => { const e = EX.find(x => !x.hide && x.m === mm && x.mat === mat && x.name === name) || EX.find(x => x.mat === mat && x.name === name) || EX.find(x => x.name === name);
-      if (!e) { const d = defs.find(x => x.name === name && x.mat === mat); if (d) { if (!pend.includes(d)) pend.push(d); return {ex: null, name, v: String(v || d.vars[0].n), m: d.m, mat: d.mat, s: String(s || ''), r: String(r || ''), k: String(k || ''), pend: d.name}; } }
-      return e ? {ex: e.id, name: e.name, v: String(v || e.vars[0]), m: e.m, mat: e.mat, s: String(s || ''), r: String(r || ''), k: String(k || '')} : null; }).filter(Boolean);
+    const cleanRv = rv => { if (!rv || typeof rv !== 'object') return null; const out = {}; Object.keys(rv).forEach(j => { const q = rv[j] || {}; if (+j > 0 && +j < 30) out[+j] = {v: String(q.v || '').slice(0, 60), r: String(q.r || '').slice(0, 10), k: String(q.k || '').slice(0, 10)}; }); return Object.keys(out).length ? out : null; };
+    const items = o.i.map(([mm, mat, name, v, s, r, k, rv0]) => { const rv = o.d ? cleanRv(rv0) : null; const e = EX.find(x => !x.hide && x.m === mm && x.mat === mat && x.name === name) || EX.find(x => x.mat === mat && x.name === name) || EX.find(x => x.name === name);
+      if (!e) { const d = defs.find(x => x.name === name && x.mat === mat); if (d) { if (!pend.includes(d)) pend.push(d); return {ex: null, name, v: String(v || d.vars[0].n), m: d.m, mat: d.mat, s: String(s || ''), r: String(r || ''), k: String(k || ''), ...(rv ? {rv} : {}), pend: d.name}; } }
+      return e ? {ex: e.id, name: e.name, v: String(v || e.vars[0]), m: e.m, mat: e.mat, s: String(s || ''), r: String(r || ''), k: String(k || ''), ...(rv ? {rv} : {})} : null; }).filter(Boolean);
     if (!items.length) return null;
-    return {name: String(o.n || 'Entreno compartido').slice(0, 80), items, pend, wu: !!o.w, ...(o.t === 'c' ? {type: 'circ', rounds: Math.max(1, parseInt(o.r) || 3), restEx: +o.e || 0, restRound: +o.rr || 0} : {type: 'norm'})};
+    return {name: String(o.n || 'Entreno compartido').slice(0, 80), items, pend, wu: !!o.w, ...(o.t === 'c' ? {type: 'circ', rounds: Math.max(1, parseInt(o.r) || 3), restEx: +o.e || 0, restRound: +o.rr || 0, dv: !!o.d} : {type: 'norm'})};
   } catch (e) { return null; }
 }
 const tplLines = t => t.items.map(p => `• ${p.name} (${p.v})${t.type === 'circ' ? (p.r ? ' ' + p.r : '') : (p.s || p.r ? ' ' + (p.s || 3) + '×' + (p.r || '?') : '')}`).join('\n');
@@ -1106,7 +1116,7 @@ function circHtml(s) {
   let h = '';
   for (let j = 0; j < R; j++) {
     const done = s.items.filter(it => it.sets[j] && it.sets[j].d).length;
-    h += `<div class="round"><h4>Vuelta ${j + 1} de ${R}<span>${done}/${s.items.length} hechos</span></h4>${s.items.map((it, i) => { const x = it.sets[j]; if (!x) return ''; return `<div class="crow">${thumb(it.ex) || '<span></span>'}<span><b>${esc(it.name)}</b><small>${esc(it.v)}${sideOf(it) ? ` · <span class="sd">${sideOf(it)} izq.</span>` : ''}</small></span>
+    h += `<div class="round"><h4>Vuelta ${j + 1} de ${R}<span>${done}/${s.items.length} hechos</span></h4>${s.items.map((it, i) => { const x = it.sets[j]; if (!x) return ''; return `<div class="crow">${thumb(it.ex) || '<span></span>'}<span><b>${esc(it.name)}</b><small>${esc(x.v || it.v)}${sideOf(it) ? ` · <span class="sd">${sideOf(it)} izq.</span>` : ''}</small></span>
       <input id="r-${i}-${j}" inputmode="numeric" data-set="${i}-${j}-r" value="${esc(x.r)}" placeholder="${isC(it) ? 'min' : 'reps'}" aria-label="${isC(it) ? 'Minutos' : 'Repeticiones'} vuelta ${j + 1}">
       <input id="k-${i}-${j}" inputmode="decimal" data-set="${i}-${j}-k" value="${esc(x.k)}" placeholder="${isC(it) ? 'km' : 'kg'}" aria-label="${isC(it) ? 'Kilómetros' : 'Kilos'} vuelta ${j + 1}">
       <button class="chk ${x.d ? 'on' : ''}" data-a="setDone" data-i="${i}" data-j="${j}" aria-pressed="${x.d}" aria-label="Hecho">✓</button></div>${sideOf(it) ? `<div class="crow" style="border-top:0;padding-top:0"><span></span><span><small class="sd">${sideOf(it)} der.</small></span>
@@ -1127,7 +1137,7 @@ function last(it, s0) {
 function doneSets(from) {
   const out = [], t = today();
   ses.forEach(s => { if ((from && s.date < from) || s.date > t) return;
-    s.items.forEach(it => it.sets.forEach(x => { if (x.d) { out.push({date: s.date, sid: s.id, it, r: num(x.r), k: num(x.k)}); if (x.r2 !== undefined && (x.r2 !== '' || x.k2)) out.push({date: s.date, sid: s.id, it, r: num(x.r2), k: num(x.k2), extra: true}); } })); });
+    s.items.forEach(it => it.sets.forEach(x => { if (x.d) { out.push({date: s.date, sid: s.id, it: x.v ? {...it, v: x.v} : it, r: num(x.r), k: num(x.k)}); if (x.r2 !== undefined && (x.r2 !== '' || x.k2)) out.push({date: s.date, sid: s.id, it, r: num(x.r2), k: num(x.k2), extra: true}); } })); });
   return out;
 }
 
@@ -1381,13 +1391,13 @@ const A = {
     const name = ($('pl-name')?.value || '').trim() || 'Entreno ' + (tpls.length + 1);
     const items = plan.map(p => ({...p}));
     const ed = st.editTpl && tpls.find(t => t.id === st.editTpl);
-    const pm = cfg.pm, meta = {...(pm.type === 'circ' ? {type: 'circ', rounds: Math.max(1, parseInt(pm.rounds) || 3), restEx: +pm.restEx || 0, restRound: +pm.restRound || 0} : {type: 'norm'}), wu: !!pm.wu};
+    const pm = cfg.pm, meta = {...(pm.type === 'circ' ? {type: 'circ', rounds: Math.max(1, parseInt(pm.rounds) || 3), restEx: +pm.restEx || 0, restRound: +pm.restRound || 0, dv: !!pm.dv} : {type: 'norm'}), wu: !!pm.wu};
     if (pm.type === 'circ' && !parseInt(pm.rounds)) { $('pl-rounds')?.focus(); return toast('Indica cuántas vueltas'); }
     if (ed) { Object.assign(ed, {name, items}, meta); } else tpls.push({id: uid(), name, items, ...meta});
     st.editTpl = null; st.planName = ''; plan = []; save(); closeSheet(); toast(ed ? 'Entreno actualizado' : 'Entreno guardado'); go({tab: 'tpl'});
   },
   tplNew: () => { if (plan.length) undo = {kind: 'plan', data: JSON.stringify(plan)}; plan = []; st.editTpl = null; st.planName = ''; cfg.pm.type = 'norm'; saveT(); save(); go({tab: 'ej', step: 0, target: null}); toast('Añade ejercicios y guarda el entreno desde “Ver rutina”'); },
-  tplEdit: d => { const t = tpls.find(x => x.id === d.id); plan = t.items.map(p => ({...p})); st.editTpl = t.id; st.planName = t.name; cfg.pm = t.type === 'circ' ? {type: 'circ', rounds: t.rounds, restEx: t.restEx, restRound: t.restRound, wu: !!t.wu} : {...cfg.pm, type: 'norm', wu: !!t.wu}; saveT(); save(); go({tab: 'ej', step: 0, target: null}); openSheet('plan'); },
+  tplEdit: d => { const t = tpls.find(x => x.id === d.id); plan = t.items.map(p => ({...p})); st.editTpl = t.id; st.planName = t.name; cfg.pm = t.type === 'circ' ? {type: 'circ', rounds: t.rounds, restEx: t.restEx, restRound: t.restRound, wu: !!t.wu, dv: !!t.dv} : {...cfg.pm, type: 'norm', wu: !!t.wu}; st.pr = 0; saveT(); save(); go({tab: 'ej', step: 0, target: null}); openSheet('plan'); },
   tplDup: d => { const t = tpls.find(x => x.id === d.id); tpls.push({...t, id: uid(), name: t.name + ' (copia)', items: t.items.map(p => ({...p}))}); save(); render(); },
   tplDel: d => { undo = {kind: 'tpl', data: JSON.stringify(tpls)}; tpls = tpls.filter(x => x.id !== d.id); save(); render(); },
   genOpen: () => { const p = cfg.gen || {}; st.gen = {step: 0, mats: p.mats || ['sin'], tipo: p.tipo || null, lvl: p.lvl || null, seq: p.seq || null, car: typeof p.car === 'boolean' ? p.car : null, min: p.min || null, wu: p.wu !== false, seed: Date.now() % 1e9}; openSheet('gen'); },
@@ -1422,7 +1432,7 @@ const A = {
   goBack: () => { if (navDepth > 0) history.back(); else backAction(); },
   tplStart: d => { const t = tpls.find(x => x.id === d.id); const s = makeSes(today(), t.name, t.items, t); ses.push(s); save(); go({tab: 'cal', day: today(), month: today().slice(0, 7), open: s.id}); toast('Sesión de hoy creada'); },
   tplSched: d => { st.src = d.id; openSheet('sched'); },
-  sesToTpl: () => { const s = cur(); tpls.push({id: uid(), name: s.name, wu: !!(s.wu && s.wu.length), ...(s.circ ? {type: 'circ', ...s.circ} : {type: 'norm'}), items: s.items.map(it => ({ex: it.ex, name: it.name, v: it.v, m: it.m, mat: it.mat, s: String(it.sets.length), r: it.sets[0]?.r || '', k: it.sets[0]?.k || ''}))}); save(); toast('Guardado en Entrenos'); },
+  sesToTpl: () => { const s = cur(); tpls.push({id: uid(), name: s.name, wu: !!(s.wu && s.wu.length), ...(s.circ ? {type: 'circ', ...s.circ, dv: s.items.some(it => it.sets.some(x => x.v))} : {type: 'norm'}), items: s.items.map(it => { const rv = {}; if (s.circ) it.sets.forEach((x, j) => { if (j && (x.v || x.r !== it.sets[0].r || x.k !== it.sets[0].k)) rv[j] = {v: x.v || '', r: x.r || '', k: x.k || ''}; }); return {ex: it.ex, name: it.name, v: it.v, m: it.m, mat: it.mat, s: String(it.sets.length), r: it.sets[0]?.r || '', k: it.sets[0]?.k || '', ...(Object.keys(rv).length ? {rv} : {})}; })}); save(); toast('Guardado en Entrenos'); },
   vidSave: () => { const u = $('vid-url').value.trim(); if (!/^https?:\/\//.test(u)) return toast('Pega un enlace que empiece por https://'); vids[st.ex] = u; save(); render(); toast(ytId(u) ? 'Vídeo integrado' : 'Enlace guardado'); },
   vidDel: () => { delete vids[st.ex]; save(); render(); },
   planDown: d => { const i = +d.i; [plan[i + 1], plan[i]] = [plan[i], plan[i + 1]]; save(); sheetPlan(); },
@@ -1434,6 +1444,10 @@ const A = {
   planDel: d => { undo = {kind: 'plan', data: JSON.stringify(plan)}; plan.splice(+d.i, 1); save(); sheetPlan(); render(); },
   planStart: () => { const n = ($('pl-name') && $('pl-name').value.trim()) || st.planName || 'Entrenamiento'; const s = makeSes(today(), n, plan, cfg.pm); ses.push(s); save(); closeSheet(); A.hoyGo({id: s.id}); },
   pullNext: d => { const s = ses.find(x => x.id === d.id); if (!s) return; undo = {kind: 'ses', data: JSON.stringify(ses), open: null}; s.date = today(); save(); A.hoyGo({id: s.id}); toast('Adelantado a hoy'); },
+  pDv: d => { cfg.pm.dv = d.n === '1'; st.pr = cfg.pm.dv ? 1 : 0; saveT(); sheetPlan(); },
+  pRound: d => { st.pr = +d.n; sheetPlan(); },
+  pRvClear: () => { plan.forEach(p => { if (p.rv) delete p.rv[st.pr]; }); save(); sheetPlan(); toast('Vuelta ' + (st.pr + 1) + ' igual que la 1'); },
+  planMore: () => { closeSheet(); go({tab: 'ej', step: 0, m: null, mat: null, ex: null}); toast('Elige más ejercicios y vuelve con “Ver rutina”'); },
   planClear: () => { undo = {kind: 'plan', data: JSON.stringify(plan)}; plan = []; save(); sheetPlan(); render(); },
   undo: () => { if (!undo) return; const u = undo; undo = null;
     if (u.kind === 'plan') { plan = JSON.parse(u.data); save(); sheetPlan(); }
@@ -1572,6 +1586,7 @@ document.addEventListener('input', ev => {
   const t = ev.target, d = t.dataset;
   if (t.id === 'pf-nac' || t.id === 'pf-alt') { cfg.pf = {...(cfg.pf || {}), [t.id === 'pf-nac' ? 'nac' : 'alt']: t.value}; saveT(); $('bmr-out').innerHTML = bmrHtml(); return; }
   if (d.pf) { plan[+d.i][d.pf] = t.value; save(); }
+  else if (d.rv) { const [i, f] = d.rv.split('-'), p = plan[+i], j = st.pr || 0; if (!p || !j) return; p.rv = {...(p.rv || {})}; p.rv[j] = {...(p.rv[j] || {}), [f]: f === 'v' && t.value === p.v ? '' : t.value}; save(); if (f === 'v') sheetPlan(); }
   else if (t.id === 'pl-name') st.planName = t.value;
   else if (d.pm) { cfg.pm[d.pm] = d.pm === 'rounds' ? t.value : +t.value; saveT(); }
   else if (d.set) { const [i, j, f] = d.set.split('-'); cur().items[+i].sets[+j][f] = t.value; save(); $('ss-sum').innerHTML = sumHtml(cur()); }
