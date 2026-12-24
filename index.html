@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="38">
+<meta name="app-version" content="39">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -207,7 +207,7 @@ td.r,th.r{text-align:right}
 .finsel{display:flex;flex-direction:column;gap:4px;background:linear-gradient(135deg,var(--acc),#0b5e3f);color:#fff;border-radius:16px;padding:14px 16px;margin:0 0 14px}.finsel b{font-size:18px}.finsel span{font-size:14px;opacity:.9}.finsel .btn{margin-top:8px;background:#fff;color:var(--acc);border-color:#fff;width:100%}
 .vline{display:flex;gap:10px;align-items:center;margin:6px 0 0}.vline .btn{flex:none;min-height:40px;padding:0 12px;font-size:14px}
 .finb{display:block;width:100%;min-height:54px;font-size:18px;margin:18px 0 4px}
-.thumb.gen::after{content:'base';position:absolute;left:3px;bottom:3px;background:rgba(0,0,0,.62);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 5px;border-radius:6px}
+.vdesc{display:block;font-size:14px;line-height:1.35;color:var(--mut);margin:2px 0 4px}
 .linkb{background:none;border:0;color:var(--muted);font:inherit;font-size:14px;text-decoration:underline;padding:10px 0;cursor:pointer}
 .it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .it .n{font-family:"Inter Tight",sans-serif;font-size:24px;color:var(--acc);width:28px}
@@ -354,6 +354,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 <div id="toast" role="status"></div>
 
 <script src="data.js"></script>
+<script src="desc.js"></script>
 <script src="plans.js"></script>
 <script src="frases.js"></script>
 <script>
@@ -443,7 +444,7 @@ function zoomOpen(z0) {
   const z = document.createElement('div'); z.id = 'zoom'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-modal', 'true');
   z.innerHTML = `<div class="zt"><h2>${esc(e.name)}${v ? `<small style="display:block;font-size:16px;font-weight:600;opacity:.8">${esc(v)}</small>` : ''}</h2><button class="zx" data-zclose aria-label="Cerrar">✕</button></div>
     <div class="zf" style="background-image:url('${s}')"><span>1 · Inicio</span></div><div class="zf" style="background-image:url('${s}');background-position:100% 0"><span>2 · Final</span></div>
-    ${v && !vHas(e, +vi) && !e.own ? '<p class="note" style="color:#ffd98a">Foto del ejercicio base: esta variante aún no tiene foto propia.</p>' : ''}<p class="note" style="color:rgba(255,255,255,.7)">Toca fuera o la ✕ para cerrar</p>`;
+<p class="note" style="color:rgba(255,255,255,.7)">Toca fuera o la ✕ para cerrar</p>`;
   document.body.appendChild(z); z.querySelector('.zx').focus();
 }
 const zoomClose = () => { const z = $('zoom'); if (z) z.remove(); };
@@ -536,7 +537,8 @@ function viewEj(v) {
     ${e.lat.some(Boolean) && new Set(e.lat).size > 1 ? latSeg() : ''}
     ${new Set(e.dif).size > 1 ? '<p class="note" style="margin:0 0 6px">Ordenadas de más fácil a más difícil: las regresiones simplifican el ejercicio y las progresiones lo complican.</p>' : ''}<div class="list">${e.vars.map((vr, i) => i).filter(i => !(st.lat && e.lat[i] && e.lat[i] !== st.lat && new Set(e.lat).size > 1)).sort((a, b) => e.dif[a] - e.dif[b] || a - b).map((i, k, arr) => { const vr = e.vars[i], on = inList(e.id, vr); if (st.lat && e.lat[i] && e.lat[i] !== st.lat && new Set(e.lat).size > 1) return '';
       const hd = new Set(e.dif).size > 1 && (k === 0 || e.dif[arr[k - 1]] !== e.dif[i]) ? `<p class="difh ${e.dif[i] < 0 ? 'r' : e.dif[i] > 0 ? 'p' : ''}">${DIFH[e.dif[i]]}</p>` : '';
-      return hd + `<div class="row">${thumb(e.id, vr, true)}<span class="t"><b>${esc(vr)}</b><span>${difTag(e.dif[i])}${e.lat[i] && !norm(vr).includes(norm(LATN[e.lat[i]])) ? `<span class="lat ${e.lat[i]}">${LATN[e.lat[i]]}</span> ` : ''}</span></span><button class="btn ${on ? 'ok' : 'p'}" data-add="${i}" aria-pressed="${on}">${on ? '✓ Añadido' : '+ Añadir'}</button></div>`; }).join('')}</div>
+      const ds = (window.VDESC || {})[e.name + '|' + vr] || (e.own && e.vdesc ? e.vdesc[i] : '');
+      return hd + `<div class="row"><span class="t"><b>${esc(vr)}</b>${ds ? `<span class="vdesc">${esc(ds)}</span>` : ''}<span>${difTag(e.dif[i])}${e.lat[i] && !norm(vr).includes(norm(LATN[e.lat[i]])) ? `<span class="lat ${e.lat[i]}">${LATN[e.lat[i]]}</span> ` : ''}</span></span><button class="btn ${on ? 'ok' : 'p'}" data-add="${i}" aria-pressed="${on}">${on ? '✓ Añadido' : '+ Añadir'}</button></div>`; }).join('')}</div>
     ${confBtn(e.m)}${videoBlock(e)}`;
   }
 }
