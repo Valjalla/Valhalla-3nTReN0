@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="34">
+<meta name="app-version" content="35">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -203,6 +203,8 @@ td.r,th.r{text-align:right}
 .pf .btn{flex-shrink:0}.pf .p{flex:1 0 auto}
 .rtabs{display:flex;gap:6px;overflow-x:auto;margin:4px 0 10px;padding-bottom:2px}.rtabs button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font:inherit;font-weight:600;color:var(--ink)}.rtabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .it.rv select.f{padding:8px 10px;font-size:15px;width:100%;margin-top:4px}
+.confb{position:sticky;bottom:calc(var(--botH,124px) + 8px);z-index:3;box-shadow:0 6px 20px rgba(0,0,0,.15);display:flex;flex-direction:column;gap:8px;background:var(--card);border:1.5px solid var(--acc);border-radius:14px;padding:12px;margin:14px 0}.confb span{font-size:14px;color:var(--mut)}.confb .btn{width:100%}
+.finsel{display:flex;flex-direction:column;gap:4px;background:linear-gradient(135deg,var(--acc),#0b5e3f);color:#fff;border-radius:16px;padding:14px 16px;margin:0 0 14px}.finsel b{font-size:18px}.finsel span{font-size:14px;opacity:.9}.finsel .btn{margin-top:8px;background:#fff;color:var(--acc);border-color:#fff;width:100%}
 .linkb{background:none;border:0;color:var(--muted);font:inherit;font-size:14px;text-decoration:underline;padding:10px 0;cursor:pointer}
 .it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .it .n{font-family:"Inter Tight",sans-serif;font-size:24px;color:var(--acc);width:28px}
@@ -475,6 +477,8 @@ function go(p) { const fwd = (p.step !== undefined && p.step > (st.step || 0) &&
 /* ---------- Ejercicios ---------- */
 const STEPS = ['Músculo', 'Material', 'Ejercicio', 'Variante'];
 const targetSes = () => st.target && ses.find(s => s.id === st.target);
+const selList = () => { const t = targetSes(); return t ? t.items : plan; };
+const confBtn = m => { const n = selList().filter(p => p.m === m).length; return n ? `<div class="confb"><span>${n} ${n === 1 ? 'ejercicio' : 'ejercicios'} de ${esc(m.toLowerCase())} elegido${n === 1 ? '' : 's'}</span><button class="btn p" data-a="exConfirm">✓ Confirmar y elegir otro músculo</button></div>` : ''; };
 const inList = (exId, v) => {
   const t = targetSes();
   return (t ? t.items : plan).some(p => p.ex === exId && p.v === v);
@@ -500,7 +504,8 @@ function viewEj(v) {
   if (st.step === 0) {
     const EXf = EX.filter(exHas);
     const nOwn = own.filter(o => !o.hide).length;
-    v.innerHTML = ban + latSeg() + `<div class="btns" style="margin:0 0 14px"><button class="btn p" data-a="ownNew">+ Crear ejercicio</button>${nOwn ? `<button class="btn" data-a="ownList">Mis ejercicios (${nOwn})</button>` : ''}</div><h2 class="ask">¿Qué músculo quieres trabajar?</h2><p class="sub">${EXf.length} ejercicios${st.lat ? ' con variante ' + LATN[st.lat].toLowerCase() : ''} en ${MUSCULOS.length} grupos musculares.</p>
+    const sl = selList(), fin = sl.length ? `<div class="finsel"><b>Llevas ${sl.length} ${sl.length === 1 ? 'ejercicio' : 'ejercicios'}</b><span>${esc([...new Set(sl.map(p => p.m))].join(', '))}. Elige otro músculo para añadir más o termina aquí.</span><button class="btn p" data-a="exFinish">✓ Terminar selección</button></div>` : '';
+    v.innerHTML = ban + fin + latSeg() + `<div class="btns" style="margin:0 0 14px"><button class="btn p" data-a="ownNew">+ Crear ejercicio</button>${nOwn ? `<button class="btn" data-a="ownList">Mis ejercicios (${nOwn})</button>` : ''}</div><h2 class="ask">¿Qué músculo quieres trabajar?</h2><p class="sub">${EXf.length} ejercicios${st.lat ? ' con variante ' + LATN[st.lat].toLowerCase() : ''} en ${MUSCULOS.length} grupos musculares.</p>
     <div class="grid">${MUSCULOS.map(([m, d]) => { const n = EXf.filter(e => e.m === m).length; return n ? `<button class="opt" data-m="${esc(m)}"><b>${esc(m)}</b><span>${esc(d)}</span><i>${n} ${n === 1 ? 'ejercicio' : 'ejercicios'}</i></button>` : ''; }).join('')}</div>`;
   } else if (st.step === 1) {
     const ex = EX.filter(e => e.m === st.m && exHas(e) && eqOn(e));
@@ -510,7 +515,7 @@ function viewEj(v) {
   } else if (st.step === 2) {
     const ex = EX.filter(e => e.m === st.m && (st.mat === '*' || e.mat === st.mat) && exHas(e) && eqOn(e));
     v.innerHTML = ban + backIn + (st.m === 'Cardio' ? '' : latSeg()) + `<span class="crumb">${esc(st.m)}</span><span class="crumb">${esc(st.mat === '*' ? 'Todo el material' : MAT[st.mat].n)}</span>
-    <h2 class="ask">¿Qué ejercicio?</h2><p class="sub">${ex.length} ejercicios.</p>
+    ${confBtn(st.m)}<h2 class="ask">¿Qué ejercicio?</h2><p class="sub">${ex.length} ejercicios.</p>
     <div class="list">${ex.map(e => `<button class="row" data-ex="${e.id}">${thumb(e.id)}<span class="t"><b>${esc(e.name)}${e.own ? ' <span class="owntag">Propio</span>' : ''}</b><span>${(n => n + (n === 1 ? ' variante' : ' variantes') + (st.lat ? ' ' + (st.lat === 'u' ? 'unilateral' : 'bilateral') + (n === 1 ? '' : 'es') : ''))(st.lat ? e.lat.filter(x => x === st.lat).length : e.vars.length)}${!st.lat && e.lat.includes('u') && e.lat.includes('b') ? ' · bilateral y unilateral' : !st.lat && e.lat[0] === 'u' ? ' · unilateral' : ''}${st.mat === '*' ? ' · ' + esc(MAT[e.mat].n) : ''}</span></span><span class="go">›</span></button>`).join('')}</div>
     <div class="btns"><button class="btn" data-a="ownNew" data-om="${esc(st.m)}" data-omat="${st.mat === '*' ? '' : st.mat}">+ Crear un ejercicio de ${esc(st.m.toLowerCase())}</button></div>`;
   } else {
@@ -523,7 +528,7 @@ function viewEj(v) {
     ${new Set(e.dif).size > 1 ? '<p class="note" style="margin:0 0 6px">Ordenadas de más fácil a más difícil: las regresiones simplifican el ejercicio y las progresiones lo complican.</p>' : ''}<div class="list">${e.vars.map((vr, i) => i).filter(i => !(st.lat && e.lat[i] && e.lat[i] !== st.lat && new Set(e.lat).size > 1)).sort((a, b) => e.dif[a] - e.dif[b] || a - b).map((i, k, arr) => { const vr = e.vars[i], on = inList(e.id, vr); if (st.lat && e.lat[i] && e.lat[i] !== st.lat && new Set(e.lat).size > 1) return '';
       const hd = new Set(e.dif).size > 1 && (k === 0 || e.dif[arr[k - 1]] !== e.dif[i]) ? `<p class="difh ${e.dif[i] < 0 ? 'r' : e.dif[i] > 0 ? 'p' : ''}">${DIFH[e.dif[i]]}</p>` : '';
       return hd + `<div class="row"><span class="t"><b>${esc(vr)}</b><span>${difTag(e.dif[i])}${e.lat[i] && !norm(vr).includes(norm(LATN[e.lat[i]])) ? `<span class="lat ${e.lat[i]}">${LATN[e.lat[i]]}</span> ` : ''}</span></span><button class="btn ${on ? 'ok' : 'p'}" data-add="${i}" aria-pressed="${on}">${on ? '✓ Añadido' : '+ Añadir'}</button></div>`; }).join('')}</div>
-    ${videoBlock(e)}`;
+    ${confBtn(e.m)}${videoBlock(e)}`;
   }
 }
 
@@ -1371,6 +1376,7 @@ function render() {
   $('ejHead').hidden = st.tab !== 'ej';
   $('draft').hidden = st.tab !== 'ej' || !!targetSes() || !plan.length;
   if (st.tab === 'body') { st.tab = 'prog'; st.pv = 'body'; }
+  setTimeout(() => { const els = [$('draft'), $('tabs')].filter(x => x && !x.hidden); const top = Math.min(...els.map(x => x.getBoundingClientRect().top)); if (isFinite(top)) document.documentElement.style.setProperty('--botH', Math.max(0, innerHeight - top) + 'px'); });
   $('count').innerHTML = `<b>${plan.length}</b> ${plan.length === 1 ? 'ejercicio' : 'ejercicios'} en tu rutina`;
   const v = $('view');
   setTimeout(tick);
@@ -1456,6 +1462,8 @@ const A = {
     else if (u.kind === 'tpl') { tpls = JSON.parse(u.data); save(); }
     else if (u.kind === 'bk') { ({plan, ses, body, tpls, vids} = JSON.parse(u.data)); save(); }
     render(); toast('Deshecho'); },
+  exConfirm: () => { go({step: 0, m: null, mat: null, ex: null}); window.scrollTo(0, 0); toast('Elige otro músculo o termina la selección'); },
+  exFinish: () => { if (targetSes()) return A.endTarget(); A.openPlan(); },
   endTarget: () => { const id = st.target; $('q').value = ''; $('qx').hidden = true; go({target: null, tab: 'cal', open: id, q: ''}); },
   mPrev: () => { const [y, m] = st.month.split('-').map(Number); go({month: ymd(new Date(y, m - 2, 1)).slice(0, 7)}); },
   mNext: () => { const [y, m] = st.month.split('-').map(Number); go({month: ymd(new Date(y, m, 1)).slice(0, 7)}); },
