@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="46">
+<meta name="app-version" content="47">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -67,7 +67,7 @@ h3{font-size:24px;margin:28px 0 10px}
 .btn.p{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 2px 6px color-mix(in srgb,var(--acc) 40%,transparent)}
 .btn.p:active{filter:brightness(.9)}
 .btn.del{background:#b3261e;border-color:#b3261e;color:#fff}
-.ask{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:24px}.ask[hidden]{display:none}.askb{background:var(--card);color:var(--txt,inherit);border-radius:16px;padding:20px;max-width:380px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)}.askb p{margin:0 0 16px;font-size:16px;line-height:1.45}.askb .btns{display:flex;flex-direction:row;flex-wrap:nowrap;gap:10px;margin:0}.askb .btn{flex:1;font-size:16px;min-height:46px;padding:0 10px;margin:0}.askb .btn.dl{background:#b3261e;border-color:#b3261e;color:#fff}
+.askdlg{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:24px}.askdlg[hidden]{display:none}.askb{background:var(--card);color:var(--txt,inherit);border-radius:16px;padding:20px;max-width:380px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)}.askb p{margin:0 0 16px;font-size:16px;line-height:1.45}.askb .btns{display:flex;flex-direction:row;flex-wrap:nowrap;gap:10px;margin:0}.askb .btn{flex:1;font-size:16px;min-height:46px;padding:0 10px;margin:0}.askb .btn.dl{background:#b3261e;border-color:#b3261e;color:#fff}
 code{word-break:break-all;overflow-wrap:anywhere}
 .btn.dl{color:light-dark(#b3261e,#ff8a80);border-color:color-mix(in srgb,#b3261e 55%,var(--line))}
 .btn.ok{background:transparent;color:var(--ok);border:2px solid var(--ok)}
@@ -357,7 +357,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   </div>
 </div>
 <div id="toast" role="status"></div>
-<div id="ask" class="ask" hidden role="alertdialog" aria-modal="true" aria-labelledby="ask-t"><div class="askb"><p id="ask-t"></p><div class="btns"><button class="btn" data-a="askNo">Cancelar</button><button class="btn dl" data-a="askYes" id="ask-y">Borrar</button></div></div></div>
+<div id="ask" class="askdlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="ask-t"><div class="askb"><p id="ask-t"></p><div class="btns"><button class="btn" data-a="askNo">Cancelar</button><button class="btn dl" data-a="askYes" id="ask-y">Borrar</button></div></div></div>
 
 <script src="data.js"></script>
 <script src="desc.js"></script>
