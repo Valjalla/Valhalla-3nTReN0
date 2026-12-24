@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="39">
+<meta name="app-version" content="40">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -208,6 +208,7 @@ td.r,th.r{text-align:right}
 .vline{display:flex;gap:10px;align-items:center;margin:6px 0 0}.vline .btn{flex:none;min-height:40px;padding:0 12px;font-size:14px}
 .finb{display:block;width:100%;min-height:54px;font-size:18px;margin:18px 0 4px}
 .vdesc{display:block;font-size:14px;line-height:1.35;color:var(--mut);margin:2px 0 4px}
+.sug{display:flex;flex-direction:column;gap:8px;background:rgba(15,122,82,.08);border:1px solid rgba(15,122,82,.3);border-radius:12px;padding:10px 12px;margin:10px 0 0;font-size:15px}.sug .btn{align-self:flex-start;min-height:40px}
 .linkb{background:none;border:0;color:var(--muted);font:inherit;font-size:14px;text-decoration:underline;padding:10px 0;cursor:pointer}
 .it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .it .n{font-family:"Inter Tight",sans-serif;font-size:24px;color:var(--acc);width:28px}
@@ -671,12 +672,53 @@ function wuHtml(s) {
 // reps y peso de la última vez que se hizo ese ejercicio y variante (para rellenar por defecto)
 function lastRK(ex, v, sid) {
   const t = today(); let best = null, bd = '';
-  ses.forEach(s => { if (s.id === sid || s.date > t) return; const L = []; s.items.forEach(it => it.sets.forEach(x => { if (x.d && (x.ex || it.ex) === ex && (x.v || it.v) === v && (x.r || x.k)) L.push({r: x.r || '', k: x.k || '', r2: x.r2, k2: x.k2}); })); if (L.length && (!best || s.date >= bd)) { best = L; bd = s.date; } });
+  ses.forEach(s => { if (s.id === sid || s.date > t) return; const L = []; let tot = 0; s.items.forEach(it => it.sets.forEach(x => { if ((x.ex || it.ex) !== ex || (x.v || it.v) !== v) return; tot++; if (x.d && (x.r || x.k)) L.push({r: x.r || '', k: x.k || '', r2: x.r2, k2: x.k2}); })); if (L.length && (!best || s.date >= bd)) { best = L; best.all = L.length === tot; best.date = s.date; bd = s.date; } });
   return best;
 }
 function fillLast(s) {
   const cnt = {};
   s.items.forEach(it => it.sets.forEach(x => { if (x.d || x.fl) return; const key = (x.ex || it.ex) + '|' + (x.v || it.v), L = lastRK(x.ex || it.ex, x.v || it.v, s.id); if (!L) return; const n = cnt[key] = (cnt[key] ?? -1) + 1, l = L[Math.min(n, L.length - 1)]; x.fl = 1; if (!x.r) x.r = l.r; if (!x.k) x.k = l.k; if ('r2' in x) { if (!x.r2) x.r2 = l.r2 ?? l.r; if (!x.k2) x.k2 = l.k2 ?? l.k; } }));
+}
+// propuesta de progresión: si la última vez completaste todas las series, sugiere subir
+function sugOf(it, s) {
+  if (s.fin || isC(it) || it.sets.every(x => x.d)) return null;
+  const L = lastRK(it.ex, it.v, s.id); if (!L || !L.all) return null;
+  const kg = Math.max(...L.map(l => num(l.k))), reps = Math.min(...L.map(l => num(l.r))), open = it.sets.filter(x => !x.d);
+  if (kg > 0) { const inc = it.mat === 'man' ? 2 : it.mat === 'pes' ? 4 : it.mat === 'ban' ? 0 : 2.5; if (!inc) return null; const nk = Math.round((kg + inc) * 10) / 10;
+    if (open.every(x => num(x.k) >= nk)) return null;
+    return {txt: `La última vez completaste todas las series con ${String(kg).replace('.', ',')} kg. Prueba con <b>${String(nk).replace('.', ',')} kg</b>.`, btn: `Aplicar ${String(nk).replace('.', ',')} kg`, a: 'k', val: String(nk).replace('.', ',')}; }
+  if (!reps) return null;
+  const e = exById(it.ex), di = e ? e.vars.indexOf(it.v) : -1;
+  if (e && di >= 0 && reps >= 12) { const nx = e.vars.map((v, i) => i).filter(i => e.dif[i] > e.dif[di]).sort((a, b) => e.dif[a] - e.dif[b] || a - b)[0];
+    if (nx != null) return {txt: `Hiciste ${reps} reps o más en todas las series. Toca subir de nivel: <b>${esc(e.vars[nx])}</b>.`, btn: 'Cambiar a ' + e.vars[nx], a: 'v', val: String(nx)}; }
+  const nr = reps + (reps >= 10 ? 2 : 1); if (open.every(x => num(x.r) >= nr)) return null;
+  return {txt: `La última vez hiciste ${reps} reps en todas las series. Prueba con <b>${nr}</b>.`, btn: `Aplicar ${nr} reps`, a: 'r', val: String(nr)};
+}
+function swapItem(s, i, e, v) {
+  const it = s.items[i]; undo = {kind: 'ses', data: JSON.stringify(ses), open: st.open};
+  const LR = lastRK(e.id, v, s.id) || [], pick = j => LR[Math.min(j, LR.length - 1)] || {};
+  if (s.circ) { let j = 0; it.sets.forEach(x => { if (x.d) return; ['ex', 'name', 'm', 'mat', 'v'].forEach(k => delete x[k]); if (e.id !== it.ex) Object.assign(x, {ex: e.id, name: e.name, m: e.m, mat: e.mat, v}); else if (v !== it.v) x.v = v; const l = pick(j++); x.r = l.r || ''; x.k = l.k || ''; }); return; }
+  const done = it.sets.filter(x => x.d), rest = it.sets.filter(x => !x.d); if (!rest.length) return;
+  const ni = {ex: e.id, name: e.name, v, m: e.m, mat: e.mat, sets: rest.map((x, j) => { const l = pick(j), o = {r: l.r || '', k: l.k || '', d: false}; if (sideOf({name: e.name, v, m: e.m, ex: e.id})) { o.r2 = l.r2 ?? o.r; o.k2 = l.k2 ?? o.k; } return o; })};
+  if (done.length) { it.sets = done; s.items.splice(i + 1, 0, ni); } else s.items[i] = ni;
+}
+function sheetSwap() {
+  const s = cur(), i = st.swap, it = s && s.items[i]; if (!it) return closeSheet();
+  const e0 = exById(it.ex), chips = e => `<div class="vchips">${e.vars.map((v, k) => k).sort((a, b) => e.dif[a] - e.dif[b] || a - b).map(k => `<button class="vchip ${e.dif[k] < 0 ? 'r' : e.dif[k] > 0 ? 'p' : ''}" data-a="swapTo" data-ex="${e.id}" data-n="${k}" ${e.id === it.ex && e.vars[k] === it.v ? 'disabled' : ''}>${esc(e.vars[k])}</button>`).join('')}</div>`;
+  const alt = EX.filter(e => e.m === it.m && e.id !== it.ex && exHas(e) && eqOn(e)).sort((a, b) => (a.mat === it.mat ? 0 : 1) - (b.mat === it.mat ? 0 : 1) || (MAT[a.mat]?.n || '').localeCompare(MAT[b.mat]?.n || ''));
+  $('sh-t').textContent = 'Cambiar ejercicio';
+  $('sh-b').innerHTML = `<p class="sub">Cambias <b>${esc(it.name)}</b> (${esc(it.v)}) por otro de ${esc(it.m.toLowerCase())}. ${it.sets.some(x => x.d) ? 'Las series que ya hiciste se quedan como están; el cambio se aplica a las que faltan.' : ''}</p>
+    ${e0 && e0.vars.length > 1 ? `<h3 style="margin-top:6px">Otra variante</h3><div class="tpl" style="margin:0 0 12px">${chips(e0)}</div>` : ''}
+    <h3>Otro ejercicio de ${esc(it.m.toLowerCase())}</h3><div class="list">${alt.map(e => `<div class="tpl" style="margin:0"><div class="row" style="border:0;padding:0;background:none;min-height:0">${thumb(e.id)}<span class="t"><b>${esc(e.name)}</b><span>${esc(MAT[e.mat]?.n || '')}</span></span></div>${chips(e)}</div>`).join('') || '<p class="empty">No hay alternativas con tu material.</p>'}</div>`;
+  $('sh-f').innerHTML = '<button class="btn" data-a="closeSheet">Cancelar</button>';
+}
+// pantalla encendida mientras hay un entreno en marcha
+let wl = null, wlBusy = false;
+function wakeSync() {
+  if (!('wakeLock' in navigator) || wlBusy) return;
+  const want = cfg.wake !== false && document.visibilityState === 'visible' && ses.some(o => o.t0);
+  if (want && !wl) { wlBusy = true; navigator.wakeLock.request('screen').then(l => { wl = l; l.addEventListener('release', () => { wl = null; }); }).catch(() => {}).finally(() => { wlBusy = false; }); }
+  else if (!want && wl) { wlBusy = true; wl.release().catch(() => {}).finally(() => { wl = null; wlBusy = false; }); }
 }
 function makeSes(date, name, items, conf) {
   const circ = conf && conf.type === 'circ', rounds = Math.max(1, Math.min(30, parseInt(conf && conf.rounds) || 3));
@@ -1116,6 +1158,7 @@ function viewSes(v) {
     <div class="btns" style="margin:0">${rest ? '<button class="btn" data-a="restAdd" data-n="-15">−15</button><button class="btn" data-a="restAdd" data-n="15">+15</button><button class="btn" data-a="restSkip">Saltar</button>' : `<button class="btn" data-a="restGo" data-n="${dr}">Descansar ${fmtT(dr)}</button>`}</div></div>
   <div class="vline"><p class="note" style="margin:0;flex:1">Al marcar una serie como hecha empieza el descanso solo. ${cfg.voice ? 'Al final una voz cuenta 5, 4, 3, 2, 1 y dice “¡Dale caña!”.' : 'Al acabar suena un aviso.'}</p><button class="btn ${cfg.voice ? 'p' : ''}" data-a="voiceTog" aria-pressed="${!!cfg.voice}">🔊 Voz: ${cfg.voice ? 'sí' : 'no'}</button></div>
   <details class="det"><summary>Ajustes de la sesión</summary>
+  <label class="chkl" style="margin:4px 0 12px"><input type="checkbox" id="ss-wake" ${cfg.wake !== false ? 'checked' : ''}> Mantener la pantalla encendida mientras el entreno está en marcha</label>
   ${s.circ ? `<div class="form"><label class="l">Descanso entre ejercicios<select class="f" id="cs-ex">${RESTC.map(n => `<option value="${n}" ${n === s.circ.restEx ? 'selected' : ''}>${n ? fmtT(n) : 'Sin descanso'}</option>`).join('')}</select></label>
     <label class="l">Entre vueltas<select class="f" id="cs-rr">${RESTC.map(n => `<option value="${n}" ${n === s.circ.restRound ? 'selected' : ''}>${n ? fmtT(n) : 'Sin descanso'}</option>`).join('')}</select></label></div>` : `<div class="form"><label class="l">Descanso entre series<select class="f" id="rs-set">${RESTS.map(n => `<option value="${n}" ${n === cfg.restSet ? 'selected' : ''}>${fmtT(n)}</option>`).join('')}</select></label>
     <label class="l">Entre ejercicios<select class="f" id="rs-ex">${RESTS.map(n => `<option value="${n}" ${n === cfg.restEx ? 'selected' : ''}>${fmtT(n)}</option>`).join('')}</select></label></div>`}
@@ -1126,7 +1169,8 @@ function viewSes(v) {
   <div class="kpis" id="ss-sum" style="margin:16px 0">${sumHtml(s)}</div>
   ${s.wu && s.wu.length ? wuHtml(s) : ''}${s.circ && s.items.length ? circHtml(s) : s.items.length ? s.items.map((it, i) => { const lt = last(it, s); return `<div class="ex">
     <div class="exh">${thumb(it.ex, it.v)}<div><b>${esc(it.name)}</b><small>${esc(it.v)} · ${esc(it.m)} · ${esc(MAT[it.mat]?.n)}</small></div>
-    <button class="mini" data-a="itUp" data-i="${i}" aria-label="Subir" ${i ? '' : 'disabled'}>↑</button><button class="mini" data-a="itDel" data-i="${i}" aria-label="Quitar ejercicio">✕</button></div>
+    <button class="mini" data-a="swapOpen" data-i="${i}" aria-label="Cambiar ejercicio" ${it.sets.every(x => x.d) ? 'disabled' : ''}>⇄</button><button class="mini" data-a="itUp" data-i="${i}" aria-label="Subir" ${i ? '' : 'disabled'}>↑</button><button class="mini" data-a="itDel" data-i="${i}" aria-label="Quitar ejercicio">✕</button></div>
+    ${(sg => sg ? `<div class="sug"><span>💡 ${sg.txt}</span><button class="btn" data-a="sugApply" data-i="${i}" data-k="${sg.a}" data-n="${esc(sg.val)}">${esc(sg.btn)}</button></div>` : '')(sugOf(it, s))}
     ${sideOf(it) ? `<p class="note" style="margin:8px 0 0">Unilateral: apunta cada ${sideOf(it) === 'Lado' ? 'lado' : sideOf(it).toLowerCase()} por separado. Marca ✓ cuando acabes los dos.</p>` : ''}
     <div class="sets${sideOf(it) ? ' uni' : ''}"><span class="hd">#</span><span class="hd">${isC(it) ? 'Min' : 'Reps'}</span><span class="hd">${isC(it) ? 'Km' : 'Kg'}</span><span class="hd">Hecha</span><span></span>
     ${it.sets.map((x, j) => `<span class="n">${j + 1}${sideOf(it) ? `<small class="sd">${sideOf(it)} izq.</small>` : ''}</span>
@@ -1144,7 +1188,7 @@ function viewSes(v) {
 
 function circHtml(s) {
   const R = Math.max(...s.items.map(it => it.sets.length));
-  const ord = `<details class="det"><summary>Cambiar orden o quitar ejercicios (${s.items.length})</summary><div class="list">${s.items.map((it, i) => `<div class="row" style="padding:8px 8px 8px 12px;min-height:0">${thumb(it.ex)}<span class="t"><b>${i + 1}. ${esc(it.name)}</b><span>${esc(it.v)}</span></span><button class="mini" data-a="itUp" data-i="${i}" aria-label="Subir" ${i ? '' : 'disabled'}>↑</button><button class="mini" data-a="itDel" data-i="${i}" aria-label="Quitar ejercicio">✕</button></div>`).join('')}</div></details>`;
+  const ord = `<details class="det"><summary>Cambiar, ordenar o quitar ejercicios (${s.items.length})</summary><div class="list">${s.items.map((it, i) => `<div class="row" style="padding:8px 8px 8px 12px;min-height:0">${thumb(it.ex)}<span class="t"><b>${i + 1}. ${esc(it.name)}</b><span>${esc(it.v)}</span></span><button class="mini" data-a="swapOpen" data-i="${i}" aria-label="Cambiar ejercicio">⇄</button><button class="mini" data-a="itUp" data-i="${i}" aria-label="Subir" ${i ? '' : 'disabled'}>↑</button><button class="mini" data-a="itDel" data-i="${i}" aria-label="Quitar ejercicio">✕</button></div>`).join('')}</div></details>`;
   let h = '';
   for (let j = 0; j < R; j++) {
     const done = s.items.filter(it => it.sets[j] && it.sets[j].d).length;
@@ -1386,7 +1430,7 @@ function say(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = 'es-
 function unlockVoice() { if (sayOk || !cfg.voice || !window.speechSynthesis) return; sayOk = true; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} }
 function startRest(sec) { rest = {end: Date.now() + sec * 1000, total: sec}; saveT(); }
 function tick() {
-  const run = ses.find(o => o.t0);
+  const run = ses.find(o => o.t0); wakeSync();
   if (rest && cfg.voice) { const left = Math.ceil((rest.end - Date.now()) / 1000); if (left >= 1 && left <= 5 && rest.said !== left && rest.total > 5) { rest.said = left; say(String(left)); } }
   if (rest && rest.end <= Date.now()) { rest = null; saveT(); if (cfg.voice) { say('¡Dale caña!'); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} } else beep(); toast('¡Descanso terminado! A por la siguiente'); if (st.open) render(); }
   const ck = st.tab === 'cal' && st.open && $('ses-rest'), past = ck ? ck.getBoundingClientRect().bottom < 70 : false;
@@ -1421,7 +1465,7 @@ function sheetPick() {
   $('sh-b').innerHTML = `<p class="sub">Elige el entreno para el ${esc(nice(st.day, {weekday: 'long', day: 'numeric', month: 'long'}))}. En el siguiente paso puedes repetirlo cada semana.</p><div class="list">${tpls.map(t => `<button class="row" data-a="pickTpl" data-id="${t.id}"><span class="t"><b>${esc(t.name)}</b><span>${t.items.length} ejercicios · ${esc([...new Set(t.items.map(p => p.m))].join(', '))}</span></span><span class="go">›</span></button>`).join('')}</div>`;
   $('sh-f').innerHTML = '<button class="btn" data-a="closeSheet">Cancelar</button>';
 }
-function openSheet(kind) { st.sheet = kind; ({bulk: sheetBulk, sched: sheetSched, pick: sheetPick, pplan: sheetPlanSched, share: sheetShare, imp: sheetImp, impText: sheetImpText, gen: sheetGen, own: sheetOwn, ownl: sheetOwnList}[kind] || sheetPlan)(); $('sheet').hidden = false; }
+function openSheet(kind) { st.sheet = kind; ({swap: sheetSwap, bulk: sheetBulk, sched: sheetSched, pick: sheetPick, pplan: sheetPlanSched, share: sheetShare, imp: sheetImp, impText: sheetImpText, gen: sheetGen, own: sheetOwn, ownl: sheetOwnList}[kind] || sheetPlan)(); $('sheet').hidden = false; }
 
 const A = {
   openPlan: () => { st.src = null; openSheet('plan'); }, closeSheet, schedForm: () => { st.src = null; openSheet('sched'); }, schedule,
@@ -1522,6 +1566,9 @@ const A = {
   wuDone: d => { const s = cur(); const w = s.wu[+d.i]; w.d = !w.d; if (w.d && !s.t0 && !s.fin) { ses.forEach(o => { if (o.t0) { o.acc = elapsed(o); o.t0 = null; } }); s.t0 = Date.now(); toast('¡Entreno en marcha!'); } save(); render(); },
   sesPause: () => { const s = cur(); s.acc = elapsed(s); s.t0 = null; save(); render(); },
   voiceTog: () => { cfg.voice = !cfg.voice; saveT(); if (cfg.voice) { sayOk = true; say('Voz activada'); } render(); },
+  swapOpen: d => { st.swap = +d.i; openSheet('swap'); },
+  swapTo: d => { const s = cur(), e = exById(d.ex); if (!s || !e) return; swapItem(s, st.swap, e, e.vars[+d.n]); save(); closeSheet(); render(); toast('Ejercicio cambiado'); },
+  sugApply: d => { const s = cur(), it = s.items[+d.i]; if (d.k === 'v') { const e = exById(it.ex); swapItem(s, +d.i, e, e.vars[+d.n]); toast('Progresión aplicada'); } else { it.sets.forEach(x => { if (!x.d) { x[d.k] = d.n; if ('r2' in x) x[d.k + '2'] = d.n; } }); toast('Aplicado a las series que faltan'); } save(); render(); },
   sesFinish: () => { const s = cur(); s.acc = elapsed(s); s.t0 = null; s.fin = true; rest = null; save(); saveT(); render(); toast('Entreno terminado: ' + fmtT(s.acc)); },
   sesReopen: () => { cur().fin = false; save(); render(); },
   restGo: d => { startRest(+d.n); render(); },
@@ -1639,6 +1686,7 @@ document.addEventListener('change', ev => {
   if (st.sheet === 'bulk' && ev.target.closest('#sh-b')) { bulkCount(); return; }
   if (ev.target.dataset && ev.target.dataset.ofp && ev.target.files[0]) { const k = ev.target.dataset.ofp; ofRead(); ofSmall(ev.target.files[0]).then(u => { if (u) { st.exf['p' + k] = u; sheetOwn(); } else toast('No se pudo leer la foto'); }); return; }
   if (ev.target.id === 'gen-wu') { st.gen.wu = ev.target.checked; return; }
+  if (ev.target.id === 'ss-wake') { cfg.wake = ev.target.checked; saveT(); wakeSync(); return; }
   if (ev.target.id === 'pl-wu') { cfg.pm.wu = ev.target.checked; saveT(); return; }
   if (ev.target.id === 'al-time' && ev.target.value) { cfg.al.time = ev.target.value; saveT(); return; }
   if (ev.target.id === 'al-before') { cfg.al.before = +ev.target.value; saveT(); return; }
