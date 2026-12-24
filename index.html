@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="49">
+<meta name="app-version" content="50">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -597,7 +597,7 @@ function sheetPlan() {
     <p class="note" style="margin:0 0 8px">${pm.dv ? 'Monta la vuelta 1 y luego cambia en cada vuelta el ejercicio, la variante, las reps o los kilos. Lo que dejes vacío se copia de la vuelta 1.' : 'Montas la rotación una vez y se repite igual en todas las vueltas.'}</p>
     ${pm.dv && nR > 1 ? `<div class="rtabs">${Array.from({length: nR}, (_, j) => `<button data-a="pRound" data-n="${j}" class="${j === pr ? 'on' : ''}">Vuelta ${j + 1}</button>`).join('')}</div>` : ''}` : ''}
     <label class="chkl" style="margin-top:6px"><input type="checkbox" id="pl-wu" ${pm.wu ? 'checked' : ''}> <span>Incluir calentamiento al principio</span></label><p class="note" style="margin:-4px 0 10px 32px">Opcional: unos 5 minutos de pulsaciones, movilidad y series suaves adaptados a tus ejercicios. No cuenta en tu progreso.</p>
-    ${pr ? '' : '<p class="note" style="margin:4px 0 0">Para ordenar, arrastra desde ≡ o usa las flechas. Con ⇄ reemplazas un ejercicio por otra variante u otro del mismo músculo.</p>'}` : '') + (plan.length && pr ? plan.map(rvRow).join('') + `<button class="btn" data-a="pRvClear" style="margin-top:8px">Dejar la vuelta ${pr + 1} igual que la 1</button>` : '') + (plan.length && !pr ? plan.map((p, i) => `<div class="it" data-idx="${i}">
+    ${pr ? '' : '<p class="note" style="margin:4px 0 0">Para ordenar, arrastra desde ≡ o usa las flechas. Con ⇄ reemplazas un ejercicio por otra variante u otro ejercicio, del mismo músculo o de cualquier otro.</p>'}` : '') + (plan.length && pr ? plan.map(rvRow).join('') + `<button class="btn" data-a="pRvClear" style="margin-top:8px">Dejar la vuelta ${pr + 1} igual que la 1</button>` : '') + (plan.length && !pr ? plan.map((p, i) => `<div class="it" data-idx="${i}">
     <span class="n">${i + 1}</span><span style="display:flex;gap:10px;align-items:center">${thumb(p.ex, p.v)}<span><b>${esc(p.name)}</b><small>${esc(p.v)} · ${esc(p.m)} · ${esc(MAT[p.mat]?.n)}</small></span></span><span class="mv"><button class="mini grab" data-grab="${i}" aria-label="Arrastrar para ordenar">≡</button></span>
     <div class="ctl">
       <button class="mini" data-a="planUp" data-i="${i}" aria-label="Subir" ${i ? '' : 'disabled'}>↑</button><button class="mini" data-a="planDown" data-i="${i}" aria-label="Bajar" ${i < plan.length - 1 ? '' : 'disabled'}>↓</button>
@@ -711,11 +711,13 @@ function sheetSwap() {
   // también sirve para reemplazar un ejercicio de la rutina o de un entreno guardado (st.swapP)
   const pl = st.swapP != null, s = pl ? null : cur(), i = pl ? st.swapP : st.swap, it = pl ? plan[i] : s && s.items[i]; if (!it) return closeSheet();
   const e0 = exById(it.ex), chips = e => `<div class="vchips">${e.vars.map((v, k) => k).sort((a, b) => e.dif[a] - e.dif[b] || a - b).map(k => `<button class="vchip ${e.dif[k] < 0 ? 'r' : e.dif[k] > 0 ? 'p' : ''}" data-a="swapTo" data-ex="${e.id}" data-n="${k}" ${e.id === it.ex && e.vars[k] === it.v ? 'disabled' : ''}>${esc(e.vars[k])}</button>`).join('')}</div>`;
-  const alt = EX.filter(e => e.m === it.m && e.id !== it.ex && exHas(e) && eqOn(e)).sort((a, b) => (a.mat === it.mat ? 0 : 1) - (b.mat === it.mat ? 0 : 1) || (MAT[a.mat]?.n || '').localeCompare(MAT[b.mat]?.n || ''));
+  const M = st.swapM || it.m;
+  const alt = EX.filter(e => e.m === M && e.id !== it.ex && exHas(e) && eqOn(e)).sort((a, b) => (a.mat === it.mat ? 0 : 1) - (b.mat === it.mat ? 0 : 1) || (MAT[a.mat]?.n || '').localeCompare(MAT[b.mat]?.n || ''));
   $('sh-t').textContent = 'Cambiar ejercicio';
-  $('sh-b').innerHTML = `<p class="sub">Cambias <b>${esc(it.name)}</b> (${esc(it.v)}) por otro de ${esc(it.m.toLowerCase())}.${pl ? ' Se mantienen las series, repeticiones y orden.' : ''} ${!pl && it.sets.some(x => x.d) ? 'Las series que ya hiciste se quedan como están; el cambio se aplica a las que faltan.' : ''}</p>
+  $('sh-b').innerHTML = `<p class="sub">Cambias <b>${esc(it.name)}</b> (${esc(it.v)}) por otra variante u otro ejercicio. Te sugiero los de ${esc(it.m.toLowerCase())}, pero puedes elegir cualquier músculo.${pl ? ' Se mantienen las series, repeticiones y orden.' : ''} ${!pl && it.sets.some(x => x.d) ? 'Las series que ya hiciste se quedan como están; el cambio se aplica a las que faltan.' : ''}</p>
     ${e0 && e0.vars.length > 1 ? `<h3 style="margin-top:6px">Otra variante</h3><div class="tpl" style="margin:0 0 12px">${chips(e0)}</div>` : ''}
-    <h3>Otro ejercicio de ${esc(it.m.toLowerCase())}</h3><div class="list">${alt.map(e => `<div class="tpl" style="margin:0"><div class="row" style="border:0;padding:0;background:none;min-height:0">${thumb(e.id)}<span class="t"><b>${esc(e.name)}</b><span>${esc(MAT[e.mat]?.n || '')}</span></span></div>${chips(e)}</div>`).join('') || '<p class="empty">No hay alternativas con tu material.</p>'}</div>`;
+    <label class="l" style="margin:4px 0 10px">Músculo<select class="f" id="sw-m">${MUSCULOS.map(([n]) => `<option value="${esc(n)}" ${n === M ? 'selected' : ''}>${esc(n)}${n === it.m ? ' (el mismo, sugerido)' : ''}</option>`).join('')}</select></label>
+    <h3>${M === it.m ? `Sugeridos: otro ejercicio de ${esc(it.m.toLowerCase())}` : `Ejercicios de ${esc(M.toLowerCase())}`}</h3><div class="list">${alt.map(e => `<div class="tpl" style="margin:0"><div class="row" style="border:0;padding:0;background:none;min-height:0">${thumb(e.id)}<span class="t"><b>${esc(e.name)}</b><span>${esc(MAT[e.mat]?.n || '')}</span></span></div>${chips(e)}</div>`).join('') || '<p class="empty">No hay alternativas con tu material.</p>'}</div>`;
   $('sh-f').innerHTML = pl ? '<button class="btn" data-a="swapBack">Volver a la rutina</button>' : '<button class="btn" data-a="closeSheet">Cancelar</button>';
 }
 // pantalla encendida mientras hay un entreno en marcha
@@ -1180,7 +1182,7 @@ function sheetBulk() {
   bulkCount();
 }
 
-function closeSheet() { $('sheet').hidden = true; st.sheet = null; st.swapP = null; undo = null; }
+function closeSheet() { $('sheet').hidden = true; st.sheet = null; st.swapP = null; st.swapM = null; undo = null; }
 
 /* ---------- Hoy ---------- */
 const isDone = s => !!s.fin || (setsAll(s) > 0 && setsDone(s) === setsAll(s));
@@ -1744,8 +1746,8 @@ const A = {
   wuDone: d => { const s = cur(); const w = s.wu[+d.i]; w.d = !w.d; if (w.d && !s.t0 && !s.fin) { ses.forEach(o => { if (o.t0) { o.acc = elapsed(o); o.t0 = null; } }); s.t0 = Date.now(); toast('¡Entreno en marcha!'); } save(); render(); },
   sesPause: () => { const s = cur(); s.acc = elapsed(s); s.t0 = null; save(); render(); },
   voiceTog: () => { cfg.voice = !cfg.voice; saveT(); if (cfg.voice) { sayOk = true; say('Voz activada'); } render(); },
-  swapOpen: d => { st.swap = +d.i; st.swapP = null; openSheet('swap'); },
-  planSwap: d => { st.swapP = +d.i; openSheet('swap'); },
+  swapOpen: d => { st.swap = +d.i; st.swapP = null; st.swapM = null; openSheet('swap'); },
+  planSwap: d => { st.swapP = +d.i; st.swapM = null; openSheet('swap'); },
   swapBack: () => { st.swapP = null; openSheet('plan'); },
   swapTo: d => { if (st.swapP != null) { const p = plan[st.swapP], e = exById(d.ex); if (!p || !e) return; undo = {kind: 'plan', data: JSON.stringify(plan)}; const sameMat = p.mat === e.mat; Object.assign(p, {ex: e.id, name: e.name, v: e.vars[+d.n], m: e.m, mat: e.mat}); if (!sameMat) p.k = ''; st.swapP = null; save(); openSheet('plan'); render(); toast('Ejercicio reemplazado'); return; }
     const s = cur(), e = exById(d.ex); if (!s || !e) return; swapItem(s, st.swap, e, e.vars[+d.n]); save(); closeSheet(); render(); toast('Ejercicio cambiado'); },
@@ -1870,6 +1872,7 @@ document.addEventListener('change', ev => {
   if (st.sheet === 'bulk' && ev.target.closest('#sh-b')) { bulkCount(); return; }
   if (ev.target.dataset && ev.target.dataset.ofp && ev.target.files[0]) { const k = ev.target.dataset.ofp; ofRead(); ofSmall(ev.target.files[0]).then(u => { if (u) { st.exf['p' + k] = u; sheetOwn(); } else toast('No se pudo leer la foto'); }); return; }
   if (ev.target.id === 'gen-wu') { st.gen.wu = ev.target.checked; return; }
+  if (ev.target.id === 'sw-m') { st.swapM = ev.target.value; sheetSwap(); $('sh-b').scrollTop = 0; return; }
   if (ev.target.id === 'gen-d0') { st.gen.d0 = ev.target.value || st.gen.d0; return; }
   if (ev.target.id === 'ss-wake') { cfg.wake = ev.target.checked; saveT(); wakeSync(); return; }
   if (ev.target.id === 'pl-wu') { cfg.pm.wu = ev.target.checked; saveT(); return; }
