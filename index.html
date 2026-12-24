@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="48">
+<meta name="app-version" content="49">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -222,7 +222,7 @@ td.r,th.r{text-align:right}
 .it label{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:6px}
 .it input{width:64px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-align:center;font-size:16px}
 .chkl{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}
-.chkl input{width:22px;height:22px;accent-color:var(--acc)}
+.chkl input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--acc)}
 #toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 #toast.on{opacity:1}
 .media{position:relative;background:#fff no-repeat 0 0/200% 100%;border-radius:16px;overflow:hidden;aspect-ratio:4/3;max-height:52vh;margin:0 auto 12px;border:1px solid var(--line);animation:flip 2.4s steps(1) infinite}
@@ -596,7 +596,7 @@ function sheetPlan() {
     <p class="flabel" style="margin-top:10px">¿Cómo son las vueltas?</p><div class="seg"><button data-a="pDv" data-n="0" class="${pm.dv ? '' : 'on'}">Todas iguales</button><button data-a="pDv" data-n="1" class="${pm.dv ? 'on' : ''}">Cada vuelta distinta</button></div>
     <p class="note" style="margin:0 0 8px">${pm.dv ? 'Monta la vuelta 1 y luego cambia en cada vuelta el ejercicio, la variante, las reps o los kilos. Lo que dejes vacío se copia de la vuelta 1.' : 'Montas la rotación una vez y se repite igual en todas las vueltas.'}</p>
     ${pm.dv && nR > 1 ? `<div class="rtabs">${Array.from({length: nR}, (_, j) => `<button data-a="pRound" data-n="${j}" class="${j === pr ? 'on' : ''}">Vuelta ${j + 1}</button>`).join('')}</div>` : ''}` : ''}
-    <label class="chkl" style="margin-top:6px"><input type="checkbox" id="pl-wu" ${pm.wu ? 'checked' : ''}> Incluir calentamiento al principio <span class="note">(opcional: unos 5 min de pulsaciones, movilidad y series suaves adaptados a tus ejercicios; no cuenta en tu progreso)</span></label>
+    <label class="chkl" style="margin-top:6px"><input type="checkbox" id="pl-wu" ${pm.wu ? 'checked' : ''}> <span>Incluir calentamiento al principio</span></label><p class="note" style="margin:-4px 0 10px 32px">Opcional: unos 5 minutos de pulsaciones, movilidad y series suaves adaptados a tus ejercicios. No cuenta en tu progreso.</p>
     ${pr ? '' : '<p class="note" style="margin:4px 0 0">Para ordenar, arrastra desde ≡ o usa las flechas. Con ⇄ reemplazas un ejercicio por otra variante u otro del mismo músculo.</p>'}` : '') + (plan.length && pr ? plan.map(rvRow).join('') + `<button class="btn" data-a="pRvClear" style="margin-top:8px">Dejar la vuelta ${pr + 1} igual que la 1</button>` : '') + (plan.length && !pr ? plan.map((p, i) => `<div class="it" data-idx="${i}">
     <span class="n">${i + 1}</span><span style="display:flex;gap:10px;align-items:center">${thumb(p.ex, p.v)}<span><b>${esc(p.name)}</b><small>${esc(p.v)} · ${esc(p.m)} · ${esc(MAT[p.mat]?.n)}</small></span></span><span class="mv"><button class="mini grab" data-grab="${i}" aria-label="Arrastrar para ordenar">≡</button></span>
     <div class="ctl">
