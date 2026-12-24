@@ -185,7 +185,8 @@ window.MUSCULOS = [
 'pes|Empuje de trineo|Agarre alto;Agarre bajo|Sled_Push',
 'trx|Sentadilla en TRX|Asistida;Pistol asistido;Zancada con pie suspendido|Suspended_Split_Squat',
 'man|Sentadilla con mancuernas|Mancuernas a los lados;Mancuernas en los hombros (frontal);A un banco;Con pausa;Talones elevados;Con salto;Una y media (1½)|Dumbbell_Squat',
-'pes|Pistol squat con kettlebell|Asistido;Al banco;Completo|Kettlebell_Pistol_Squat'
+'pes|Pistol squat con kettlebell|Asistido;Al banco;Completo|Kettlebell_Pistol_Squat',
+'pes|Wall ball|Al objetivo (3 m);Sin objetivo;Ligero (técnica)|Kettlebell_Thruster'
 ]],
 ['Isquiotibiales', 'Bíceps femoral, semitendinoso, semimembranoso', [
 'bar|Peso muerto rumano|Normal;Piernas rígidas;Con déficit|Romanian_Deadlift',
@@ -317,7 +318,7 @@ window.MUSCULOS = [
 'ext|Patinaje|Continuo;Intervalos|Skating',
 'ext|Sprints|Llano;En cuesta;Lanzaderas|Prowler_Sprint',
 'sin|HIIT en casa|Tabata;EMOM;AMRAP;Circuito|Freehand_Jump_Squat',
-'sin|Burpees|Clásicos;Con salto;Sin flexión|Freehand_Jump_Squat',
+'sin|Burpees|Clásicos;Con salto;Sin flexión;Con salto largo (broad jump)|Freehand_Jump_Squat',
 'sin|Jumping jacks|Clásicos;Sin impacto;Con sentadilla|Star_Jump',
 'sin|Skipping|Rodillas altas;Talones al glúteo|Fast_Skipping',
 'sin|Boxeo de sombra|Continuo;Rounds con descanso|Carioca_Quick_Step',
@@ -327,7 +328,8 @@ window.MUSCULOS = [
 'acc|Cajón pliométrico|Salto al cajón;Saltos laterales;Step-up rápido|Front_Box_Jump',
 'acc|Step aeróbic|Básico;Coreografía|Dumbbell_Step_Ups',
 'acc|Saco de boxeo|Rounds técnicos;Intervalos|Carioca_Quick_Step',
-'acc|Trineo|Empuje;Arrastre|Sled_Push'
+'acc|Trineo|Empuje;Arrastre|Sled_Push',
+'maq|SkiErg|Continuo;Intervalos;Doble brazo;Alterno|'
 ]],
 ['Pilates', 'Core, control, postura y movilidad', [
 'sin|The Hundred (los cien)|Piernas en mesa;Piernas extendidas a 45°;Piernas bajas|Tuck_Crunch',

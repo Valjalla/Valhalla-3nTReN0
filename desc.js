@@ -975,5 +975,13 @@ window.VDESC = {
 "Pilates con banda|Sirena con banda": "Sirena estirando la banda arriba.",
 "Pilates con banda|Cisne con banda": "Cisne tirando de la banda.",
 "Pilates con banda|Tijeras con banda": "Tijeras con la banda en los pies.",
-"Pilates con banda|Press de pecho tumbado": "Tumbado con la banda en la espalda, empujas arriba."
+"Pilates con banda|Press de pecho tumbado": "Tumbado con la banda en la espalda, empujas arriba.",
+"Burpees|Con salto largo (broad jump)": "Burpee y salto hacia delante con los dos pies, como en Hyrox.",
+"SkiErg|Continuo": "Tiras de las asas de arriba abajo a ritmo constante, flexionando cadera.",
+"SkiErg|Intervalos": "Tramos rápidos y tramos suaves alternados.",
+"SkiErg|Doble brazo": "Los dos brazos a la vez, con empuje de cadera.",
+"SkiErg|Alterno": "Un brazo y luego el otro, como en esquí de fondo.",
+"Wall ball|Al objetivo (3 m)": "Sentadilla con balón medicinal y lanzamiento a una diana a 3 m.",
+"Wall ball|Sin objetivo": "Sentadilla y lanzamiento del balón hacia arriba, sin diana.",
+"Wall ball|Ligero (técnica)": "Balón ligero para aprender el gesto de sentadilla y lanzamiento."
 };
