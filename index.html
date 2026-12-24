@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="36">
+<meta name="app-version" content="37">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -380,6 +380,9 @@ EX.forEach(e => { e.dif = e.vars.map(v => { let r = DIF_REG.test(v), p = DIF_PRO
   if (/rollout|rueda|pallof|plancha|fallout/i.test(e.name) && /de rodillas/i.test(v)) r = true;
   if (/pino|sissy|handstand/i.test(e.name) && /libre/i.test(v)) p = true;
   return r && !p ? -1 : p && !r ? 1 : 0; }); });
+// dificultades fijadas a mano donde el nombre no basta
+const DIF_FIX = {'Front lever': {'Completo': 0, 'Tuck': -1, 'Advanced tuck': -1, 'Una pierna': -1, 'Straddle': -1, 'Carpa invertida colgado (piernas sobre la cabeza)': -1, 'Remo en front lever': 1, 'Con lastre': 1}};
+EX.forEach(e => { const f = DIF_FIX[e.name]; if (f) e.dif = e.vars.map((v, i) => v in f ? f[v] : e.dif[i]); });
 // ejercicios creados por el usuario: se suman a la base y funcionan como los demás
 let own = []; try { own = JSON.parse(localStorage.getItem('entreno.propios')) || []; } catch (e) {}
 const ownEx = o => ({id: o.id, m: o.m, mat: o.mat, name: o.name, vars: o.vars.map(v => v.n), lat: o.m === 'Cardio' ? o.vars.map(() => '') : o.vars.map(v => v.l || 'b'), dif: o.vars.map(v => +v.d || 0), foto: o.foto || '', desc: o.desc || '', own: true, hide: !!o.hide});
@@ -553,8 +556,9 @@ function toggleVariant(i, exId = st.ex) {
   if (at >= 0) { list.splice(at, 1); toast('Quitado'); }
   else {
     const base = {ex: e.id, name: e.name, v: vr, m: e.m, mat: e.mat};
-    list.push(t ? {...base, sets: Array.from({length: t && t.circ ? Math.max(1, ...t.items.map(x => x.sets.length), 1) : isC(base) ? 1 : 3}, () => ({r: '', k: '', d: false}))} : {...base, s: '', r: '', k: ''});
-    toast(t ? 'Añadido a la sesión' : 'Añadido a tu rutina');
+    const LR = lastRK(e.id, vr, t && t.id) || [], lr = LR[LR.length - 1] || {};
+    list.push(t ? {...base, sets: Array.from({length: t && t.circ ? Math.max(1, ...t.items.map(x => x.sets.length), 1) : isC(base) ? 1 : 3}, (_, j) => { const l = LR[Math.min(j, LR.length - 1)] || {}; return {r: l.r || '', k: l.k || '', d: false}; })} : {...base, s: '', r: '', k: ''});
+    toast((t ? 'Añadido a la sesión' : 'Añadido a tu rutina') + (lr.r || lr.k ? ` · la última vez: ${LR.map(l => (l.r || '?') + '×' + (l.k || 0)).join(', ')}` : ''));
   }
   save(); render();
 }
@@ -658,12 +662,23 @@ function wuHtml(s) {
   return `<div class="part"><h3>Calentamiento</h3><span>${n}/${s.wu.length} hechos · ≈${Math.max(5, Math.round(s.wu.length * 1.5))} min</span></div><div class="list wu">${s.wu.map((w, i) => `<div class="row">${thumb(w.ex) || '<span></span>'}<span class="t"><b>${esc(w.name)}</b><span>${esc(w.v)} · <strong>${esc(w.dose)}</strong></span></span><button class="chk ${w.d ? 'on' : ''}" data-a="wuDone" data-i="${i}" aria-pressed="${w.d}" aria-label="${esc(w.name)} hecho">✓</button></div>`).join('')}</div>
   <div class="part"><h3>Parte principal</h3></div>`;
 }
+// reps y peso de la última vez que se hizo ese ejercicio y variante (para rellenar por defecto)
+function lastRK(ex, v, sid) {
+  const t = today(); let best = null, bd = '';
+  ses.forEach(s => { if (s.id === sid || s.date > t) return; const L = []; s.items.forEach(it => it.sets.forEach(x => { if (x.d && (x.ex || it.ex) === ex && (x.v || it.v) === v && (x.r || x.k)) L.push({r: x.r || '', k: x.k || '', r2: x.r2, k2: x.k2}); })); if (L.length && (!best || s.date >= bd)) { best = L; bd = s.date; } });
+  return best;
+}
+function fillLast(s) {
+  const cnt = {};
+  s.items.forEach(it => it.sets.forEach(x => { if (x.d || x.fl) return; const key = (x.ex || it.ex) + '|' + (x.v || it.v), L = lastRK(x.ex || it.ex, x.v || it.v, s.id); if (!L) return; const n = cnt[key] = (cnt[key] ?? -1) + 1, l = L[Math.min(n, L.length - 1)]; x.fl = 1; if (!x.r) x.r = l.r; if (!x.k) x.k = l.k; if ('r2' in x) { if (!x.r2) x.r2 = l.r2 ?? l.r; if (!x.k2) x.k2 = l.k2 ?? l.k; } }));
+}
 function makeSes(date, name, items, conf) {
   const circ = conf && conf.type === 'circ', rounds = Math.max(1, Math.min(30, parseInt(conf && conf.rounds) || 3));
   const s = {id: uid(), date, name, items: items.map(p => ({ex: p.ex, name: p.name, v: p.v, m: p.m, mat: p.mat,
     sets: Array.from({length: circ ? rounds : Math.max(1, Math.min(20, parseInt(p.s) || (isC(p) ? 1 : 3)))}, (_, j) => { const o = (circ && conf.dv && p.rv && p.rv[j]) || {}, r = o.r || p.r || '', k = o.k || p.k || '', x = sideOf(p) ? {r, k, r2: r, k2: k, d: false} : {r, k, d: false}; const oe = o.ex && o.ex !== p.ex && exById(o.ex); if (oe) Object.assign(x, {ex: oe.id, name: oe.name, m: oe.m, mat: oe.mat, v: o.v || oe.vars[0]}); else if (o.v && o.v !== p.v) x.v = o.v; return x; })}))};
   if (circ) s.circ = {rounds, restEx: +conf.restEx || 0, restRound: +conf.restRound || 0, ...(conf.dv ? {dv: true} : {})};
   if (conf && conf.wu && s.items.length) s.wu = genWU(s.items);
+  if (date <= today()) fillLast(s);
   return s;
 }
 
@@ -1494,7 +1509,7 @@ const A = {
       else startRest(lastSet ? cfg.restEx : cfg.restSet);
     }
     save(); saveT(); render(); },
-  sesStart: () => { const s = cur(); ses.forEach(o => { if (o.t0 && o !== s) { o.acc = elapsed(o); o.t0 = null; } }); s.t0 = Date.now(); s.fin = false; save(); render(); },
+  sesStart: () => { const s = cur(); fillLast(s); ses.forEach(o => { if (o.t0 && o !== s) { o.acc = elapsed(o); o.t0 = null; } }); s.t0 = Date.now(); s.fin = false; save(); render(); },
   sesReset: () => { const s = cur(); if (!confirm('¿Reiniciar el entreno? Se pone el crono a 0 y se desmarcan todas las series. Los pesos y repeticiones apuntados se mantienen.')) return; undo = {kind: 'ses', data: JSON.stringify(ses), open: st.open, reset: true}; s.t0 = null; s.acc = 0; s.fin = false; s.items.forEach(it => it.sets.forEach(x => { x.d = false; })); (s.wu || []).forEach(w => { w.d = false; }); rest = null; save(); saveT(); render(); toast('Entreno reiniciado'); },
   wuGen: d => { const s = cur(); if (!s.items.length) return; s.wu = genWU(s.items, d.n === '1' && !(s.wuAlt)); s.wuAlt = d.n === '1' ? !s.wuAlt : false; save(); render(); toast('Calentamiento listo'); },
   wuDel: () => { const s = cur(); undo = {kind: 'ses', data: JSON.stringify(ses), open: st.open}; delete s.wu; save(); render(); toast('Calentamiento quitado'); },
@@ -1525,7 +1540,7 @@ const A = {
   hoyDay: d => go({tab: 'cal', open: null, day: d.d, month: d.d.slice(0, 7)}),
   pickToday: () => { st.day = today(); st.month = today().slice(0, 7); openSheet('pick'); },
   freeSes: () => { const s = {id: uid(), date: today(), name: 'Entreno libre', items: []}; ses.push(s); save(); go({tab: 'cal', day: s.date, month: s.date.slice(0, 7), open: s.id}); },
-  hoyGo: d => { const s = ses.find(x => x.id === d.id); if (!s) return; if (s.date === today() && !s.t0 && !s.fin && !s.acc && !setsDone(s) && s.items.length) { ses.forEach(o => { if (o.t0) { o.acc = elapsed(o); o.t0 = null; } }); s.t0 = Date.now(); save(); toast('¡Entreno en marcha!'); } go({tab: 'cal', open: s.id, day: s.date, month: s.date.slice(0, 7)}); },
+  hoyGo: d => { const s = ses.find(x => x.id === d.id); if (!s) return; if (s.date === today() && !s.t0 && !s.fin && !s.acc && !setsDone(s) && s.items.length) { fillLast(s); ses.forEach(o => { if (o.t0) { o.acc = elapsed(o); o.t0 = null; } }); s.t0 = Date.now(); save(); toast('¡Entreno en marcha!'); } go({tab: 'cal', open: s.id, day: s.date, month: s.date.slice(0, 7)}); },
   pFilt: d => go({pm: d.n || null}),
   lat: d => { st.lat = d.n || null; render(); },
   pDisc: d => go({pd: d.n || null, pm: null, pl: 0}),

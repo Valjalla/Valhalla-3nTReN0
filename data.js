@@ -40,9 +40,9 @@ window.MUSCULOS = [
 'trx|Aperturas en TRX|Bilateral;Unilateral|Bodyweight_Flyes'
 ]],
 ['Espalda', 'Dorsal ancho, romboides, redondo mayor', [
-'cal|Dominadas|Prono;Neutro;Agarre ancho;Agarre cerrado;Comando;Arquero;Con lastre;Negativas;Asistidas con banda;Explosivas|Pullups',
+'cal|Dominadas|Prono;Neutro;Agarre ancho;Agarre cerrado;Comando;Arquero;Con lastre;Negativas;Asistidas con banda;Explosivas;Supino (chin-up)|Pullups',
 'cal|Remo invertido (australianas)|Prono;Supino;Pies elevados;En anillas;Con pausa arriba|Inverted_Row',
-'cal|Front lever|Tuck;Advanced tuck;Una pierna;Straddle;Completo;Remo en front lever|Inverted_Row_with_Straps',
+'cal|Front lever|Tuck;Advanced tuck;Una pierna;Straddle;Completo;Remo en front lever;Carpa invertida colgado (piernas sobre la cabeza);Con lastre|Inverted_Row_with_Straps',
 'bar|Remo con barra|Prono;Supino (Yates);Pendlay;Sello en banco|Bent_Over_Barbell_Row',
 'bar|Remo en T (landmine)|Agarre neutro;Agarre ancho;Unilateral (Meadows)|T-Bar_Row_with_Handle',
 'bar|Peso muerto|Convencional;Déficit;Rack pull (desde soportes);Con pausa;Agarre de arrancada|Barbell_Deadlift',
@@ -114,7 +114,7 @@ window.MUSCULOS = [
 'pol|Curl en polea alta|Bilateral (doble bíceps);Unilateral|High_Cable_Curls',
 'pol|Curl bayesiano|De espaldas a la polea;Inclinado adelante|Standing_One-Arm_Cable_Curl',
 'ban|Curl con banda|Bilateral;Alterno;Martillo|Close-Grip_EZ-Bar_Curl_with_Band',
-'cal|Dominadas supinas|Agarre estrecho;Con lastre;Negativas|Chin-Up',
+'cal|Dominadas supinas|Agarre estrecho;Con lastre;Negativas;Ancho de hombros;Asistidas con banda;Isométrica arriba;Explosivas|Chin-Up',
 'sin|Curl isométrico con toalla|Toalla bajo el pie;Contra marco de puerta|Dumbbell_Bicep_Curl',
 'pes|Curl con kettlebell|Bilateral;Martillo;Bottom-up|Hammer_Curls',
 'trx|Curl en TRX|Bilateral;Unilateral|Suspended_Row'
@@ -273,7 +273,8 @@ window.MUSCULOS = [
 'pes|Windmill con kettlebell|Bajo;Alto|Kettlebell_Windmill',
 'trx|Pike en TRX|Pike;Rodillas al pecho;Oblicuo|Suspended_Reverse_Crunch',
 'trx|Fallout en TRX|De rodillas;De pie|Suspended_Fallout',
-'trx|Plancha en TRX|Frontal;Lateral|Plank'
+'trx|Plancha en TRX|Frontal;Lateral|Plank',
+'cal|Tuck colgado en barra|Colgado activo con apoyo de pies;Tuck parcial (rodillas a la cadera);Tuck colgado (rodillas al pecho);Tuck alterno con una pierna extendida;L colgado (piernas extendidas);Tuck con lastre en tobillos|Hanging_Leg_Raise'
 ]],
 ['Lumbar', 'Erectores de la columna', [
 'sin|Superman|Clásico;Alterno;Nadador|Hyperextensions_With_No_Hyperextension_Bench',
