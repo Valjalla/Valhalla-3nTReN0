@@ -1,1 +1,147 @@
-# Valhalla-3nTReN0
+# Valhalla
+
+App de entrenamiento para iPhone que funciona sin conexión (PWA). Para instalarla, abre el enlace en Safari y pulsa **Compartir → Añadir a pantalla de inicio**. Los datos se guardan solo en tu móvil.
+
+Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción, 92 planes predeterminados, un asistente que crea entrenos y programas de varias semanas, calendario, progreso, datos del cuerpo y copia de seguridad.
+
+## Historial de cambios
+
+Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
+
+### v51
+- Progreso › Entrenamiento y el resumen de la sesión muestran dos cuadros por fila, para que quepan bien los kilos.
+
+### v50
+- Al reemplazar un ejercicio puedes elegir cualquier músculo. Los del mismo músculo salen como sugeridos.
+
+### v49
+- La casilla "Incluir calentamiento" de Mi rutina se ve bien, con la explicación debajo.
+
+### v48
+- Botón ⇄ para reemplazar un ejercicio al editar la rutina o un entreno guardado. Mantiene series, repeticiones y orden.
+
+### v47
+- Arreglada la pantalla que se quedaba oscurecida en Ejercicios y al montar circuitos.
+
+### v46
+- Los ejercicios sin material ya no muestran fotos con barra o mancuernas. Se cambiaron por otras fotos o se quitaron.
+
+### v45
+- Revisión completa de la app. El enlace del Atajo de Salud ya no se sale de la pantalla en móviles pequeños.
+
+### v44
+- La app pide confirmación antes de borrar entrenos, sesiones, varias sesiones, mediciones, la rutina o las sesiones pendientes de un plan.
+- Leyendas que explican cada opción al elegirla: series o circuito, calentamiento, lateralidad, filtros de planes y pasos del asistente.
+
+### v43
+- El asistente pregunta primero si quieres un entreno suelto o un programa de varias semanas.
+- Programas: full body, torso / pierna, empuje / tirón / pierna (PPL), por grupos musculares o Hyrox. Eliges los días de la semana, la duración (4, 6, 8 o 12 semanas) y la fecha de inicio.
+- Variedad: versiones A/B (y C) de cada sesión con ejercicios y variantes distintos, que se renuevan cada 4 semanas. La progresión depende del objetivo, con semana de descarga en los programas largos.
+- Cardio dentro de las sesiones o en días propios, alternando rodaje suave e intervalos.
+- Ejercicios nuevos: SkiErg, wall ball y burpee con salto largo.
+
+### v42
+- Kilos movidos con el peso corporal en los ejercicios de autocarga, con un porcentaje del peso por ejercicio. El lastre suma y la asistencia resta.
+
+### v41
+- El asistente pregunta el objetivo (fuerza, músculo, perder grasa, resistencia o salud) y ajusta los ejercicios, las repeticiones, el descanso y el peso orientativo.
+
+### v40
+- Cambiar un ejercicio en pleno entreno, sin perder las series hechas.
+- Sugerencias de progresión: más peso, más repeticiones o una variante más difícil.
+- La pantalla se mantiene encendida durante el entreno.
+
+### v39
+- Cada variante tiene una descripción breve en lugar de foto propia.
+
+### v38
+- Prueba de fotos por variante, retirada en la v39.
+
+### v37
+- Las series se rellenan con las repeticiones y el peso de la última vez.
+- Dominadas supinas, tuck colgado en barra y front lever revisado (con regresiones).
+
+### v36
+- En un circuito, cada vuelta puede usar otro ejercicio.
+- El crono sigue visible al desplazarte por la sesión y hay un botón "Finalizar entreno" abajo.
+- Cuenta atrás por voz en los descansos, que termina con "¡Dale caña!".
+
+### v35
+- Botón "Confirmar y elegir otro músculo" y "Terminar selección" al elegir ejercicios.
+
+### v34
+- Circuitos con todas las vueltas iguales o cada vuelta distinta. Se pueden añadir más ejercicios desde la rutina.
+
+### v33
+- El botón del asistente tiene aspecto de botón.
+
+### v32
+- Revisión de usabilidad: "Empezar ahora" desde la rutina, adelantar una sesión a hoy y avisos arriba de la pantalla.
+
+### v31
+- Material de cardio propio. Lo poco habitual (trineo, air bike…) se puede activar o quitar.
+
+### v30
+- Metabolismo basal en Cuerpo, según sexo, edad, altura y actividad.
+
+### v29
+- Crear ejercicios propios, con foto, variantes y descripción.
+
+### v28
+- Datos de Salud de Apple automáticos desde un Atajo de iOS.
+
+### v27
+- El asistente pregunta si combinas fuerza con cardio. Siempre se puede volver al paso anterior.
+
+### v25
+- Variantes ordenadas de regresión a progresión y planes de musculación + cardio.
+
+### v24
+- Asistente que genera un entreno según el material, el tipo, el nivel, el formato y el tiempo, con los ejercicios ordenados por fatiga.
+
+### v23
+- Pestañas en este orden: Hoy, Entrenos, Ejercicios, Calendario y Progreso.
+
+### v22
+- Fuera los ejercicios duplicados. Se aclara la diferencia entre alterno y unilateral.
+
+### v21
+- Calentamiento opcional adaptado a los ejercicios de la sesión.
+
+### v20
+- Búsqueda en toda la base de ejercicios, más variantes, series por lado en unilaterales y botón para reiniciar el entreno.
+
+### v17
+- Filtro de lateralidad: bilateral o unilateral.
+
+### v16
+- La app se actualiza sola al abrirla cuando hay una versión nueva.
+
+### v15
+- Filtros de planes por tipo, material y nivel. Borrar varias sesiones del calendario a la vez.
+
+### v13
+- Fotos ampliables a pantalla completa.
+
+### v12
+- Planes en circuito fullbody.
+
+### v11
+- Ejercicios y planes de pilates. Compartir entrenos por WhatsApp o email.
+
+### v10
+- Revisión de usabilidad y pestaña Hoy. Cuerpo pasa a Progreso.
+
+### v9 y anteriores
+- Nombre Valhalla e icono del martillo de Thor.
+- Estilo verde y pantalla de inicio con frases motivadoras.
+- Planes por material y nivel, con progresión semanal.
+- Atajo de Salud y avisos en el calendario del iPhone (.ics).
+- Entrenos en circuito y ordenar ejercicios arrastrando.
+- Cardio por minutos y kilómetros, crono de la sesión y crono de descansos.
+- Entrenos guardados, calendario con series, repeticiones y kilos, progreso, datos del cuerpo y copia de seguridad.
+- Batería de ejercicios con filtros encadenados (músculo › material › ejercicio › variante), fotos y vídeos de YouTube.
+
+## Créditos
+
+- Fotos de ejercicios: [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (dominio público).
