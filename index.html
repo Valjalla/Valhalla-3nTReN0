@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="37">
+<meta name="app-version" content="38">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -207,6 +207,7 @@ td.r,th.r{text-align:right}
 .finsel{display:flex;flex-direction:column;gap:4px;background:linear-gradient(135deg,var(--acc),#0b5e3f);color:#fff;border-radius:16px;padding:14px 16px;margin:0 0 14px}.finsel b{font-size:18px}.finsel span{font-size:14px;opacity:.9}.finsel .btn{margin-top:8px;background:#fff;color:var(--acc);border-color:#fff;width:100%}
 .vline{display:flex;gap:10px;align-items:center;margin:6px 0 0}.vline .btn{flex:none;min-height:40px;padding:0 12px;font-size:14px}
 .finb{display:block;width:100%;min-height:54px;font-size:18px;margin:18px 0 4px}
+.thumb.gen::after{content:'base';position:absolute;left:3px;bottom:3px;background:rgba(0,0,0,.62);color:#fff;font-size:10px;font-weight:700;line-height:1;padding:3px 5px;border-radius:6px}
 .linkb{background:none;border:0;color:var(--muted);font:inherit;font-size:14px;text-decoration:underline;padding:10px 0;cursor:pointer}
 .it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .it .n{font-family:"Inter Tight",sans-serif;font-size:24px;color:var(--acc);width:28px}
@@ -386,6 +387,7 @@ EX.forEach(e => { const f = DIF_FIX[e.name]; if (f) e.dif = e.vars.map((v, i) =>
 // ejercicios creados por el usuario: se suman a la base y funcionan como los demás
 let own = []; try { own = JSON.parse(localStorage.getItem('entreno.propios')) || []; } catch (e) {}
 const ownEx = o => ({id: o.id, m: o.m, mat: o.mat, name: o.name, vars: o.vars.map(v => v.n), lat: o.m === 'Cardio' ? o.vars.map(() => '') : o.vars.map(v => v.l || 'b'), dif: o.vars.map(v => +v.d || 0), foto: o.foto || '', desc: o.desc || '', own: true, hide: !!o.hide});
+EX.forEach(e => { e.vimg = e.vars.map(v => (window.VIMG || {})[e.name + '|' + v] || ''); });
 own.forEach(o => EX.push(ownEx(o)));
 const saveOwn = () => { try { localStorage.setItem('entreno.propios', JSON.stringify(own)); return true; } catch (e) { toast('No queda espacio en el móvil para guardar las fotos. Prueba sin foto.'); return false; } };
 const DIFN = {'-1': 'Regresión', 0: 'Base', 1: 'Progresión'}, DIFH = {'-1': '↓ Regresiones · más fácil', 0: 'Base', 1: '↑ Progresiones · más difícil'};
@@ -432,14 +434,16 @@ const latSeg = () => `<p class="flabel" style="margin-top:0">Lateralidad</p><div
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
 const fmt = (n, d = 0) => n.toLocaleString('es-ES', {maximumFractionDigits: d});
-const imgSrc = id => { const e = exById(id); return e && e.foto ? e.foto : e && e.img ? `img/${e.img}.jpg` : ''; };
-const thumb = id => { const s = imgSrc(id); return s ? `<span class="thumb" data-zoom="${id}" role="button" aria-label="Ampliar foto" style="background-image:url('${s}')"></span>` : ''; };
-function zoomOpen(id) {
-  const e = exById(id), s = imgSrc(id); if (!e || !s) return;
+const vIdx = (e, v) => e && v != null ? e.vars.indexOf(v) : -1;
+const vHas = (e, i) => !!(e && (i === 0 || (i >= 0 && e.vimg && e.vimg[i])));
+const imgSrc = (id, v) => { const e = exById(id), i = vIdx(e, v); return e && i > 0 && e.vimg && e.vimg[i] ? `img/${e.vimg[i]}.jpg` : e && e.foto ? e.foto : e && e.img ? `img/${e.img}.jpg` : ''; };
+const thumb = (id, v, mark) => { const e = exById(id), i = vIdx(e, v), s = imgSrc(id, v); return s ? `<span class="thumb${mark && i >= 0 && !vHas(e, i) && !e.own ? ' gen' : ''}" data-zoom="${id}${i >= 0 ? '~' + i : ''}" role="button" aria-label="Ampliar foto${i >= 0 ? ' de ' + esc(e.vars[i]) : ''}" style="background-image:url('${s}')"></span>` : ''; };
+function zoomOpen(z0) {
+  const [id, vi] = String(z0).split('~'), e = exById(id), v = e && vi != null ? e.vars[+vi] : null, s = imgSrc(id, v); if (!e || !s) return;
   const z = document.createElement('div'); z.id = 'zoom'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-modal', 'true');
-  z.innerHTML = `<div class="zt"><h2>${esc(e.name)}</h2><button class="zx" data-zclose aria-label="Cerrar">✕</button></div>
+  z.innerHTML = `<div class="zt"><h2>${esc(e.name)}${v ? `<small style="display:block;font-size:16px;font-weight:600;opacity:.8">${esc(v)}</small>` : ''}</h2><button class="zx" data-zclose aria-label="Cerrar">✕</button></div>
     <div class="zf" style="background-image:url('${s}')"><span>1 · Inicio</span></div><div class="zf" style="background-image:url('${s}');background-position:100% 0"><span>2 · Final</span></div>
-    <p class="note" style="color:rgba(255,255,255,.7)">Toca fuera o la ✕ para cerrar</p>`;
+    ${v && !vHas(e, +vi) && !e.own ? '<p class="note" style="color:#ffd98a">Foto del ejercicio base: esta variante aún no tiene foto propia.</p>' : ''}<p class="note" style="color:rgba(255,255,255,.7)">Toca fuera o la ✕ para cerrar</p>`;
   document.body.appendChild(z); z.querySelector('.zx').focus();
 }
 const zoomClose = () => { const z = $('zoom'); if (z) z.remove(); };
@@ -532,7 +536,7 @@ function viewEj(v) {
     ${e.lat.some(Boolean) && new Set(e.lat).size > 1 ? latSeg() : ''}
     ${new Set(e.dif).size > 1 ? '<p class="note" style="margin:0 0 6px">Ordenadas de más fácil a más difícil: las regresiones simplifican el ejercicio y las progresiones lo complican.</p>' : ''}<div class="list">${e.vars.map((vr, i) => i).filter(i => !(st.lat && e.lat[i] && e.lat[i] !== st.lat && new Set(e.lat).size > 1)).sort((a, b) => e.dif[a] - e.dif[b] || a - b).map((i, k, arr) => { const vr = e.vars[i], on = inList(e.id, vr); if (st.lat && e.lat[i] && e.lat[i] !== st.lat && new Set(e.lat).size > 1) return '';
       const hd = new Set(e.dif).size > 1 && (k === 0 || e.dif[arr[k - 1]] !== e.dif[i]) ? `<p class="difh ${e.dif[i] < 0 ? 'r' : e.dif[i] > 0 ? 'p' : ''}">${DIFH[e.dif[i]]}</p>` : '';
-      return hd + `<div class="row"><span class="t"><b>${esc(vr)}</b><span>${difTag(e.dif[i])}${e.lat[i] && !norm(vr).includes(norm(LATN[e.lat[i]])) ? `<span class="lat ${e.lat[i]}">${LATN[e.lat[i]]}</span> ` : ''}</span></span><button class="btn ${on ? 'ok' : 'p'}" data-add="${i}" aria-pressed="${on}">${on ? '✓ Añadido' : '+ Añadir'}</button></div>`; }).join('')}</div>
+      return hd + `<div class="row">${thumb(e.id, vr, true)}<span class="t"><b>${esc(vr)}</b><span>${difTag(e.dif[i])}${e.lat[i] && !norm(vr).includes(norm(LATN[e.lat[i]])) ? `<span class="lat ${e.lat[i]}">${LATN[e.lat[i]]}</span> ` : ''}</span></span><button class="btn ${on ? 'ok' : 'p'}" data-add="${i}" aria-pressed="${on}">${on ? '✓ Añadido' : '+ Añadir'}</button></div>`; }).join('')}</div>
     ${confBtn(e.m)}${videoBlock(e)}`;
   }
 }
@@ -570,7 +574,7 @@ function sheetPlan() {
   const pm = cfg.pm, circ = pm.type === 'circ', nR = Math.max(1, Math.min(30, parseInt(pm.rounds) || 3)), pr = circ && pm.dv && (st.pr || 0) < nR ? (st.pr || 0) : 0;
   const rvRow = (p, i) => { const o = (p.rv || {})[pr] || {}, ox = o.ex && o.ex !== p.ex ? exById(o.ex) : null, e = ox || exById(p.ex), ov = !!ox || (o.v && o.v !== p.v);
     const exOpts = MUSCULOS.map(([mm]) => { const L = EX.filter(x => x.m === mm && (exHas(x) || x.id === p.ex || (ox && x.id === ox.id))); return L.length ? `<optgroup label="${esc(mm)}">${L.map(x => `<option value="${x.id}" ${x.id === (ox ? ox.id : p.ex) ? 'selected' : ''}>${esc(x.name)}${x.id === p.ex ? ' (vuelta 1)' : ' · ' + esc(MAT[x.mat]?.n || '')}</option>`).join('')}</optgroup>` : ''; }).join('');
-    return `<div class="it rv" data-idx="${i}"><span class="n">${i + 1}</span><span style="display:flex;gap:10px;align-items:center">${thumb(e ? e.id : p.ex)}<span><b>${esc(e ? e.name : p.name)}</b><small>Vuelta ${pr + 1} · ${ox ? 'ejercicio cambiado' : ov ? 'variante cambiada' : o.r || o.k ? 'reps o kilos cambiados' : 'como en la vuelta 1'}</small></span></span><span></span>
+    return `<div class="it rv" data-idx="${i}"><span class="n">${i + 1}</span><span style="display:flex;gap:10px;align-items:center">${thumb(e ? e.id : p.ex, o.v || (ox ? e.vars[0] : p.v))}<span><b>${esc(e ? e.name : p.name)}</b><small>Vuelta ${pr + 1} · ${ox ? 'ejercicio cambiado' : ov ? 'variante cambiada' : o.r || o.k ? 'reps o kilos cambiados' : 'como en la vuelta 1'}</small></span></span><span></span>
     <div class="ctl"><label style="flex:1 1 100%">Ejercicio <select class="f" data-rv="${i}-ex">${exOpts}</select></label>
       <label style="flex:1 1 100%">Variante <select class="f" data-rv="${i}-v">${(e ? e.vars : [p.v]).map(v => `<option ${v === (o.v || (ox ? e.vars[0] : p.v)) ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
       <label>${isC(p) ? 'Min' : 'Reps'} <input inputmode="numeric" data-rv="${i}-r" value="${esc(o.r || '')}" placeholder="${esc(p.r || (isC(p) ? 30 : 10))}"></label>
@@ -586,7 +590,7 @@ function sheetPlan() {
     ${pm.dv && nR > 1 ? `<div class="rtabs">${Array.from({length: nR}, (_, j) => `<button data-a="pRound" data-n="${j}" class="${j === pr ? 'on' : ''}">Vuelta ${j + 1}</button>`).join('')}</div>` : ''}` : ''}
     <label class="chkl" style="margin-top:6px"><input type="checkbox" id="pl-wu" ${pm.wu ? 'checked' : ''}> Incluir calentamiento al principio <span class="note">(opcional)</span></label>
     ${pr ? '' : '<p class="note" style="margin:4px 0 0">Para ordenar, arrastra desde ≡ o usa las flechas.</p>'}` : '') + (plan.length && pr ? plan.map(rvRow).join('') + `<button class="btn" data-a="pRvClear" style="margin-top:8px">Dejar la vuelta ${pr + 1} igual que la 1</button>` : '') + (plan.length && !pr ? plan.map((p, i) => `<div class="it" data-idx="${i}">
-    <span class="n">${i + 1}</span><span style="display:flex;gap:10px;align-items:center">${thumb(p.ex)}<span><b>${esc(p.name)}</b><small>${esc(p.v)} · ${esc(p.m)} · ${esc(MAT[p.mat]?.n)}</small></span></span><span class="mv"><button class="mini grab" data-grab="${i}" aria-label="Arrastrar para ordenar">≡</button></span>
+    <span class="n">${i + 1}</span><span style="display:flex;gap:10px;align-items:center">${thumb(p.ex, p.v)}<span><b>${esc(p.name)}</b><small>${esc(p.v)} · ${esc(p.m)} · ${esc(MAT[p.mat]?.n)}</small></span></span><span class="mv"><button class="mini grab" data-grab="${i}" aria-label="Arrastrar para ordenar">≡</button></span>
     <div class="ctl">
       <button class="mini" data-a="planUp" data-i="${i}" aria-label="Subir" ${i ? '' : 'disabled'}>↑</button><button class="mini" data-a="planDown" data-i="${i}" aria-label="Bajar" ${i < plan.length - 1 ? '' : 'disabled'}>↓</button>
       ${circ ? '' : `<label>${isC(p) ? 'Bloques' : 'Series'} <input id="ps-${i}" inputmode="numeric" data-pf="s" data-i="${i}" value="${esc(p.s)}" placeholder="${isC(p) ? 1 : 3}"></label>`}
@@ -696,7 +700,7 @@ const estMin = (items, circ, rounds, restEx, restRound) => {
   return Math.max(5, Math.round(s / 300) * 5);
 };
 const srTxt = (it, circ) => { const r = String(it.r || '').trim(), cm = isC(it) && /^[\d,.]+$/.test(r) ? ' min' : ''; return circ ? (r ? r + cm : '') : `${it.s || 3}×${r || '?'}${cm}`; };
-const exList = (items, circ) => items.map(it => `<div class="exl">${thumb(it.ex) || '<span></span>'}<span>${/^Pilates con /.test(it.name) ? `<b>${esc(it.v)}</b><small>${esc(it.name.replace(/^Pilates /, ''))}</small>` : `<b>${esc(it.name)}</b><small>${esc(it.v)}</small>`}</span><span class="sr">${esc(srTxt(it, circ))}</span></div>`).join('');
+const exList = (items, circ) => items.map(it => `<div class="exl">${thumb(it.ex, it.v) || '<span></span>'}<span>${/^Pilates con /.test(it.name) ? `<b>${esc(it.v)}</b><small>${esc(it.name.replace(/^Pilates /, ''))}</small>` : `<b>${esc(it.name)}</b><small>${esc(it.v)}</small>`}</span><span class="sr">${esc(srTxt(it, circ))}</span></div>`).join('');
 const thumbsOf = items => [...new Set(items.map(i => i.ex))].slice(0, 8).map(thumb).join('');
 function viewPlans(v) {
   if (!st.pd) st.pm = null;
@@ -959,7 +963,7 @@ function sheetImp() {
   const t = st.imp; if (!t) return closeSheet();
   $('sh-t').textContent = 'Importar entreno';
   $('sh-b').innerHTML = `<p class="sub">Te han compartido este entreno${t.type === 'circ' ? ` en circuito de ${esc(t.rounds)} vueltas` : ''}.</p>${t.pend && t.pend.length ? `<p class="note">Incluye ${t.pend.length === 1 ? 'un ejercicio creado' : t.pend.length + ' ejercicios creados'} por quien lo comparte (${t.pend.map(d => esc(d.name)).join(', ')}). Se añadirá${t.pend.length === 1 ? '' : 'n'} a tus ejercicios al guardar.</p>` : ''}
-  <div class="tpl"><b>${esc(t.name)}</b><div class="imgs">${t.items.map(p => thumb(p.ex)).join('')}</div><div class="note" style="white-space:pre-line">${esc(tplLines(t))}</div></div>
+  <div class="tpl"><b>${esc(t.name)}</b><div class="imgs">${t.items.map(p => thumb(p.ex, p.v)).join('')}</div><div class="note" style="white-space:pre-line">${esc(tplLines(t))}</div></div>
   ${!standalone() && /iPhone|iPad/.test(navigator.userAgent) ? `<div class="banner"><span>¿Tienes Valhalla en la pantalla de inicio? El iPhone abre los enlaces en Safari, que guarda los datos aparte. Pulsa <b>Copiar para la app</b>, abre Valhalla y en Entrenos pulsa <b>Importar entreno</b>.</span><button class="btn p" data-a="impCopy">Copiar para la app</button></div>` : ''}`;
   $('sh-f').innerHTML = '<button class="btn" data-a="closeSheet">Cancelar</button><button class="btn p" data-a="impSave">Guardar en mis entrenos</button>';
 }
@@ -1009,7 +1013,7 @@ function viewHoy(v) {
     const s = todayS.find(x => !isDone(x)) || todayS[0], dn = setsDone(s), all = setsAll(s), fin = isDone(s);
     hero = `<div class="hero"><span class="kick">${fin ? 'Entreno de hoy hecho' : s.t0 ? 'En marcha' : 'Entreno de hoy'}</span><h2>${esc(s.name)}</h2>
       <div class="note">${s.items.length} ejercicios · ${dn}/${all} series${s.circ ? ' · ' + esc(s.circ.rounds) + ' vueltas' : ''}${s.time ? ' · ' + esc(s.time) : ''}</div>
-      <div class="imgs">${s.items.slice(0, 7).map(it => thumb(it.ex)).join('')}</div>
+      <div class="imgs">${s.items.slice(0, 7).map(it => thumb(it.ex, it.v)).join('')}</div>
       <div class="btns" style="margin:0"><button class="btn" data-a="hoyGo" data-id="${s.id}">${fin ? 'Ver resumen' : s.t0 || s.acc || dn ? 'Continuar' : '▶ Empezar entreno'}</button></div></div>
       ${todayS.length > 1 ? `<div class="list">${todayS.filter(x => x !== s).map(x => `<button class="row" data-a="hoyGo" data-id="${x.id}"><span class="t"><b>${esc(x.name)}</b><span>${isDone(x) ? 'Hecho' : setsDone(x) + '/' + setsAll(x) + ' series'}</span></span><span class="go">›</span></button>`).join('')}</div>` : ''}`;
   } else if (!ses.length && !tpls.length) {
@@ -1119,7 +1123,7 @@ function viewSes(v) {
   ${s.items.length ? '' : '<p class="note">Añade antes algún ejercicio para que el calentamiento se adapte a la sesión.</p>'}</details>
   <div class="kpis" id="ss-sum" style="margin:16px 0">${sumHtml(s)}</div>
   ${s.wu && s.wu.length ? wuHtml(s) : ''}${s.circ && s.items.length ? circHtml(s) : s.items.length ? s.items.map((it, i) => { const lt = last(it, s); return `<div class="ex">
-    <div class="exh">${thumb(it.ex)}<div><b>${esc(it.name)}</b><small>${esc(it.v)} · ${esc(it.m)} · ${esc(MAT[it.mat]?.n)}</small></div>
+    <div class="exh">${thumb(it.ex, it.v)}<div><b>${esc(it.name)}</b><small>${esc(it.v)} · ${esc(it.m)} · ${esc(MAT[it.mat]?.n)}</small></div>
     <button class="mini" data-a="itUp" data-i="${i}" aria-label="Subir" ${i ? '' : 'disabled'}>↑</button><button class="mini" data-a="itDel" data-i="${i}" aria-label="Quitar ejercicio">✕</button></div>
     ${sideOf(it) ? `<p class="note" style="margin:8px 0 0">Unilateral: apunta cada ${sideOf(it) === 'Lado' ? 'lado' : sideOf(it).toLowerCase()} por separado. Marca ✓ cuando acabes los dos.</p>` : ''}
     <div class="sets${sideOf(it) ? ' uni' : ''}"><span class="hd">#</span><span class="hd">${isC(it) ? 'Min' : 'Reps'}</span><span class="hd">${isC(it) ? 'Km' : 'Kg'}</span><span class="hd">Hecha</span><span></span>
@@ -1142,7 +1146,7 @@ function circHtml(s) {
   let h = '';
   for (let j = 0; j < R; j++) {
     const done = s.items.filter(it => it.sets[j] && it.sets[j].d).length;
-    h += `<div class="round"><h4>Vuelta ${j + 1} de ${R}<span>${done}/${s.items.length} hechos</span></h4>${s.items.map((it, i) => { const x = it.sets[j]; if (!x) return ''; return `<div class="crow">${thumb(x.ex || it.ex) || '<span></span>'}<span><b>${esc(x.name || it.name)}</b><small>${esc(x.v || it.v)}${sideOf(it) ? ` · <span class="sd">${sideOf(it)} izq.</span>` : ''}</small></span>
+    h += `<div class="round"><h4>Vuelta ${j + 1} de ${R}<span>${done}/${s.items.length} hechos</span></h4>${s.items.map((it, i) => { const x = it.sets[j]; if (!x) return ''; return `<div class="crow">${thumb(x.ex || it.ex, x.v || it.v) || '<span></span>'}<span><b>${esc(x.name || it.name)}</b><small>${esc(x.v || it.v)}${sideOf(it) ? ` · <span class="sd">${sideOf(it)} izq.</span>` : ''}</small></span>
       <input id="r-${i}-${j}" inputmode="numeric" data-set="${i}-${j}-r" value="${esc(x.r)}" placeholder="${isC(it) ? 'min' : 'reps'}" aria-label="${isC(it) ? 'Minutos' : 'Repeticiones'} vuelta ${j + 1}">
       <input id="k-${i}-${j}" inputmode="decimal" data-set="${i}-${j}-k" value="${esc(x.k)}" placeholder="${isC(it) ? 'km' : 'kg'}" aria-label="${isC(it) ? 'Kilómetros' : 'Kilos'} vuelta ${j + 1}">
       <button class="chk ${x.d ? 'on' : ''}" data-a="setDone" data-i="${i}" data-j="${j}" aria-pressed="${x.d}" aria-label="Hecho">✓</button></div>${sideOf(it) ? `<div class="crow" style="border-top:0;padding-top:0"><span></span><span><small class="sd">${sideOf(it)} der.</small></span>
