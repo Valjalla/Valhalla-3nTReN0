@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="35">
+<meta name="app-version" content="36">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -205,6 +205,8 @@ td.r,th.r{text-align:right}
 .it.rv select.f{padding:8px 10px;font-size:15px;width:100%;margin-top:4px}
 .confb{position:sticky;bottom:calc(var(--botH,124px) + 8px);z-index:3;box-shadow:0 6px 20px rgba(0,0,0,.15);display:flex;flex-direction:column;gap:8px;background:var(--card);border:1.5px solid var(--acc);border-radius:14px;padding:12px;margin:14px 0}.confb span{font-size:14px;color:var(--mut)}.confb .btn{width:100%}
 .finsel{display:flex;flex-direction:column;gap:4px;background:linear-gradient(135deg,var(--acc),#0b5e3f);color:#fff;border-radius:16px;padding:14px 16px;margin:0 0 14px}.finsel b{font-size:18px}.finsel span{font-size:14px;opacity:.9}.finsel .btn{margin-top:8px;background:#fff;color:var(--acc);border-color:#fff;width:100%}
+.vline{display:flex;gap:10px;align-items:center;margin:6px 0 0}.vline .btn{flex:none;min-height:40px;padding:0 12px;font-size:14px}
+.finb{display:block;width:100%;min-height:54px;font-size:18px;margin:18px 0 4px}
 .linkb{background:none;border:0;color:var(--muted);font:inherit;font-size:14px;text-decoration:underline;padding:10px 0;cursor:pointer}
 .it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .it .n{font-family:"Inter Tight",sans-serif;font-size:24px;color:var(--acc);width:28px}
@@ -562,8 +564,11 @@ function sheetPlan() {
   const ed = st.editTpl && tpls.find(t => t.id === st.editTpl);
   $('sh-t').textContent = ed ? 'Editando entreno' : 'Mi rutina';
   const pm = cfg.pm, circ = pm.type === 'circ', nR = Math.max(1, Math.min(30, parseInt(pm.rounds) || 3)), pr = circ && pm.dv && (st.pr || 0) < nR ? (st.pr || 0) : 0;
-  const rvRow = (p, i) => { const e = exById(p.ex), o = (p.rv || {})[pr] || {}, ov = o.v && o.v !== p.v; return `<div class="it rv" data-idx="${i}"><span class="n">${i + 1}</span><span style="display:flex;gap:10px;align-items:center">${thumb(p.ex)}<span><b>${esc(p.name)}</b><small>Vuelta ${pr + 1} · ${ov ? 'variante cambiada' : o.r || o.k ? 'reps o kilos cambiados' : 'como en la vuelta 1'}</small></span></span><span></span>
-    <div class="ctl"><label style="flex:1 1 100%">Variante <select class="f" data-rv="${i}-v">${(e ? e.vars : [p.v]).map(v => `<option ${v === (o.v || p.v) ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
+  const rvRow = (p, i) => { const o = (p.rv || {})[pr] || {}, ox = o.ex && o.ex !== p.ex ? exById(o.ex) : null, e = ox || exById(p.ex), ov = !!ox || (o.v && o.v !== p.v);
+    const exOpts = MUSCULOS.map(([mm]) => { const L = EX.filter(x => x.m === mm && (exHas(x) || x.id === p.ex || (ox && x.id === ox.id))); return L.length ? `<optgroup label="${esc(mm)}">${L.map(x => `<option value="${x.id}" ${x.id === (ox ? ox.id : p.ex) ? 'selected' : ''}>${esc(x.name)}${x.id === p.ex ? ' (vuelta 1)' : ' · ' + esc(MAT[x.mat]?.n || '')}</option>`).join('')}</optgroup>` : ''; }).join('');
+    return `<div class="it rv" data-idx="${i}"><span class="n">${i + 1}</span><span style="display:flex;gap:10px;align-items:center">${thumb(e ? e.id : p.ex)}<span><b>${esc(e ? e.name : p.name)}</b><small>Vuelta ${pr + 1} · ${ox ? 'ejercicio cambiado' : ov ? 'variante cambiada' : o.r || o.k ? 'reps o kilos cambiados' : 'como en la vuelta 1'}</small></span></span><span></span>
+    <div class="ctl"><label style="flex:1 1 100%">Ejercicio <select class="f" data-rv="${i}-ex">${exOpts}</select></label>
+      <label style="flex:1 1 100%">Variante <select class="f" data-rv="${i}-v">${(e ? e.vars : [p.v]).map(v => `<option ${v === (o.v || (ox ? e.vars[0] : p.v)) ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
       <label>${isC(p) ? 'Min' : 'Reps'} <input inputmode="numeric" data-rv="${i}-r" value="${esc(o.r || '')}" placeholder="${esc(p.r || (isC(p) ? 30 : 10))}"></label>
       <label>${isC(p) ? 'Km' : 'Kg'} <input inputmode="decimal" data-rv="${i}-k" value="${esc(o.k || '')}" placeholder="${esc(p.k || '–')}"></label></div></div>`; };
   $('sh-b').innerHTML = (plan.length ? `<label class="l" style="margin-bottom:8px">Nombre del entreno<input class="f" id="pl-name" value="${esc(st.planName || (ed ? ed.name : ''))}" placeholder="Pierna A, Torso, Full body…"></label>
@@ -573,7 +578,7 @@ function sheetPlan() {
       <label class="l">Descanso entre ejercicios<select class="f" id="pl-rex" data-pm="restEx">${RESTC.map(n => `<option value="${n}" ${n === +pm.restEx ? 'selected' : ''}>${n ? fmtT(n) : 'Sin descanso'}</option>`).join('')}</select></label>
       <label class="l">Descanso entre vueltas<select class="f" id="pl-rr" data-pm="restRound">${RESTC.map(n => `<option value="${n}" ${n === +pm.restRound ? 'selected' : ''}>${n ? fmtT(n) : 'Sin descanso'}</option>`).join('')}</select></label></div>
     <p class="flabel" style="margin-top:10px">¿Cómo son las vueltas?</p><div class="seg"><button data-a="pDv" data-n="0" class="${pm.dv ? '' : 'on'}">Todas iguales</button><button data-a="pDv" data-n="1" class="${pm.dv ? 'on' : ''}">Cada vuelta distinta</button></div>
-    <p class="note" style="margin:0 0 8px">${pm.dv ? 'Monta la vuelta 1 y luego cambia en cada vuelta la variante, las reps o los kilos. Lo que dejes vacío se copia de la vuelta 1.' : 'Montas la rotación una vez y se repite igual en todas las vueltas.'}</p>
+    <p class="note" style="margin:0 0 8px">${pm.dv ? 'Monta la vuelta 1 y luego cambia en cada vuelta el ejercicio, la variante, las reps o los kilos. Lo que dejes vacío se copia de la vuelta 1.' : 'Montas la rotación una vez y se repite igual en todas las vueltas.'}</p>
     ${pm.dv && nR > 1 ? `<div class="rtabs">${Array.from({length: nR}, (_, j) => `<button data-a="pRound" data-n="${j}" class="${j === pr ? 'on' : ''}">Vuelta ${j + 1}</button>`).join('')}</div>` : ''}` : ''}
     <label class="chkl" style="margin-top:6px"><input type="checkbox" id="pl-wu" ${pm.wu ? 'checked' : ''}> Incluir calentamiento al principio <span class="note">(opcional)</span></label>
     ${pr ? '' : '<p class="note" style="margin:4px 0 0">Para ordenar, arrastra desde ≡ o usa las flechas.</p>'}` : '') + (plan.length && pr ? plan.map(rvRow).join('') + `<button class="btn" data-a="pRvClear" style="margin-top:8px">Dejar la vuelta ${pr + 1} igual que la 1</button>` : '') + (plan.length && !pr ? plan.map((p, i) => `<div class="it" data-idx="${i}">
@@ -656,7 +661,7 @@ function wuHtml(s) {
 function makeSes(date, name, items, conf) {
   const circ = conf && conf.type === 'circ', rounds = Math.max(1, Math.min(30, parseInt(conf && conf.rounds) || 3));
   const s = {id: uid(), date, name, items: items.map(p => ({ex: p.ex, name: p.name, v: p.v, m: p.m, mat: p.mat,
-    sets: Array.from({length: circ ? rounds : Math.max(1, Math.min(20, parseInt(p.s) || (isC(p) ? 1 : 3)))}, (_, j) => { const o = (circ && conf.dv && p.rv && p.rv[j]) || {}, r = o.r || p.r || '', k = o.k || p.k || '', x = sideOf(p) ? {r, k, r2: r, k2: k, d: false} : {r, k, d: false}; if (o.v && o.v !== p.v) x.v = o.v; return x; })}))};
+    sets: Array.from({length: circ ? rounds : Math.max(1, Math.min(20, parseInt(p.s) || (isC(p) ? 1 : 3)))}, (_, j) => { const o = (circ && conf.dv && p.rv && p.rv[j]) || {}, r = o.r || p.r || '', k = o.k || p.k || '', x = sideOf(p) ? {r, k, r2: r, k2: k, d: false} : {r, k, d: false}; const oe = o.ex && o.ex !== p.ex && exById(o.ex); if (oe) Object.assign(x, {ex: oe.id, name: oe.name, m: oe.m, mat: oe.mat, v: o.v || oe.vars[0]}); else if (o.v && o.v !== p.v) x.v = o.v; return x; })}))};
   if (circ) s.circ = {rounds, restEx: +conf.restEx || 0, restRound: +conf.restRound || 0, ...(conf.dv ? {dv: true} : {})};
   if (conf && conf.wu && s.items.length) s.wu = genWU(s.items);
   return s;
@@ -912,7 +917,7 @@ function decodeTpl(str) {
     // ejercicios propios de quien lo comparte: si aquí no existen, se crearán al guardar
     const defs = Array.isArray(o.x) ? o.x.map(([m2, mat2, n2, vs, ds]) => ({m: String(m2), mat: MAT[mat2] ? mat2 : 'sin', name: String(n2).slice(0, 80), vars: (vs || []).map(([a, b, c]) => ({n: String(a).slice(0, 60), d: +b || 0, l: c === 'u' ? 'u' : c === '' ? '' : 'b'})), desc: String(ds || '').slice(0, 2000)})).filter(d => d.name && d.vars.length && MUSCULOS.some(([mm]) => mm === d.m)) : [];
     const pend = [];
-    const cleanRv = rv => { if (!rv || typeof rv !== 'object') return null; const out = {}; Object.keys(rv).forEach(j => { const q = rv[j] || {}; if (+j > 0 && +j < 30) out[+j] = {v: String(q.v || '').slice(0, 60), r: String(q.r || '').slice(0, 10), k: String(q.k || '').slice(0, 10)}; }); return Object.keys(out).length ? out : null; };
+    const cleanRv = rv => { if (!rv || typeof rv !== 'object') return null; const out = {}; Object.keys(rv).forEach(j => { const q = rv[j] || {}; if (+j > 0 && +j < 30) out[+j] = {ex: q.ex && exById(String(q.ex)) ? String(q.ex) : '', v: String(q.v || '').slice(0, 60), r: String(q.r || '').slice(0, 10), k: String(q.k || '').slice(0, 10)}; }); return Object.keys(out).length ? out : null; };
     const items = o.i.map(([mm, mat, name, v, s, r, k, rv0]) => { const rv = o.d ? cleanRv(rv0) : null; const e = EX.find(x => !x.hide && x.m === mm && x.mat === mat && x.name === name) || EX.find(x => x.mat === mat && x.name === name) || EX.find(x => x.name === name);
       if (!e) { const d = defs.find(x => x.name === name && x.mat === mat); if (d) { if (!pend.includes(d)) pend.push(d); return {ex: null, name, v: String(v || d.vars[0].n), m: d.m, mat: d.mat, s: String(s || ''), r: String(r || ''), k: String(k || ''), ...(rv ? {rv} : {}), pend: d.name}; } }
       return e ? {ex: e.id, name: e.name, v: String(v || e.vars[0]), m: e.m, mat: e.mat, s: String(s || ''), r: String(r || ''), k: String(k || ''), ...(rv ? {rv} : {})} : null; }).filter(Boolean);
@@ -1088,7 +1093,7 @@ function viewSes(v) {
     <div class="btns" style="margin:0">${s.fin ? '<button class="btn" data-a="sesReopen">Reabrir</button>' : s.t0 ? '<button class="btn" data-a="sesPause">Pausa</button><button class="btn p" data-a="sesFinish">Terminar</button>' : `<button class="btn p" data-a="sesStart">${s.acc ? 'Reanudar' : '▶ Empezar'}</button>${s.acc ? '<button class="btn" data-a="sesFinish">Terminar</button>' : ''}`}${(s.t0 || s.acc || s.fin || setsDone(s)) ? '<button class="btn" data-a="sesReset">↺ Reiniciar</button>' : ''}${undo && undo.reset ? '<button class="btn p" data-a="undo">Deshacer</button>' : ''}</div></div>
   <div class="clock rest ${rest ? 'on' : ''}" id="ses-rest"><div><span class="note">Descanso</span><b id="ses-rt">${rest ? fmtT((rest.end - Date.now()) / 1000) : fmtT(cfg.restSet)}</b></div>
     <div class="btns" style="margin:0">${rest ? '<button class="btn" data-a="restAdd" data-n="-15">−15</button><button class="btn" data-a="restAdd" data-n="15">+15</button><button class="btn" data-a="restSkip">Saltar</button>' : `<button class="btn" data-a="restGo" data-n="${dr}">Descansar ${fmtT(dr)}</button>`}</div></div>
-  <p class="note" style="margin:6px 0 0">Al marcar una serie como hecha empieza el descanso solo, y suena un aviso al acabar.</p>
+  <div class="vline"><p class="note" style="margin:0;flex:1">Al marcar una serie como hecha empieza el descanso solo. ${cfg.voice ? 'Al final una voz cuenta 5, 4, 3, 2, 1 y dice “¡Dale caña!”.' : 'Al acabar suena un aviso.'}</p><button class="btn ${cfg.voice ? 'p' : ''}" data-a="voiceTog" aria-pressed="${!!cfg.voice}">🔊 Voz: ${cfg.voice ? 'sí' : 'no'}</button></div>
   <details class="det"><summary>Ajustes de la sesión</summary>
   ${s.circ ? `<div class="form"><label class="l">Descanso entre ejercicios<select class="f" id="cs-ex">${RESTC.map(n => `<option value="${n}" ${n === s.circ.restEx ? 'selected' : ''}>${n ? fmtT(n) : 'Sin descanso'}</option>`).join('')}</select></label>
     <label class="l">Entre vueltas<select class="f" id="cs-rr">${RESTC.map(n => `<option value="${n}" ${n === s.circ.restRound ? 'selected' : ''}>${n ? fmtT(n) : 'Sin descanso'}</option>`).join('')}</select></label></div>` : `<div class="form"><label class="l">Descanso entre series<select class="f" id="rs-set">${RESTS.map(n => `<option value="${n}" ${n === cfg.restSet ? 'selected' : ''}>${fmtT(n)}</option>`).join('')}</select></label>
@@ -1112,6 +1117,7 @@ function viewSes(v) {
       <input id="k2-${i}-${j}" inputmode="decimal" data-set="${i}-${j}-k2" value="${esc(x.k2 ?? '')}" placeholder="kg" aria-label="Kilos serie ${j + 1}, ${sideOf(it).toLowerCase()} derecho"><span></span><span></span>` : ''}`).join('')}</div>
     <div class="btns"><button class="btn" data-a="setAdd" data-i="${i}">+ Serie</button>${lt ? `<span class="sub" style="margin:0;align-self:center;font-size:14px">Última vez: ${esc(lt)}</span>` : ''}</div>
   </div>`; }).join('') : '<p class="empty">Esta sesión no tiene ejercicios todavía.</p>'}
+  ${s.items.length && !s.fin ? `<button class="btn p finb" data-a="sesFinish">✓ Finalizar entreno</button>` : ''}
   <div class="btns"><button class="btn p" data-a="addToSes">+ Añadir ejercicio</button><button class="btn" data-a="allDone">Marcar todo hecho</button><button class="btn" data-a="dupSes">Repetir la semana que viene</button><button class="btn" data-a="sesToTpl">Guardar como entreno</button><button class="btn" data-a="delSes">Borrar sesión</button>${undo && undo.kind === 'ses' ? '<button class="btn" data-a="undo">Deshacer</button>' : ''}</div>`;
 }
 
@@ -1121,7 +1127,7 @@ function circHtml(s) {
   let h = '';
   for (let j = 0; j < R; j++) {
     const done = s.items.filter(it => it.sets[j] && it.sets[j].d).length;
-    h += `<div class="round"><h4>Vuelta ${j + 1} de ${R}<span>${done}/${s.items.length} hechos</span></h4>${s.items.map((it, i) => { const x = it.sets[j]; if (!x) return ''; return `<div class="crow">${thumb(it.ex) || '<span></span>'}<span><b>${esc(it.name)}</b><small>${esc(x.v || it.v)}${sideOf(it) ? ` · <span class="sd">${sideOf(it)} izq.</span>` : ''}</small></span>
+    h += `<div class="round"><h4>Vuelta ${j + 1} de ${R}<span>${done}/${s.items.length} hechos</span></h4>${s.items.map((it, i) => { const x = it.sets[j]; if (!x) return ''; return `<div class="crow">${thumb(x.ex || it.ex) || '<span></span>'}<span><b>${esc(x.name || it.name)}</b><small>${esc(x.v || it.v)}${sideOf(it) ? ` · <span class="sd">${sideOf(it)} izq.</span>` : ''}</small></span>
       <input id="r-${i}-${j}" inputmode="numeric" data-set="${i}-${j}-r" value="${esc(x.r)}" placeholder="${isC(it) ? 'min' : 'reps'}" aria-label="${isC(it) ? 'Minutos' : 'Repeticiones'} vuelta ${j + 1}">
       <input id="k-${i}-${j}" inputmode="decimal" data-set="${i}-${j}-k" value="${esc(x.k)}" placeholder="${isC(it) ? 'km' : 'kg'}" aria-label="${isC(it) ? 'Kilómetros' : 'Kilos'} vuelta ${j + 1}">
       <button class="chk ${x.d ? 'on' : ''}" data-a="setDone" data-i="${i}" data-j="${j}" aria-pressed="${x.d}" aria-label="Hecho">✓</button></div>${sideOf(it) ? `<div class="crow" style="border-top:0;padding-top:0"><span></span><span><small class="sd">${sideOf(it)} der.</small></span>
@@ -1142,7 +1148,7 @@ function last(it, s0) {
 function doneSets(from) {
   const out = [], t = today();
   ses.forEach(s => { if ((from && s.date < from) || s.date > t) return;
-    s.items.forEach(it => it.sets.forEach(x => { if (x.d) { out.push({date: s.date, sid: s.id, it: x.v ? {...it, v: x.v} : it, r: num(x.r), k: num(x.k)}); if (x.r2 !== undefined && (x.r2 !== '' || x.k2)) out.push({date: s.date, sid: s.id, it, r: num(x.r2), k: num(x.k2), extra: true}); } })); });
+    s.items.forEach(it => it.sets.forEach(x => { if (x.d) { out.push({date: s.date, sid: s.id, it: x.v || x.ex ? {...it, v: x.v || it.v, ...(x.ex ? {ex: x.ex, name: x.name, m: x.m, mat: x.mat} : {})} : it, r: num(x.r), k: num(x.k)}); if (x.r2 !== undefined && (x.r2 !== '' || x.k2)) out.push({date: s.date, sid: s.id, it, r: num(x.r2), k: num(x.k2), extra: true}); } })); });
   return out;
 }
 
@@ -1354,11 +1360,16 @@ function beep() {
   } catch (e) {}
   try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
 }
+let sayOk = false;
+function say(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; const v = speechSynthesis.getVoices().find(x => /^es(-|_)ES/i.test(x.lang)) || speechSynthesis.getVoices().find(x => /^es/i.test(x.lang)); if (v) u.voice = v; u.rate = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+function unlockVoice() { if (sayOk || !cfg.voice || !window.speechSynthesis) return; sayOk = true; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} }
 function startRest(sec) { rest = {end: Date.now() + sec * 1000, total: sec}; saveT(); }
 function tick() {
   const run = ses.find(o => o.t0);
-  if (rest && rest.end <= Date.now()) { rest = null; saveT(); beep(); toast('¡Descanso terminado! A por la siguiente'); if (st.open) render(); }
-  const showLive = !!(run || rest) && !(st.tab === 'cal' && st.open);
+  if (rest && cfg.voice) { const left = Math.ceil((rest.end - Date.now()) / 1000); if (left >= 1 && left <= 5 && rest.said !== left && rest.total > 5) { rest.said = left; say(String(left)); } }
+  if (rest && rest.end <= Date.now()) { rest = null; saveT(); if (cfg.voice) { say('¡Dale caña!'); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} } else beep(); toast('¡Descanso terminado! A por la siguiente'); if (st.open) render(); }
+  const ck = st.tab === 'cal' && st.open && $('ses-rest'), past = ck ? ck.getBoundingClientRect().bottom < 70 : false;
+  const showLive = !!(run || rest) && (!(st.tab === 'cal' && st.open) || past);
   $('live').hidden = !showLive;
   $('lv-ses').hidden = !run;
   if (run) $('lv-clock').textContent = fmtT(elapsed(run));
@@ -1367,7 +1378,8 @@ function tick() {
   const sc = $('ses-clock'), s = cur(); if (sc && s) sc.textContent = fmtT(elapsed(s));
   const rt = $('ses-rt'); if (rt && rest) rt.textContent = fmtT((rest.end - Date.now()) / 1000);
 }
-setInterval(tick, 500);
+setInterval(tick, 250);
+addEventListener('scroll', () => { if (st.tab === 'cal' && st.open) tick(); }, {passive: true});
 document.addEventListener('visibilitychange', tick);
 
 /* ---------- render y eventos ---------- */
@@ -1438,7 +1450,7 @@ const A = {
   goBack: () => { if (navDepth > 0) history.back(); else backAction(); },
   tplStart: d => { const t = tpls.find(x => x.id === d.id); const s = makeSes(today(), t.name, t.items, t); ses.push(s); save(); go({tab: 'cal', day: today(), month: today().slice(0, 7), open: s.id}); toast('Sesión de hoy creada'); },
   tplSched: d => { st.src = d.id; openSheet('sched'); },
-  sesToTpl: () => { const s = cur(); tpls.push({id: uid(), name: s.name, wu: !!(s.wu && s.wu.length), ...(s.circ ? {type: 'circ', ...s.circ, dv: s.items.some(it => it.sets.some(x => x.v))} : {type: 'norm'}), items: s.items.map(it => { const rv = {}; if (s.circ) it.sets.forEach((x, j) => { if (j && (x.v || x.r !== it.sets[0].r || x.k !== it.sets[0].k)) rv[j] = {v: x.v || '', r: x.r || '', k: x.k || ''}; }); return {ex: it.ex, name: it.name, v: it.v, m: it.m, mat: it.mat, s: String(it.sets.length), r: it.sets[0]?.r || '', k: it.sets[0]?.k || '', ...(Object.keys(rv).length ? {rv} : {})}; })}); save(); toast('Guardado en Entrenos'); },
+  sesToTpl: () => { const s = cur(); tpls.push({id: uid(), name: s.name, wu: !!(s.wu && s.wu.length), ...(s.circ ? {type: 'circ', ...s.circ, dv: s.items.some(it => it.sets.some(x => x.v || x.ex))} : {type: 'norm'}), items: s.items.map(it => { const rv = {}; if (s.circ) it.sets.forEach((x, j) => { if (j && (x.v || x.ex || x.r !== it.sets[0].r || x.k !== it.sets[0].k)) rv[j] = {ex: x.ex || '', v: x.v || '', r: x.r || '', k: x.k || ''}; }); return {ex: it.ex, name: it.name, v: it.v, m: it.m, mat: it.mat, s: String(it.sets.length), r: it.sets[0]?.r || '', k: it.sets[0]?.k || '', ...(Object.keys(rv).length ? {rv} : {})}; })}); save(); toast('Guardado en Entrenos'); },
   vidSave: () => { const u = $('vid-url').value.trim(); if (!/^https?:\/\//.test(u)) return toast('Pega un enlace que empiece por https://'); vids[st.ex] = u; save(); render(); toast(ytId(u) ? 'Vídeo integrado' : 'Enlace guardado'); },
   vidDel: () => { delete vids[st.ex]; save(); render(); },
   planDown: d => { const i = +d.i; [plan[i + 1], plan[i]] = [plan[i], plan[i + 1]]; save(); sheetPlan(); },
@@ -1488,6 +1500,7 @@ const A = {
   wuDel: () => { const s = cur(); undo = {kind: 'ses', data: JSON.stringify(ses), open: st.open}; delete s.wu; save(); render(); toast('Calentamiento quitado'); },
   wuDone: d => { const s = cur(); const w = s.wu[+d.i]; w.d = !w.d; if (w.d && !s.t0 && !s.fin) { ses.forEach(o => { if (o.t0) { o.acc = elapsed(o); o.t0 = null; } }); s.t0 = Date.now(); toast('¡Entreno en marcha!'); } save(); render(); },
   sesPause: () => { const s = cur(); s.acc = elapsed(s); s.t0 = null; save(); render(); },
+  voiceTog: () => { cfg.voice = !cfg.voice; saveT(); if (cfg.voice) { sayOk = true; say('Voz activada'); } render(); },
   sesFinish: () => { const s = cur(); s.acc = elapsed(s); s.t0 = null; s.fin = true; rest = null; save(); saveT(); render(); toast('Entreno terminado: ' + fmtT(s.acc)); },
   sesReopen: () => { cur().fin = false; save(); render(); },
   restGo: d => { startRest(+d.n); render(); },
@@ -1572,7 +1585,7 @@ const A = {
 };
 
 document.addEventListener('click', ev => {
-  unlockAudio();
+  unlockAudio(); unlockVoice();
   const b = ev.target.closest('button'); if (!b || b.disabled) return;
   const d = b.dataset;
   if (d.a && A[d.a]) return A[d.a](d);
@@ -1594,7 +1607,7 @@ document.addEventListener('input', ev => {
   const t = ev.target, d = t.dataset;
   if (t.id === 'pf-nac' || t.id === 'pf-alt') { cfg.pf = {...(cfg.pf || {}), [t.id === 'pf-nac' ? 'nac' : 'alt']: t.value}; saveT(); $('bmr-out').innerHTML = bmrHtml(); return; }
   if (d.pf) { plan[+d.i][d.pf] = t.value; save(); }
-  else if (d.rv) { const [i, f] = d.rv.split('-'), p = plan[+i], j = st.pr || 0; if (!p || !j) return; p.rv = {...(p.rv || {})}; p.rv[j] = {...(p.rv[j] || {}), [f]: f === 'v' && t.value === p.v ? '' : t.value}; save(); if (f === 'v') sheetPlan(); }
+  else if (d.rv) { const [i, f] = d.rv.split('-'), p = plan[+i], j = st.pr || 0; if (!p || !j) return; p.rv = {...(p.rv || {})}; if (f === 'ex') p.rv[j] = {...(p.rv[j] || {}), ex: t.value === p.ex ? '' : t.value, v: ''}; else { const oe = p.rv[j] && p.rv[j].ex; p.rv[j] = {...(p.rv[j] || {}), [f]: f === 'v' && !oe && t.value === p.v ? '' : t.value}; } save(); if (f === 'v' || f === 'ex') sheetPlan(); }
   else if (t.id === 'pl-name') st.planName = t.value;
   else if (d.pm) { cfg.pm[d.pm] = d.pm === 'rounds' ? t.value : +t.value; saveT(); }
   else if (d.set) { const [i, j, f] = d.set.split('-'); cur().items[+i].sets[+j][f] = t.value; save(); $('ss-sum').innerHTML = sumHtml(cur()); }
