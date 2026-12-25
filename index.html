@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="64">
+<meta name="app-version" content="65">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -124,7 +124,7 @@ label.l{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu
 .wds input{position:absolute;opacity:0;pointer-events:none}.wds label:has(input:checked){background:var(--acc);border-color:var(--acc);color:#fff}
 #splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:linear-gradient(160deg,#0b3b2c 0%,#0f6b48 60%,#139a64 100%);color:#fff;padding:max(24px,env(safe-area-inset-top)) 28px max(24px,env(safe-area-inset-bottom));transition:opacity .45s;cursor:pointer}
 #splash.out{opacity:0;pointer-events:none}
-.thor{overflow:visible;margin-top:10px}
+.thor{overflow:visible;margin-top:24px;width:min(64vw,300px);height:auto;max-height:42vh}
 .thor .th-up{animation:thUp 3s cubic-bezier(.45,0,.25,1) forwards}
 .thor .th-legs{transform-box:view-box;transform-origin:60px 131px;animation:thLegs 3s cubic-bezier(.45,0,.25,1) forwards}
 .thor .th-arm{transform-box:view-box;transform-origin:76px 62px;animation:thArm 3s cubic-bezier(.45,0,.25,1) forwards}
@@ -134,8 +134,8 @@ label.l{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu
 @keyframes thArm{0%,30%{transform:rotate(155deg)}38%{transform:rotate(140deg)}58%{transform:rotate(-8deg)}66%,100%{transform:rotate(0)}}
 @keyframes thBolt{0%,58%{opacity:0}61%{opacity:1}66%{opacity:.25}70%{opacity:1}80%{opacity:.6}100%{opacity:.9}}
 @media(prefers-reduced-motion:reduce){.thor .th-up,.thor .th-legs,.thor .th-arm,.thor .th-bolt,.thor .th-glow{animation:none}.thor .th-bolt{opacity:.9}}
-#splash .sp-in{max-width:560px;display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center}
-#sp-q{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;font-size:clamp(26px,6.5vw,40px);line-height:1.15;letter-spacing:-.01em;margin:0}
+#splash .sp-in{max-width:620px;width:100%;min-height:min(88vh,860px);display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:18px;text-align:center}
+#sp-q{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;font-size:clamp(32px,9.5vw,56px);line-height:1.15;letter-spacing:-.01em;margin:0}
 #splash small{opacity:.7;font-size:14px}
 #splash .sp-name{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;letter-spacing:.32em;font-size:15px;opacity:.85;margin-bottom:-8px}
 .sp-bar{width:140px;height:4px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden}

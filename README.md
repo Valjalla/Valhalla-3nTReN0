@@ -8,6 +8,9 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v65
+- Pantalla de inicio más grande: la frase y Thor ocupan la pantalla y se adaptan al tamaño del móvil.
+
 ### v64
 - Pantalla de inicio sin barra de carga: queda la frase y la animación de Thor.
 
