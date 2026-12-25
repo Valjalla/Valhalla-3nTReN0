@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="73">
+<meta name="app-version" content="74">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -830,7 +830,7 @@ function viewPlans(v) {
   v.innerHTML = `<div class="seg"><button data-a="tplTab" data-n="mine">Mis entrenos</button><button data-a="tplTab" data-n="plans" class="on">Planes predeterminados</button></div>
   <p class="sub">Planes genéricos para personas sin lesiones. Principiante: menos de 6 meses entrenando; intermedio: de 6 meses a 2 años; avanzado: más. Si notas dolor articular, para y consulta a un profesional.</p>
   <p class="flabel">1. Tipo de entreno</p>
-  <div class="seg"><button data-a="pDisc" data-n="" class="${!st.pd ? 'on' : ''}">Todos</button>${PLAN_DISC.map(d => `<button data-a="pDisc" data-n="${esc(d)}" class="${st.pd === d ? 'on' : ''}">${esc(d)}<small>${cnt(p => p.disc === d)}</small></button>`).join('')}</div>
+  <div class="seg"><button data-a="pDisc" data-n="" class="${!st.pd ? 'on' : ''}">Todos</button>${PLAN_DISC.map(d => `<button data-a="pDisc" data-n="${esc(d)}" class="${st.pd === d ? 'on' : ''}">${esc(discN(d))}<small>${cnt(p => p.disc === d)}</small></button>`).join('')}</div>
   ${st.pd ? `<p class="note" style="margin:-6px 0 10px">${({'Musculación': 'Planes de fuerza para ganar músculo y fuerza, por series o en circuito.', 'Musculación + cardio': 'Fuerza primero y después un bloque de cardio, en la misma sesión.', 'Cardio': 'Resistencia y corazón: carrera, bici, máquinas o sin material.', 'Pilates': 'Control del core, postura y movilidad, en suelo o con accesorios.'})[st.pd] || ''}</p>` : ''}
   ${st.pd ? `<p class="flabel">2. Material</p>
   <div class="seg"><button data-a="pFilt" data-n="" class="${!st.pm ? 'on' : ''}">Todo</button>${subs.map(s => `<button data-a="pFilt" data-n="${esc(s)}" class="${st.pm === s ? 'on' : ''}">${esc(s)}<small>${cnt(p => p.disc === st.pd && p.sub === s)}</small></button>`).join('')}</div>` : ''}
@@ -843,7 +843,7 @@ function viewPlans(v) {
     const S2 = p.ses.map(x => ({x, items: x.items.map(planItem)})), all = S2.flatMap(y => y.items);
     const mins = S2.map(({x, items}) => estMin(items, x.type === 'circ', x.rounds, x.restEx, x.restRound)), avg = Math.round(mins.reduce((a, b) => a + b, 0) / mins.length / 5) * 5;
     return `<div class="tpl pl"><b>${esc(p.name)}</b>
-    <div class="tags"><span class="lv${p.lvl}">${LVL[p.lvl]}</span><span>${esc(p.disc === 'Musculación' ? p.sub : p.disc + ' · ' + p.sub)}</span>${p.circ ? '<span>Circuito</span>' : ''}${p.fb ? '<span>Fullbody</span>' : ''}${(n => n.length ? `<span class="need">Necesita: ${esc(n.join(', '))}</span>` : '')([...new Set(p.ses.flatMap(x => x.items).map(s => { const [mt, nm] = String(s).split('|'); const e = EX.find(x => x.mat === mt && x.name === nm); return e && !eqOn(e) ? e.name : null; }).filter(Boolean))])}</div>
+    <div class="tags"><span class="lv${p.lvl}">${LVL[p.lvl]}</span><span>${esc(p.disc === 'Musculación' ? p.sub : discN(p.disc) + ' · ' + p.sub)}</span>${p.circ ? '<span>Circuito</span>' : ''}${p.fb ? '<span>Fullbody</span>' : ''}${(n => n.length ? `<span class="need">Necesita: ${esc(n.join(', '))}</span>` : '')([...new Set(p.ses.flatMap(x => x.items).map(s => { const [mt, nm] = String(s).split('|'); const e = EX.find(x => x.mat === mt && x.name === nm); return e && !eqOn(e) ? e.name : null; }).filter(Boolean))])}</div>
     <div class="stats"><div><b>${p.dias}</b><span>días/sem</span></div><div><b>${p.semanas}</b><span>semanas</span></div><div><b>${p.ses.length}</b><span>${p.ses.length === 1 ? 'sesión' : 'sesiones'}</span></div><div><b>≈${avg}</b><span>min</span></div></div>
     <div class="imgs">${thumbsOf(all)}</div>
     <p class="desc">${esc(p.desc)}</p>
@@ -986,8 +986,10 @@ function genProgCar(g) {
   }
   return {ok: out.some(x => x.items.length), ses: out, nv: 1, deload};
 }
+// «Musculación + cardio» se llama Mixto en pantalla, igual que en el asistente
+const discN = d => d === 'Musculación + cardio' ? 'Mixto' : d;
 const tName = t => t === 'hyr' ? 'Hyrox' : GEN_TIPOS[t][0].replace(/ \(.*\)/, '');
-const GEN_SEQ = {norm: 'Series con descanso', circ: 'En circuito'};
+const GEN_SEQ = {norm: 'Por series', circ: 'En circuito'};
 // objetivo: [nombre, explicación, reps en series, reps en circuito, rango, descanso, prob. multiarticular, series extra, RIR]
 const GEN_OBJ = {
   fue: ['Ganar fuerza', 'Pocas repeticiones con mucho peso y descansos largos. Prioriza los ejercicios básicos multiarticulares.', '5', '8', '3-6', '2-3 min', .95, 1, '1-2'],
@@ -1179,7 +1181,7 @@ function sheetGen() {
   const gymG = g.mats.includes('maq') || g.mats.includes('pol');
   // en gimnasio, el cardio se hace en una sola máquina que elige la persona
   const mqBox = gymG ? `<div class="tpl" style="margin:10px 0 0"><b>¿Con qué máquina de cardio?</b><p class="note" style="margin:4px 0 8px">Todo el cardio del entreno se hará en esta máquina, sin ir cambiando de una a otra.</p><div class="seg gseg" style="margin:0">${CMQ().map(e => segB('genSet', 'mq:' + e.name, g.mq === e.name, esc(e.name))).join('')}${segB('genSet', 'mq:-', g.mq === '-', 'Sin máquina')}</div>${g.mq === '-' ? '<p class="note" style="margin:6px 0 0">Usará cardio sin material y los accesorios que marques.</p>' : ''}</div>` : '';
-  const eqBox = mqBox + `<div class="tpl" style="margin:10px 0 0"><b>${gymG ? 'Accesorios y cardio fuera' : '¿Qué material de cardio tienes?'}</b><p class="note" style="margin:4px 0 0">Solo se usará lo marcado.</p>${eqChips(gymG ? 'maq' : '')}</div>`;
+  const eqBox = mqBox + `<div class="tpl" style="margin:10px 0 0"><b>${gymG ? 'Accesorios y cardio fuera' : '¿Qué material de cardio tienes?'}</b><p class="note" style="margin:4px 0 0">Solo se usará lo marcado.</p>${eqChips('maq')}</div>`;
   const O = GEN_OBJ[g.obj] || GEN_OBJ.hip;
   let b = '', ok = true;
   if (key === 'mode') { b = head('¿Qué quieres crear?') + `<button class="gmode ${g.mode === 'one' ? 'on' : ''}" data-a="genSet" data-n="mode:one"><b>Un entreno</b><span>Una sesión suelta, para hacerla hoy o guardarla en tus entrenos.</span></button><button class="gmode ${prog ? 'on' : ''}" data-a="genSet" data-n="mode:prog"><b>Un programa de varias semanas</b><span>Full body, torso / pierna, PPL, por grupos o Hyrox. Va cambiando los ejercicios y la carga entre sesiones, y lo programa en tu calendario.</span></button>`; ok = !!g.mode; }
@@ -1597,7 +1599,7 @@ function viewProg(v) {
   const all = doneSets(from), d = all.filter(x => !isC(x.it)), dc = all.filter(x => isC(x.it));
   const sessions = new Set(all.map(x => x.sid)).size, reps = d.reduce((a, x) => a + x.r, 0), vol = d.reduce((a, x) => a + x.r * x.k, 0), bwv = d.reduce((a, x) => a + bwKg(x.it, x.r, x.k, bwAt(x.date)), 0), bwAny = d.some(x => bwPct(x.it));
   const cmin = dc.reduce((a, x) => a + x.r, 0), ckm = dc.reduce((a, x) => a + x.k, 0);
-  const tsec = ses.filter(s => (!from || s.date >= from) && s.date <= today()).reduce((a, s) => a + elapsed(s), 0);
+  const tsec = ses.filter(s => (!from || s.date >= from) && s.date <= today()).reduce((a, s) => a + Math.min(elapsed(s), 4 * 3600), 0); // tope de 4 h por sesión, por si se quedó el crono en marcha
   const wk = [], m0 = monday(today());
   for (let i = 7; i >= 0; i--) wk.push({w: addDays(m0, -7 * i), vol: 0, sets: 0});
   doneSets(wk[0].w).filter(x => !isC(x.it)).forEach(x => { const w = wk.find(y => y.w === monday(x.date)); if (w) { w.vol += x.r * x.k; w.sets++; } });
@@ -1608,7 +1610,7 @@ function viewProg(v) {
     r.sets++; if (x.k > r.kg || (x.k === r.kg && x.r > r.reps)) { r.kg = x.k; r.reps = x.r; r.date = x.date; } });
   const recs = Object.values(rec).sort((a, b) => a.name.localeCompare(b.name));
   v.innerHTML = `<div class="seg main"><button data-a="pv" data-n="train" class="${st.pv !== 'body' ? 'on' : ''}">Entrenamiento</button><button data-a="pv" data-n="body" class="${st.pv === 'body' ? 'on' : ''}">Cuerpo</button></div><div class="seg">${[[7, '7 días'], [30, '30 días'], [90, '90 días'], [0, 'Todo']].map(([n, l]) => `<button data-range="${n}" class="${st.range === n ? 'on' : ''}">${l}</button>`).join('')}</div>
-  <div class="kpis k2"><div class="kpi"><b>${sessions}</b><span>sesiones</span></div><div class="kpi"><b>${all.filter(x => !x.extra).length}</b><span>series</span></div><div class="kpi"><b>${fmt(reps)}</b><span>repeticiones</span></div><div class="kpi"><b>${fmt(vol)}</b><span>kg levantados</span></div>${bwv ? `<div class="kpi"><b>${fmt(Math.round(bwv))}</b><span>kg con tu peso</span></div>` : ''}<div class="kpi"><b>${fmtT(tsec).replace(/:\d\d$/, '') || '0'}</b><span>${tsec >= 3600 ? 'horas entrenadas' : 'min entrenados'}</span></div><div class="kpi"><b>${fmt(cmin)}</b><span>min de cardio</span></div><div class="kpi"><b>${fmt(ckm, 1)}</b><span>km de cardio</span></div></div>
+  <div class="kpis k2"><div class="kpi"><b>${sessions}</b><span>sesiones</span></div><div class="kpi"><b>${all.filter(x => !x.extra).length}</b><span>series</span></div><div class="kpi"><b>${fmt(reps)}</b><span>repeticiones</span></div><div class="kpi"><b>${fmt(vol)}</b><span>kg levantados</span></div>${bwv ? `<div class="kpi"><b>${fmt(Math.round(bwv))}</b><span>kg con tu peso</span></div>` : ''}<div class="kpi"><b>${tsec >= 3600 ? Math.floor(tsec / 3600) + ' h ' + Math.floor(tsec % 3600 / 60) + ' min' : Math.round(tsec / 60)}</b><span>${tsec >= 3600 ? 'entrenadas' : 'min entrenados'}</span></div><div class="kpi"><b>${fmt(cmin)}</b><span>min de cardio</span></div><div class="kpi"><b>${fmt(ckm, 1)}</b><span>km de cardio</span></div></div>
   ${bwv ? '<p class="note">«Kg con tu peso» suma lo que mueves en los ejercicios de autocarga (dominadas, flexiones, fondos, sentadillas…): un porcentaje de tu peso corporal por repetición, más el lastre o menos la asistencia. Es una cifra aproximada: en dominadas, fondos y flexiones el porcentaje está medido, y en sentadillas, zancadas o remo invertido es una estimación. Va aparte de los kg levantados con pesas.</p>' : bwAny ? '<p class="note">Apunta tu peso en Cuerpo y verás también los kg que mueves en los ejercicios de autocarga.</p>' : ''}
   <h3>Volumen por semana</h3>
   ${wMax > 1 ? `<div class="bars">${wk.map(w => `<div class="bar"><span>Sem. ${esc(nice(w.w, {day: 'numeric', month: 'short'}))}</span><span class="tr"><i style="width:${w.vol / wMax * 100}%"></i></span><span class="v">${fmt(w.vol)} kg</span></div>`).join('')}</div>` : '<p class="empty">Cuando marques series con peso como hechas verás aquí los kilos de cada semana.</p>'}

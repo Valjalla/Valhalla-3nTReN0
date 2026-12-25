@@ -8,6 +8,13 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v74
+- Revisión completa. Los planes de cardio generados que estaban repetidos (mismo contenido con otro número) se han rehecho: cada uno tiene ahora su propia actividad o máquina y un nombre que lo describe (remo, marcha nórdica, natación, cuestas, lanzaderas, intervalos en elíptica, SkiErg, air bike, tabata en casa, comba…). Se mantienen los 361 planes y todos los filtros siguen teniendo al menos 5.
+- Ya no hay dos planes con el mismo nombre en el mismo nivel, y los nombres con minutos que no cuadraban se han corregido.
+- Mismos nombres en toda la app: «Por series» también en el asistente, y el tipo de plan «Musculación + cardio» se llama «Mixto», como en el asistente. El subtipo de cardio que antes era «Mixto» ahora es «Varios materiales».
+- Asistente mixto: el material de cardio ya no muestra máquinas (la máquina se elige aparte y solo en gimnasio).
+- Progreso: el tiempo entrenado se muestra en horas y minutos, y una sesión con el cronómetro olvidado en marcha cuenta como mucho 4 horas.
+
 ### v73
 - Crear entreno personalizado › Cardio te lleva directo a elegir los ejercicios de cardio, sin más preguntas (ni lugar, máquina, tipo, nivel o tiempo). Eso queda solo en el asistente.
 - En Ejercicios › Cardio ya no sale el cuadro «¿Qué material de cardio tienes?»: el material se elige una sola vez, en la lista de materiales, y se muestran todos sus ejercicios.
