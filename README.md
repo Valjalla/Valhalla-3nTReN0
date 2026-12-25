@@ -8,6 +8,10 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v70
+- «Crear entreno personalizado» pregunta primero si es de musculación, cardio o mixto. Musculación y mixto siguen con «por series o en circuito».
+- En cardio eliges dónde (máquina, aire libre o casa), la máquina o actividad, el tipo (aeróbico, anaeróbico, umbral, fartlek o tabata), el nivel y el tiempo, y se crea una base en Mi rutina que puedes cambiar a tu gusto. También puedes ir directo al grupo Cardio para elegir tú los ejercicios.
+
 ### v69
 - Asistente: después de elegir entreno o programa pregunta si es de musculación, cardio o mixto. Musculación y mixto siguen con «por series o en circuito»; en mixto el cardio va siempre incluido.
 - Cardio solo: eliges dónde (una máquina, al aire libre o en casa), la máquina o actividad, y el tipo de entreno: aeróbico (continuo), anaeróbico (intervalos HIIT), umbral (tempo), fartlek o tabata (en casa). En programas hay además un tipo combinado que alterna días aeróbicos con días intensos y progresa cada semana.
