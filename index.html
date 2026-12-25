@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="72">
+<meta name="app-version" content="73">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -464,7 +464,6 @@ const isEq = e => e && e.m === 'Cardio' && (e.mat === 'maq' || e.mat === 'acc' |
 const eqOn = e => !isEq(e) || ((cfg.eq || {})[e.name] ?? !EQ_RARE.has(e.name));
 const EQ_GROUPS = [['maq', 'Máquinas'], ['acc', 'Accesorios'], ['ext', 'Para fuera']];
 const eqChips = (skip) => EQ_GROUPS.filter(([k]) => k !== skip).map(([k, n]) => { const L = EX.filter(e => !e.hide && isEq(e) && e.mat === k); return L.length ? `<p class="flabel" style="margin:10px 0 4px">${n}</p><div class="eqc">${L.map(e => `<button data-a="eqTog" data-n="${esc(e.name)}" class="${eqOn(e) ? 'on' : ''}" aria-pressed="${eqOn(e)}">${eqOn(e) ? '✓ ' : ''}${esc(e.name)}</button>`).join('')}</div>` : ''; }).join('');
-const eqCard = () => `<details class="tpl eqcard" ${cfg.eqSeen ? '' : 'open'} style="margin:0 0 14px"><summary><b>¿Qué material de cardio tienes?</b><span class="note"> ${EX.filter(e => !e.hide && isEq(e) && eqOn(e)).length} marcados · toca para cambiar</span></summary><p class="note" style="margin:6px 0 0">Marca lo que tienes. Lo que no esté marcado no se te propone en listas, planes ni en el asistente (sin material siempre está disponible).</p>${eqChips()}</details>`;
 // Ejercicios unilaterales (un lado cada vez): se apuntan las series de cada lado por separado
 const UPPER = new Set(['Pecho', 'Espalda', 'Hombros', 'Trapecio', 'Bíceps', 'Tríceps', 'Antebrazo']), LOWER = new Set(['Cuádriceps', 'Isquiotibiales', 'Glúteos', 'Gemelos', 'Aductores']);
 const sideOf = it => {
@@ -586,12 +585,12 @@ function viewEj(v) {
     v.innerHTML = ban + fin + latSeg() + `<div class="btns" style="margin:0 0 14px"><button class="btn p" data-a="ownNew">+ Crear ejercicio</button>${nOwn ? `<button class="btn" data-a="ownList">Mis ejercicios (${nOwn})</button>` : ''}</div><h2 class="ask">¿Qué músculo quieres trabajar?</h2><p class="sub">${EXf.length} ejercicios${st.lat ? ' con variante ' + LATN[st.lat].toLowerCase() : ''} en ${MUSCULOS.length} grupos musculares.</p>
     <div class="grid">${MUSCULOS.map(([m, d]) => { const n = EXf.filter(e => e.m === m).length; return n ? `<button class="opt" data-m="${esc(m)}"><b>${esc(m)}</b><span>${esc(d)}</span><i>${n} ${n === 1 ? 'ejercicio' : 'ejercicios'}</i></button>` : ''; }).join('')}</div>`;
   } else if (st.step === 1) {
-    const ex = EX.filter(e => e.m === st.m && exHas(e) && eqOn(e));
-    v.innerHTML = ban + backIn + (st.m === 'Cardio' ? '' : latSeg()) + `<span class="crumb">${esc(st.m)}</span>${st.m === 'Cardio' ? eqCard() : ''}<h2 class="ask">¿Con qué material?</h2><p class="sub">Solo aparecen los materiales con ejercicios para ${esc(st.m.toLowerCase())}.</p>
+    const ex = EX.filter(e => e.m === st.m && exHas(e));
+    v.innerHTML = ban + backIn + (st.m === 'Cardio' ? '' : latSeg()) + `<span class="crumb">${esc(st.m)}</span><h2 class="ask">¿Con qué material?</h2><p class="sub">Solo aparecen los materiales con ejercicios para ${esc(st.m.toLowerCase())}.</p>
     <div class="grid">${MATERIALES.filter(([k]) => ex.some(e => e.mat === k)).map(([k, n, d]) => (st.m === 'Cardio' && k === 'maq' ? ['maq', 'Máquinas de cardio', 'Cinta, bici, elíptica, remo, escaladora…'] : [k, n, d])).map(([k, n, d]) => `<button class="opt" data-mat="${k}"><b>${esc(n)}</b><span>${esc(d)}</span><i>${((n) => n + (n === 1 ? " ejercicio" : " ejercicios"))(ex.filter(e => e.mat === k).length)}</i></button>`).join('')}
     <button class="opt" data-mat="*"><b>Todo el material</b><span>Todos los ejercicios de ${esc(st.m.toLowerCase())}</span><i>${ex.length} ejercicios</i></button></div>`;
   } else if (st.step === 2) {
-    const ex = EX.filter(e => e.m === st.m && (st.mat === '*' || e.mat === st.mat) && exHas(e) && eqOn(e));
+    const ex = EX.filter(e => e.m === st.m && (st.mat === '*' || e.mat === st.mat) && exHas(e));
     v.innerHTML = ban + backIn + (st.m === 'Cardio' ? '' : latSeg()) + `<span class="crumb">${esc(st.m)}</span><span class="crumb">${esc(st.mat === '*' ? 'Todo el material' : MAT[st.mat].n)}</span>
     ${confBtn(st.m)}<h2 class="ask">¿Qué ejercicio?</h2><p class="sub">${ex.length} ${ex.length === 1 ? 'ejercicio' : 'ejercicios'}.</p>
     <div class="list">${ex.map(e => `<button class="row" data-ex="${e.id}">${thumb(e.id)}<span class="t"><b>${esc(e.name)}${e.own ? ' <span class="owntag">Propio</span>' : ''}</b><span>${(n => n + (n === 1 ? ' variante' : ' variantes') + (st.lat ? ' ' + (st.lat === 'u' ? 'unilateral' : 'bilateral') + (n === 1 ? '' : 'es') : ''))(st.lat ? e.lat.filter(x => x === st.lat).length : e.vars.length)}${!st.lat && e.lat.includes('u') && e.lat.includes('b') ? ' · bilateral y unilateral' : !st.lat && e.lat[0] === 'u' ? ' · unilateral' : ''}${st.mat === '*' ? ' · ' + esc(MAT[e.mat].n) : ''}</span></span><span class="go">›</span></button>`).join('')}</div>
@@ -1335,26 +1334,14 @@ function sheetImp() {
   $('sh-f').innerHTML = '<button class="btn" data-a="closeSheet">Cancelar</button><button class="btn p" data-a="impSave">Guardar en mis entrenos</button>';
 }
 function sheetCust() {
-  const c = st.cc, segB = (n, on, txt) => `<button data-a="custSet" data-n="${n}" class="${on ? 'on' : ''}">${txt}</button>`;
+  const c = st.cc;
   $('sh-t').textContent = 'Entreno personalizado';
   const seqRows = `<div class="list"><button class="row" data-a="tplNew"><span class="t"><b>Por series</b><span>Haces todas las series de un ejercicio, con su descanso, y pasas al siguiente. Lo clásico para ganar fuerza y músculo.</span></span><span class="go">›</span></button>
   <button class="row" data-a="tplNewC"><span class="t"><b>En circuito</b><span>Haces todos los ejercicios seguidos, con poco descanso, y repites la ronda las vueltas que elijas. Más intenso y rápido.</span></span><span class="go">›</span></button></div>`;
   let b, f = `<button class="btn" data-a="${c.kind ? 'custBack' : 'closeSheet'}">${c.kind ? 'Atrás' : 'Cancelar'}</button>`;
   if (!c.kind) b = `<h2 class="ask" style="margin-top:4px">¿De qué quieres el entreno?</h2><p class="sub">Luego eliges tú cada ejercicio, su variante, series, repeticiones y kilos.</p>`
-    + Object.entries(GEN_KIND).map(([k, x]) => `<button class="gmode" data-a="custSet" data-n="kind:${k}"><b>${x[0]}</b><span>${({mus: 'Solo fuerza. Después eliges si lo haces por series o en circuito.', car: 'Solo cardio. Eliges dónde, la máquina o actividad y el tipo (aeróbico, anaeróbico…), y te preparo una base que puedes cambiar.', mix: 'Fuerza y cardio en el mismo entreno. Después eliges si lo haces por series o en circuito.'})[k]}</span></button>`).join('');
-  else if (c.kind !== 'car') b = `<h2 class="ask" style="margin-top:4px">¿Cómo lo quieres hacer?</h2><p class="sub">${c.kind === 'mix' ? 'Elige los ejercicios de fuerza y añade el cardio desde el grupo Cardio de Ejercicios. En series, pon el cardio al final; en circuito, intercálalo entre los ejercicios.' : 'Luego eliges tú cada ejercicio, su variante, series, repeticiones y kilos.'}</p>` + seqRows;
-  else {
-    const g = {...c, mode: 'one'}, L = c.cw === 'gym' ? CMQ() : c.cw === 'ext' ? GEN_CEXT.map(n => EX.find(e => !e.hide && e.m === 'Cardio' && e.mat === 'ext' && e.name === n)).filter(Boolean) : [];
-    const T = genCTs(c), short = c.ctype === 'ana' || c.ctype === 'tab', MN = short ? GEN_MIN.filter(n => n <= 45) : GEN_MIN, act = genAct(g);
-    b = `<h2 class="ask" style="margin-top:4px">Entreno de cardio</h2><p class="sub">Te preparo una base con estas respuestas y luego la cambias a tu gusto en tu rutina: bloques, minutos, variantes o vueltas.</p>
-    <p class="flabel" style="margin:12px 0 6px">¿Dónde?</p><div class="seg gseg">${Object.entries(GEN_CW).map(([k, x]) => segB('cw:' + k, c.cw === k, x[0])).join('')}</div>${c.cw ? `<p class="note">${GEN_CW[c.cw][1]}</p>` : ''}
-    ${L.length ? `<p class="flabel" style="margin:12px 0 6px">${c.cw === 'gym' ? '¿Con qué máquina?' : '¿Qué actividad?'}</p><div class="seg gseg">${L.map(e => segB('ca:' + e.name, c.ca === e.name, esc(e.name))).join('')}</div>` : ''}
-    ${c.cw && (c.cw === 'casa' || act) ? `<p class="flabel" style="margin:12px 0 6px">¿Qué tipo de entreno?</p><div class="seg gseg">${T.map(k => segB('ctype:' + k, c.ctype === k, GEN_CT[k][0])).join('')}</div>${T.includes(c.ctype) ? `<p class="note">${GEN_CT[c.ctype][1]}</p>` : ''}` : ''}
-    ${T.includes(c.ctype) ? `<p class="flabel" style="margin:12px 0 6px">¿Cuánto tiempo?</p><div class="seg gseg">${MN.map(n => segB('min:' + n, c.min === n, n + ' min')).join('')}</div>${short ? '<p class="note">Los intervalos intensos no deberían pasar de 45 minutos.</p>' : ''}` : ''}
-    <div class="list" style="margin-top:16px"><button class="row" data-a="custCarOwn"><span class="t"><b>Prefiero elegir yo los ejercicios</b><span>Te llevo directamente al grupo Cardio de Ejercicios, sin base.</span></span><span class="go">›</span></button></div>`;
-    const ok = (c.cw === 'casa' || !!act) && T.includes(c.ctype) && MN.includes(c.min);
-    f += `<button class="btn p" data-a="custCarGo" ${ok ? '' : 'disabled'}>Crear y editar</button>`;
-  }
+    + Object.entries(GEN_KIND).map(([k, x]) => `<button class="gmode" data-a="custSet" data-n="kind:${k}"><b>${x[0]}</b><span>${({mus: 'Solo fuerza. Después eliges si lo haces por series o en circuito.', car: 'Solo cardio. Te llevo directo a los ejercicios de cardio para que elijas el material y los ejercicios.', mix: 'Fuerza y cardio en el mismo entreno. Después eliges si lo haces por series o en circuito.'})[k]}</span></button>`).join('');
+  else b = `<h2 class="ask" style="margin-top:4px">¿Cómo lo quieres hacer?</h2><p class="sub">${c.kind === 'mix' ? 'Elige los ejercicios de fuerza y añade el cardio desde el grupo Cardio de Ejercicios. En series, pon el cardio al final; en circuito, intercálalo entre los ejercicios.' : 'Luego eliges tú cada ejercicio, su variante, series, repeticiones y kilos.'}</p>` + seqRows;
   $('sh-b').innerHTML = b; $('sh-f').innerHTML = f;
 }
 function sheetImpText() {
@@ -1880,17 +1867,12 @@ const A = {
     if (ed) { Object.assign(ed, {name, items}, meta); } else tpls.push({id: uid(), name, items, ...meta});
     st.editTpl = null; st.planName = ''; plan = []; save(); closeSheet(); toast(ed ? 'Entreno actualizado' : 'Entreno guardado'); go({tab: 'tpl'});
   },
-  custTog: () => { const p = cfg.cc || {}; st.cc = {kind: null, cw: p.cw || null, ca: p.ca || null, ctype: p.ctype || null, min: p.min || null}; openSheet('cust'); },
+  custTog: () => { st.cc = {kind: null}; openSheet('cust'); },
   custBack: () => { st.cc.kind = null; sheetCust(); },
-  custSet: d => { const c = st.cc, i = d.n.indexOf(':'), k = d.n.slice(0, i), v = d.n.slice(i + 1); c[k] = ['lvl', 'min'].includes(k) ? +v : v;
-    if (k === 'cw') { const L = v === 'gym' ? CMQ().map(e => e.name) : v === 'ext' ? GEN_CEXT : []; if (!L.includes(c.ca)) c.ca = null; if (c.ctype && !genCTs(c).includes(c.ctype)) c.ctype = null; }
-    if (k === 'ctype' && (v === 'ana' || v === 'tab') && c.min > 45) c.min = null;
+  custSet: d => { if (d.n === 'kind:car') return A.custCarOwn(); // en el personalizado, cardio va directo a elegir los ejercicios (el material se elige ahí)
+    const c = st.cc, i = d.n.indexOf(':'), k = d.n.slice(0, i), v = d.n.slice(i + 1); c[k] = ['lvl', 'min'].includes(k) ? +v : v;
     sheetCust(); $('sh-b').scrollTop = k === 'kind' ? 0 : $('sh-b').scrollTop; },
   custCarOwn: () => { closeSheet(); if (plan.length) undo = {kind: 'plan', data: JSON.stringify(plan)}; plan = []; st.editTpl = null; st.planName = ''; cfg.pm.type = 'norm'; saveT(); save(); go({tab: 'ej', step: 1, m: 'Cardio', mat: null, ex: null, target: null}); toast('Elige tus ejercicios de cardio y luego pulsa “Ver rutina”'); },
-  custCarGo: () => { const c = st.cc; cfg.cc = {cw: c.cw, ca: c.ca, ctype: c.ctype, min: c.min}; const g = {...c, lvl: 2, mode: 'one', wu: false, seed: Date.now() % 1e9}, r = genCar(g, c.ctype), e = genAct(g);
-    if (!r.items.length) { toast('No he podido montar el entreno con esas opciones'); return; }
-    if (plan.length) undo = {kind: 'plan', data: JSON.stringify(plan)}; plan = r.items.map(p => ({...p})); st.editTpl = null; st.planName = `${ctName(c.ctype)} · ${c.cw === 'casa' ? 'en casa' : e ? e.name : ''} · ${c.min} min`;
-    cfg.pm = r.circ ? {...cfg.pm, type: 'circ', rounds: r.conf.rounds, restEx: r.conf.restEx, restRound: r.conf.restRound, wu: false, dv: false} : {...cfg.pm, type: 'norm', wu: false}; saveT(); save(); closeSheet(); go({tab: 'ej', step: 0, target: null}); openSheet('plan'); toast('Base creada: cámbiala a tu gusto y guárdala'); },
   tplNew: () => { closeSheet(); if (plan.length) undo = {kind: 'plan', data: JSON.stringify(plan)}; plan = []; st.editTpl = null; st.planName = ''; cfg.pm.type = 'norm'; saveT(); save(); go({tab: 'ej', step: 0, target: null}); toast('Añade ejercicios y guarda el entreno desde “Ver rutina”'); },
   tplEdit: d => { const t = tpls.find(x => x.id === d.id); plan = t.items.map(p => ({...p})); st.editTpl = t.id; st.planName = t.name; cfg.pm = t.type === 'circ' ? {type: 'circ', rounds: t.rounds, restEx: t.restEx, restRound: t.restRound, wu: !!t.wu, dv: !!t.dv} : {...cfg.pm, type: 'norm', wu: !!t.wu}; st.pr = 0; saveT(); save(); go({tab: 'ej', step: 0, target: null}); openSheet('plan'); },
   tplDup: d => { const t = tpls.find(x => x.id === d.id); tpls.push({...t, id: uid(), name: t.name + ' (copia)', items: t.items.map(p => ({...p}))}); save(); render(); },

@@ -8,6 +8,10 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v73
+- Crear entreno personalizado › Cardio te lleva directo a elegir los ejercicios de cardio, sin más preguntas (ni lugar, máquina, tipo, nivel o tiempo). Eso queda solo en el asistente.
+- En Ejercicios › Cardio ya no sale el cuadro «¿Qué material de cardio tienes?»: el material se elige una sola vez, en la lista de materiales, y se muestran todos sus ejercicios.
+
 ### v72
 - Crear entreno personalizado › Cardio ya no pregunta el nivel: la base se crea con una intensidad intermedia que puedes cambiar después en tu rutina. En el asistente el nivel se sigue preguntando.
 
