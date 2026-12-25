@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="63">
+<meta name="app-version" content="64">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -124,7 +124,7 @@ label.l{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu
 .wds input{position:absolute;opacity:0;pointer-events:none}.wds label:has(input:checked){background:var(--acc);border-color:var(--acc);color:#fff}
 #splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:linear-gradient(160deg,#0b3b2c 0%,#0f6b48 60%,#139a64 100%);color:#fff;padding:max(24px,env(safe-area-inset-top)) 28px max(24px,env(safe-area-inset-bottom));transition:opacity .45s;cursor:pointer}
 #splash.out{opacity:0;pointer-events:none}
-.thor{overflow:visible;margin-top:22px}
+.thor{overflow:visible;margin-top:10px}
 .thor .th-up{animation:thUp 3s cubic-bezier(.45,0,.25,1) forwards}
 .thor .th-legs{transform-box:view-box;transform-origin:60px 131px;animation:thLegs 3s cubic-bezier(.45,0,.25,1) forwards}
 .thor .th-arm{transform-box:view-box;transform-origin:76px 62px;animation:thArm 3s cubic-bezier(.45,0,.25,1) forwards}
@@ -329,8 +329,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 <body>
 <div id="splash" role="status" aria-live="polite">
   <div class="sp-in"><svg viewBox="0 0 32 32" width="56" height="56" aria-hidden="true"><rect width="32" height="32" rx="8" fill="rgba(255,255,255,.12)"/><path d="M6 8l2-2h16l2 2v5l-2 2H8l-2-2zM14.4 15h3.2v10.5h-3.2zM14.2 25h3.6a.8.8 0 0 1 .8.8v.4a.8.8 0 0 1-.8.8h-3.6a.8.8 0 0 1-.8-.8v-.4a.8.8 0 0 1 .8-.8z" fill="#fff"/><path d="M9 7h.8v7H9zM22.2 7h.8v7h-.8zM14.4 18h3.2v.6h-3.2zM14.4 20.5h3.2v.6h-3.2zM14.4 23h3.2v.6h-3.2z" fill="#0f5a40"/><ellipse cx="16" cy="28.5" rx="1.1" ry="1.1" fill="none" stroke="#fff" stroke-width=".8"/></svg>
-  <b class="sp-name">VALHALLA</b><p id="sp-q"></p><span class="sp-bar"><i></i></span>
-  <svg class="thor" viewBox="0 0 120 140" width="132" height="154" aria-hidden="true">
+  <b class="sp-name">VALHALLA</b><p id="sp-q"></p><svg class="thor" viewBox="0 0 120 140" width="132" height="154" aria-hidden="true">
   <ellipse class="th-sh" cx="60" cy="133" rx="30" ry="3.5" fill="rgba(0,0,0,.18)"/>
   <path class="th-legs" d="M50 97h20l4 33h-9l-5-24-5 24h-9z" fill="#fff"/>
   <g class="th-up">
