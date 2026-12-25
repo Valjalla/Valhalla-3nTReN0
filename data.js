@@ -8,7 +8,7 @@ window.MATERIALES = [
   ['maq', 'Máquina guiada', 'Máquinas de gimnasio y multipower'],
   ['man', 'Mancuernas', 'Una o dos mancuernas'],
   ['bar', 'Barra', 'Barra olímpica o barra Z con discos'],
-  ['pes', 'Peso libre', 'Kettlebell, discos, trineo'],
+  ['pes', 'Kettlebell y discos', 'Kettlebell, discos o balón medicinal'],
   ['ban', 'Banda de resistencia', 'Bandas elásticas y minibandas'],
   ['pol', 'Poleas', 'Polea alta, baja o cruce de poleas'],
   ['trx', 'TRX / suspensión', 'Cintas de suspensión o anillas bajas'],

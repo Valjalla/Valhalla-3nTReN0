@@ -8,6 +8,9 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v53
+- El material "Peso libre" pasa a llamarse "Kettlebell y discos", para encontrar la kettlebell a simple vista.
+
 ### v52
 - El cuadro "kg con tu peso" ya no lleva el símbolo ≈. Que la cifra es aproximada se explica en el texto de debajo.
 
