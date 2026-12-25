@@ -8,6 +8,9 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v52
+- El cuadro "kg con tu peso" ya no lleva el símbolo ≈. Que la cifra es aproximada se explica en el texto de debajo.
+
 ### v51
 - Progreso › Entrenamiento y el resumen de la sesión muestran dos cuadros por fila, para que quepan bien los kilos.
 
