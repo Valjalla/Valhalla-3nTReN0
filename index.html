@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="67">
+<meta name="app-version" content="68">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -421,6 +421,16 @@ MUSCULOS.forEach(([m, desc, rows], mi) => rows.forEach((r, ri) => {
   EX.push({id: mi + '-' + ri, m, mat, name, vars: vars.split(';'), img});
 }));
 const exById = id => EX.find(e => e.id === id);
+// máquinas de cardio y cambio de una por otra conservando la intensidad de la variante
+const CMQ = () => EX.filter(e => !e.hide && e.m === 'Cardio' && e.mat === 'maq');
+const mqVar = (v, e) => { const k = /interval|hiit|sprint|tabata|cuesta/i.test(v) ? /interval|hiit|sprint|tabata/i : /suave|caminar|técnica/i.test(v) ? /suave|caminar|técnica|continu/i : /resistencia|inclinación|cuesta/i.test(v) ? /resistencia|inclinación|cuesta|continu/i : /continu|ritmo/i; return e.vars.find(x => k.test(x)) || e.vars.find(x => /continu/i.test(x)) || e.vars[0]; };
+// cada sesión de un plan usa una sola máquina de cardio (la primera que aparece) y se juntan los bloques seguidos iguales
+(window.PLANES || []).forEach(p => p.ses.forEach(x => { let mq = null, out = [];
+  x.items.forEach(str => { const f = str.split('|'); if (f[0] === 'maq' && CMQ().some(e => e.name === f[1])) { if (!mq) mq = f[1]; else if (f[1] !== mq) { const e = CMQ().find(z => z.name === mq); f[2] = e.vars.includes(f[2]) ? f[2] : mqVar(f[2], e); f[1] = mq; } }
+    const prev = out.length && out[out.length - 1].split('|'); if (x.type !== 'circ' && prev && f[0] === 'maq' && prev[0] === 'maq' && prev[1] === f[1] && prev[2] === f[2] && !/s$/.test(f[4]) && !/s$/.test(prev[4])) { prev[4] = String((+prev[4] || 0) + (+f[4] || 0)); out[out.length - 1] = prev.join('|'); } else out.push(f.join('|')); });
+  x.items = out; }));
+const planMq = p => [...new Set(p.ses.flatMap(x => x.items.map(s => s.split('|')).filter(f => f[0] === 'maq' && CMQ().some(e => e.name === f[1])).map(f => f[1])))];
+const swapMq = (it, mq) => { if (!mq || it.mat !== 'maq' || it.m !== 'Cardio' || it.name === mq) return it; const e = CMQ().find(z => z.name === mq); return e ? {...it, ex: e.id, name: e.name, v: mqVar(it.v, e)} : it; };
 // Lateralidad de cada variante: 'u' unilateral (un lado o alterno), 'b' bilateral, '' no aplica (cardio)
 const UNI_EX = /zancad|búlgara|step-up|pistol|shrimp|cosaca|maleta|concentrado|patada de tríceps|una pierna|patada lateral|almeja|clamshell|patada de glúteo|patada en cuadrupedia|turco|windmill|bird dog|aducción tumbado|copenhague|abducción|extensión de rodilla en polea|curl femoral de pie|sirena|paseo lateral/i;
 const UNI_V = /unilateral|una pierna|una mano|un brazo|altern|maleta|arquero|pistol|con pierna extendida|con patada|con elevación de pierna|kroc|tres apoyos|meadows|curtsy|cruzad|derecha|izquierda|pie en silla|desde step|desde disco|lateral \(abducción\)/i;
@@ -453,7 +463,7 @@ const EQ_EXT = new Set(['Ciclismo', 'Natación', 'Remo o kayak', 'Patinaje']), E
 const isEq = e => e && e.m === 'Cardio' && (e.mat === 'maq' || e.mat === 'acc' || EQ_EXT.has(e.name));
 const eqOn = e => !isEq(e) || ((cfg.eq || {})[e.name] ?? !EQ_RARE.has(e.name));
 const EQ_GROUPS = [['maq', 'Máquinas'], ['acc', 'Accesorios'], ['ext', 'Para fuera']];
-const eqChips = () => EQ_GROUPS.map(([k, n]) => { const L = EX.filter(e => !e.hide && isEq(e) && e.mat === k); return L.length ? `<p class="flabel" style="margin:10px 0 4px">${n}</p><div class="eqc">${L.map(e => `<button data-a="eqTog" data-n="${esc(e.name)}" class="${eqOn(e) ? 'on' : ''}" aria-pressed="${eqOn(e)}">${eqOn(e) ? '✓ ' : ''}${esc(e.name)}</button>`).join('')}</div>` : ''; }).join('');
+const eqChips = (skip) => EQ_GROUPS.filter(([k]) => k !== skip).map(([k, n]) => { const L = EX.filter(e => !e.hide && isEq(e) && e.mat === k); return L.length ? `<p class="flabel" style="margin:10px 0 4px">${n}</p><div class="eqc">${L.map(e => `<button data-a="eqTog" data-n="${esc(e.name)}" class="${eqOn(e) ? 'on' : ''}" aria-pressed="${eqOn(e)}">${eqOn(e) ? '✓ ' : ''}${esc(e.name)}</button>`).join('')}</div>` : ''; }).join('');
 const eqCard = () => `<details class="tpl eqcard" ${cfg.eqSeen ? '' : 'open'} style="margin:0 0 14px"><summary><b>¿Qué material de cardio tienes?</b><span class="note"> ${EX.filter(e => !e.hide && isEq(e) && eqOn(e)).length} marcados · toca para cambiar</span></summary><p class="note" style="margin:6px 0 0">Marca lo que tienes. Lo que no esté marcado no se te propone en listas, planes ni en el asistente (sin material siempre está disponible).</p>${eqChips()}</details>`;
 // Ejercicios unilaterales (un lado cada vez): se apuntan las series de cada lado por separado
 const UPPER = new Set(['Pecho', 'Espalda', 'Hombros', 'Trapecio', 'Bíceps', 'Tríceps', 'Antebrazo']), LOWER = new Set(['Cuádriceps', 'Isquiotibiales', 'Glúteos', 'Gemelos', 'Aductores']);
@@ -574,7 +584,7 @@ function viewEj(v) {
   } else if (st.step === 1) {
     const ex = EX.filter(e => e.m === st.m && exHas(e) && eqOn(e));
     v.innerHTML = ban + backIn + (st.m === 'Cardio' ? '' : latSeg()) + `<span class="crumb">${esc(st.m)}</span>${st.m === 'Cardio' ? eqCard() : ''}<h2 class="ask">¿Con qué material?</h2><p class="sub">Solo aparecen los materiales con ejercicios para ${esc(st.m.toLowerCase())}.</p>
-    <div class="grid">${MATERIALES.filter(([k]) => ex.some(e => e.mat === k)).map(([k, n, d]) => `<button class="opt" data-mat="${k}"><b>${esc(n)}</b><span>${esc(d)}</span><i>${((n) => n + (n === 1 ? " ejercicio" : " ejercicios"))(ex.filter(e => e.mat === k).length)}</i></button>`).join('')}
+    <div class="grid">${MATERIALES.filter(([k]) => ex.some(e => e.mat === k)).map(([k, n, d]) => (st.m === 'Cardio' && k === 'maq' ? ['maq', 'Máquinas de cardio', 'Cinta, bici, elíptica, remo, escaladora…'] : [k, n, d])).map(([k, n, d]) => `<button class="opt" data-mat="${k}"><b>${esc(n)}</b><span>${esc(d)}</span><i>${((n) => n + (n === 1 ? " ejercicio" : " ejercicios"))(ex.filter(e => e.mat === k).length)}</i></button>`).join('')}
     <button class="opt" data-mat="*"><b>Todo el material</b><span>Todos los ejercicios de ${esc(st.m.toLowerCase())}</span><i>${ex.length} ejercicios</i></button></div>`;
   } else if (st.step === 2) {
     const ex = EX.filter(e => e.m === st.m && (st.mat === '*' || e.mat === st.mat) && exHas(e) && eqOn(e));
@@ -850,6 +860,7 @@ function sheetPlanSched() {
   <div class="form"><label class="l">Empieza el<input class="f" type="date" id="pp-date" value="${nextMon}"></label><label class="l">Semanas<input class="f" id="pp-weeks" inputmode="numeric" value="${p.semanas}"></label></div>
   <p class="l" style="margin:14px 0 6px;color:var(--mut);font-size:14px">Días de entreno</p>
   <div class="wds">${['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((d, i) => `<label><input type="checkbox" id="pp-d${i + 1}" ${p.wd.includes(i + 1) ? 'checked' : ''}>${d}</label>`).join('')}</div>
+  ${(L => L.length ? `<label class="l" style="margin-top:14px">Máquina de cardio<select class="f" id="pp-mq"><option value="">${L.length > 1 ? 'Las del plan (' + esc(L.join(', ')) + ')' : esc(L[0]) + ' (la del plan)'}</option>${CMQ().filter(e => !L.includes(e.name) || L.length > 1).map(e => `<option value="${esc(e.name)}">${esc(e.name)}</option>`).join('')}</select></label><p class="note" style="margin:4px 0 0">Cada sesión usa una sola máquina. Elige la tuya y se usará en todo el plan.</p>` : '')(planMq(p))}
   <p class="note" style="margin-top:12px">Las sesiones (${p.ses.map(x => esc(x.name)).join(', ')}) se reparten por orden en los días elegidos, y las series o vueltas suben según la progresión del plan. Te recomiendo descansar al menos un día entre sesiones duras.</p>`;
   $('sh-f').innerHTML = '<button class="btn" data-a="closeSheet">Cancelar</button><button class="btn p" data-a="planGo">Programar</button>';
 }
@@ -991,10 +1002,10 @@ function genPlan(g) {
     const gym = mats.has('maq') || mats.has('pol');
     // candidatos: lo que tiene marcado (máquinas solo si entrena en gimnasio) y siempre el cardio sin material
     const pool = EX.filter(e => !e.hide && e.m === 'Cardio' && eqOn(e) && (e.mat === 'sin' || e.mat === 'acc' || (e.mat === 'maq' && gym)) && !/^HIIT en casa$|^Subir escaleras$/.test(e.name));
-    const machines = pool.filter(e => e.mat === 'maq'), small = pool.filter(e => e.mat !== 'maq');
+    const selM = g.mq && g.mq !== '-' && CMQ().find(e => e.name === g.mq), machines = g.mq === '-' ? [] : selM ? [selM] : pool.filter(e => e.mat === 'maq').slice(0, 1), small = pool.filter(e => e.mat !== 'maq');
     const pickV = e => { const want = lv === 1 ? [-1, 0] : lv === 2 ? [0, 1] : [1, 0]; for (const d of want) { const ix = e.vars.map((v, i) => i).filter(i => e.dif[i] === d); if (ix.length) return e.vars[ix[Math.floor(R() * ix.length)]]; } return e.vars[0]; };
     const shuffle = a => a.map(x => [R(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
-    const C = shuffle(gym && machines.length && !circ ? machines : circ ? [...small, ...(gym ? machines : [])] : small);
+    const C = selM ? [selM] : shuffle(gym && machines.length && !circ ? machines : circ ? [...small, ...(gym ? machines : [])] : small);
     const cit = (e, r) => e ? {ex: e.id, name: e.name, v: pickV(e), m: 'Cardio', mat: e.mat, s: '1', r: String(r), k: ''} : null;
     const off = Math.floor(R() * C.length);
     if (!C.length) {} else if (!circ) { if (gym && machines.length) items.push(cit(C[off], cmin)); else { const k = cmin >= 10 ? 3 : 2; for (let j = 0; j < k; j++) items.push(cit(C[(off + j) % C.length], Math.max(2, Math.round(cmin / k)))); } }
@@ -1032,11 +1043,12 @@ function genHyrox(g, vi) {
 function genCardioDay(g, idx, dl) {
   const mats = new Set(g.mats), gym = mats.has('maq') || mats.has('pol');
   // bici, natación, kayak o patines solo si los ha marcado expresamente en su material de cardio
-  const pool = EX.filter(e => !e.hide && e.m === 'Cardio' && eqOn(e) && (e.mat !== 'maq' || gym) && (!EQ_EXT.has(e.name) || (cfg.eq || {})[e.name] === true) && !/^HIIT en casa$|^Subir escaleras$|^Senderismo$|^Trail running$|^Step aeróbic$|^Caminar$/.test(e.name));
+  const selM = gym && g.mq && g.mq !== '-' && CMQ().find(e => e.name === g.mq);
+  const pool = selM ? [selM] : EX.filter(e => !e.hide && e.m === 'Cardio' && eqOn(e) && (e.mat !== 'maq' || (gym && g.mq !== '-')) && (!EQ_EXT.has(e.name) || (cfg.eq || {})[e.name] === true) && !/^HIIT en casa$|^Subir escaleras$|^Senderismo$|^Trail running$|^Step aeróbic$|^Caminar$/.test(e.name));
   const easy = idx % 2 === 0 || dl, re = easy ? /suave|continu|rodaje|carretera|crol|básico/i : /intervalo|series|sprint|tabata|fartlek|hiit/i;
-  const C = pool.filter(e => e.vars.some(v => re.test(v)) && !(easy ? /boxeo|jumping|skipping|burpees|cuerdas|cajón|trineo|comba|sprints/i : /boxeo|jumping|skipping|trineo|cajón/i).test(e.name));
+  const C = selM ? pool : pool.filter(e => e.vars.some(v => re.test(v)) && !(easy ? /boxeo|jumping|skipping|burpees|cuerdas|cajón|trineo|comba|sprints/i : /boxeo|jumping|skipping|trineo|cajón/i).test(e.name));
   if (!C.length) return {name: 'Cardio', items: [], circ: false, conf: {}, est: 0};
-  const e = C[(Math.floor(idx / 2) * 3 + (g.seed || 1)) % C.length], v = e.vars.find(v => re.test(v));
+  const e = C[(Math.floor(idx / 2) * 3 + (g.seed || 1)) % C.length], v = e.vars.find(v => re.test(v)) || e.vars[0];
   const mins = easy ? Math.max(20, Math.min(60, Math.round(g.min * .8 / 5) * 5)) : Math.max(15, Math.min(30, Math.round(g.min * .5 / 5) * 5));
   return {name: easy ? 'Cardio suave' : 'Cardio por intervalos', items: [{ex: e.id, name: e.name, v, m: 'Cardio', mat: e.mat, s: '1', r: String(mins), k: ''}], circ: false, conf: {}, est: mins};
 }
@@ -1083,7 +1095,10 @@ function sheetGen() {
   const segB = (a, n, on, txt) => `<button data-a="${a}" data-n="${n}" class="${on ? 'on' : ''}">${txt}</button>`;
   const head = (q, help) => `<p class="note" style="margin:0 0 4px">Paso ${step + 1} de ${N}</p><div class="gbar"><i style="width:${(step + 1) / N * 100}%"></i></div><h3 style="margin:14px 0 4px">${q}</h3>${help ? `<p class="sub" style="margin:0 0 12px">${help}</p>` : ''}`;
   const wdB = (a, list) => `<div class="seg gseg wdseg">${WDN.map((d, i) => segB(a, i + 1, list.includes(i + 1), d)).join('')}</div>`;
-  const eqBox = `<div class="tpl" style="margin:10px 0 0"><b>¿Qué material de cardio tienes?</b><p class="note" style="margin:4px 0 0">Solo se usará lo marcado.</p>${eqChips()}</div>`;
+  const gymG = g.mats.includes('maq') || g.mats.includes('pol');
+  // en gimnasio, el cardio se hace en una sola máquina que elige la persona
+  const mqBox = gymG ? `<div class="tpl" style="margin:10px 0 0"><b>¿Con qué máquina de cardio?</b><p class="note" style="margin:4px 0 8px">Todo el cardio del entreno se hará en esta máquina, sin ir cambiando de una a otra.</p><div class="seg gseg" style="margin:0">${CMQ().map(e => segB('genSet', 'mq:' + e.name, g.mq === e.name, esc(e.name))).join('')}${segB('genSet', 'mq:-', g.mq === '-', 'Sin máquina')}</div>${g.mq === '-' ? '<p class="note" style="margin:6px 0 0">Usará cardio sin material y los accesorios que marques.</p>' : ''}</div>` : '';
+  const eqBox = mqBox + `<div class="tpl" style="margin:10px 0 0"><b>${gymG ? 'Accesorios y cardio fuera' : '¿Qué material de cardio tienes?'}</b><p class="note" style="margin:4px 0 0">Solo se usará lo marcado.</p>${eqChips(gymG ? 'maq' : '')}</div>`;
   const O = GEN_OBJ[g.obj] || GEN_OBJ.hip;
   let b = '', ok = true;
   if (key === 'mode') { b = head('¿Qué quieres crear?') + `<button class="gmode ${g.mode === 'one' ? 'on' : ''}" data-a="genSet" data-n="mode:one"><b>Un entreno</b><span>Una sesión suelta, para hacerla hoy o guardarla en tus entrenos.</span></button><button class="gmode ${prog ? 'on' : ''}" data-a="genSet" data-n="mode:prog"><b>Un programa de varias semanas</b><span>Full body, torso / pierna, PPL, por grupos o Hyrox. Va cambiando los ejercicios y la carga entre sesiones, y lo programa en tu calendario.</span></button>`; ok = !!g.mode; }
@@ -1094,10 +1109,10 @@ function sheetGen() {
   else if (key === 'lvl') { b = head('¿Cuál es tu nivel?', 'Principiante: menos de 6 meses entrenando. Intermedio: de 6 meses a 2 años. Avanzado: más.') + `<div class="seg gseg">${[1, 2, 3].map(n => segB('genSet', 'lvl:' + n, g.lvl === n, LVL[n])).join('')}</div>`; ok = !!g.lvl; }
   else if (key === 'days') { const m = GEN_MET[g.met]; b = head(g.met === 'hyr' ? '¿Qué días entrenas?' : '¿Qué días entrenas fuerza?', `Para ${esc(m[0])} lo ideal son ${m[3]} días por semana, con algún día de descanso entre medias.`) + wdB('genWd', g.wd) + `<p class="note">${g.wd.length} ${g.wd.length === 1 ? 'día' : 'días'} por semana.</p><p class="flabel" style="margin:14px 0 6px">¿Cuántas semanas?</p><div class="seg gseg">${GEN_WEEKS.map(n => segB('genSet', 'weeks:' + n, g.weeks === n, n + ' semanas')).join('')}</div><label class="l" style="margin-top:14px">Empieza el<input class="f" type="date" id="gen-d0" value="${esc(g.d0)}"></label>`; ok = g.wd.length > 0 && !!g.weeks; }
   else if (key === 'seq') { b = head(prog ? (g.met === 'hyr' ? '¿Cómo quieres los días de fuerza?' : '¿Cómo quieres las sesiones?') : '¿Cómo lo quieres hacer?') + `<div class="seg gseg">${Object.entries(GEN_SEQ).map(([k, n]) => segB('genSet', 'seq:' + k, g.seq === k, n)).join('')}</div><p class="note">${g.seq === 'circ' ? 'Todos los ejercicios seguidos, con poco descanso, y se repite por vueltas.' : g.seq ? 'Todas las series de un ejercicio, descansando entre ellas, y luego el siguiente.' : ''}</p>`; ok = !!g.seq; }
-  else if (key === 'car' && !prog) { b = head('¿Lo combinas con cardio?') + `<div class="seg gseg">${segB('genSet', 'car:0', g.car === false, 'Solo fuerza')}${segB('genSet', 'car:1', g.car === true, 'Sí, con cardio')}</div><p class="note">${g.car ? (g.seq === 'circ' ? 'Se intercalan estaciones de cardio de 1 minuto cada dos ejercicios de fuerza: suben las pulsaciones mientras descansa el músculo trabajado.' : 'Un bloque de cardio al final (≈25% del tiempo), después de la fuerza, para no llegar cansado a los ejercicios técnicos.') + (g.mats.includes('maq') || g.mats.includes('pol') ? ' Usará las máquinas de cardio que marques.' : ' Usará cardio sin material y los accesorios que marques.') : ''}</p>${g.car ? eqBox : ''}`; ok = g.car !== null && g.car !== undefined; }
+  else if (key === 'car' && !prog) { b = head('¿Lo combinas con cardio?') + `<div class="seg gseg">${segB('genSet', 'car:0', g.car === false, 'Solo fuerza')}${segB('genSet', 'car:1', g.car === true, 'Sí, con cardio')}</div><p class="note">${g.car ? (g.seq === 'circ' ? 'Se intercalan estaciones de cardio de 1 minuto cada dos ejercicios de fuerza: suben las pulsaciones mientras descansa el músculo trabajado.' : 'Un bloque de cardio al final (≈25% del tiempo), después de la fuerza, para no llegar cansado a los ejercicios técnicos.') + (g.mats.includes('maq') || g.mats.includes('pol') ? ' Usará la máquina que elijas abajo.' : ' Usará cardio sin material y los accesorios que marques.') : ''}</p>${g.car ? eqBox : ''}`; ok = g.car !== null && g.car !== undefined && (!g.car || !gymG || !!g.mq); }
   else if (key === 'car') { b = head(g.met === 'hyr' ? '¿Añades más cardio?' : '¿Y el cardio?', g.met === 'hyr' ? 'Las sesiones de Hyrox ya llevan carrera. Puedes sumar cardio a los días de fuerza o días propios.' : '') + `<div class="seg gseg">${segB('genSet', 'cm:no', g.cm === 'no', 'Sin cardio')}${segB('genSet', 'cm:in', g.cm === 'in', 'Dentro de las sesiones')}${segB('genSet', 'cm:days', g.cm === 'days', 'En días propios')}</div>`
     + (g.cm === 'in' ? `<p class="note">Cada sesión de fuerza lleva su parte de cardio: ${g.seq === 'circ' ? 'estaciones de 1 minuto intercaladas entre los ejercicios' : 'un bloque al final (≈25% del tiempo), después de la fuerza'}.</p>` : g.cm === 'days' ? `<p class="note">Elige los días de cardio. Se alternan rodajes suaves, para la base aeróbica, e intervalos, que suben la intensidad. Mejor en días sin fuerza, para que recuperes.</p>${wdB('genCwd', g.cwd)}${g.cwd.some(d => g.wd.includes(d)) ? '<p class="note">Algún día coincide con fuerza: ese día tendrás las dos sesiones.</p>' : ''}` : '')
-    + (g.cm === 'in' || g.cm === 'days' || g.met === 'hyr' ? eqBox : ''); ok = !!g.cm && (g.cm !== 'days' || g.cwd.length > 0); }
+    + (g.cm === 'in' || g.cm === 'days' || g.met === 'hyr' ? eqBox : ''); ok = !!g.cm && (g.cm !== 'days' || g.cwd.length > 0) && (g.cm === 'no' || !gymG || !!g.mq); }
   else if (key === 'min') { b = head(prog ? '¿Cuánto dura cada sesión?' : '¿Cuánto tiempo tienes?') + `<div class="seg gseg">${GEN_MIN.map(n => segB('genSet', 'min:' + n, g.min === n, n + ' min')).join('')}</div>${g.min ? `<p class="note">Ajusto el número de ejercicios, series${g.seq === 'circ' ? ' y vueltas' : ''} para que quepa en ${g.min} minutos, contando los descansos.</p>` : ''}<label class="chkl" style="margin-top:8px"><input type="checkbox" id="gen-wu" ${g.wu ? 'checked' : ''}> Incluir calentamiento (≈5 min, entra en el tiempo): pulsaciones, movilidad y series suaves</label>`; ok = !!g.min; }
   else if (prog) {
     const P = g.prog, weeks = [];
@@ -1748,7 +1763,7 @@ const A = {
   askYes: () => { $('ask').hidden = true; const f = askFn; askFn = null; if (f) f(); },
   askNo: () => { $('ask').hidden = true; askFn = null; },
   tplDel: d => { const t = tpls.find(x => x.id === d.id); if (!t) return; ask(`¿Borrar el entreno «${t.name}»? Las sesiones que ya tengas en el calendario no se borran.`, 'Borrar entreno', () => { undo = {kind: 'tpl', data: JSON.stringify(tpls)}; tpls = tpls.filter(x => x.id !== d.id); save(); render(); toast('Entreno borrado'); }); },
-  genOpen: () => { const p = cfg.gen || {}, nm = (() => { const d = new Date(); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); return ymd(d); })(); st.gen = {step: 0, mode: p.mode || null, mats: p.mats || ['sin'], obj: p.obj || null, tipo: p.tipo || null, lvl: p.lvl || null, seq: p.seq || null, car: typeof p.car === 'boolean' ? p.car : null, min: p.min || null, wu: p.wu !== false, met: p.met || null, wd: p.wd || [1, 3, 5], weeks: p.weeks || 8, cm: p.cm || null, cwd: p.cwd || [], d0: nm, seed: Date.now() % 1e9}; openSheet('gen'); },
+  genOpen: () => { const p = cfg.gen || {}, nm = (() => { const d = new Date(); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); return ymd(d); })(); st.gen = {step: 0, mq: p.mq || null, mode: p.mode || null, mats: p.mats || ['sin'], obj: p.obj || null, tipo: p.tipo || null, lvl: p.lvl || null, seq: p.seq || null, car: typeof p.car === 'boolean' ? p.car : null, min: p.min || null, wu: p.wu !== false, met: p.met || null, wd: p.wd || [1, 3, 5], weeks: p.weeks || 8, cm: p.cm || null, cwd: p.cwd || [], d0: nm, seed: Date.now() % 1e9}; openSheet('gen'); },
   genMat: d => { const g = st.gen, i = g.mats.indexOf(d.n); if (i >= 0) g.mats.splice(i, 1); else g.mats.push(d.n); sheetGen(); },
   genSet: d => { const g = st.gen, [k, v] = d.n.split(':'); g[k] = ['lvl', 'min', 'weeks'].includes(k) ? +v : k === 'car' ? v === '1' : v;
     if (k === 'cm' && v === 'days' && !g.cwd.length) { const fr = [1, 2, 3, 4, 5, 6, 7].filter(x => !g.wd.includes(x)); g.cwd = [...fr.filter(x => g.wd.includes(x - 1 || 7)), ...fr].filter((x, i, a) => a.indexOf(x) === i).slice(0, 2).sort(); }
@@ -1758,7 +1773,7 @@ const A = {
   genProgGo: () => { const g = st.gen, P = g.prog, id = 'g' + uid(); undo = {kind: 'ses', data: JSON.stringify(ses), open: null}; let n = 0;
     P.ses.forEach(x => { if (!x.items.length) return; const wu = !!g.wu && x.t !== 'car', s = makeSes(x.date, `${x.name} · sem. ${x.w}`, x.items, x.circ ? {type: 'circ', ...x.conf, wu} : {type: 'norm', wu}); s.planRun = id; ses.push(s); n++; });
     save(); closeSheet(); toast(`${n} sesiones programadas`); const d0 = P.ses[0].date; go({tab: 'cal', month: d0.slice(0, 7), day: d0, open: null}); },
-  genNext: () => { const g = st.gen, S = genSteps(g); if (S[g.step] === 'days') g.d0 = $('gen-d0')?.value || g.d0; g.step++; if (g.step === S.length) { cfg.gen = {mode: g.mode, mats: g.mats, obj: g.obj, tipo: g.tipo, lvl: g.lvl, seq: g.seq, car: g.car, min: g.min, wu: g.wu, met: g.met, wd: g.wd, weeks: g.weeks, cm: g.cm, cwd: g.cwd}; saveT(); genRun(); } sheetGen(); $('sh-b').scrollTop = 0; },
+  genNext: () => { const g = st.gen, S = genSteps(g); if (S[g.step] === 'days') g.d0 = $('gen-d0')?.value || g.d0; g.step++; if (g.step === S.length) { cfg.gen = {mode: g.mode, mats: g.mats, obj: g.obj, tipo: g.tipo, lvl: g.lvl, seq: g.seq, car: g.car, min: g.min, wu: g.wu, met: g.met, wd: g.wd, weeks: g.weeks, cm: g.cm, cwd: g.cwd, mq: g.mq}; saveT(); genRun(); } sheetGen(); $('sh-b').scrollTop = 0; },
   genBack: () => { const g = st.gen; if (genSteps(g)[g.step] === 'days') g.d0 = $('gen-d0')?.value || g.d0; g.step = Math.min(g.step, genSteps(g).length) - 1; sheetGen(); },
   genAgain: () => { st.gen.seed = (st.gen.seed * 7 + 13) % 1e9; genRun(); sheetGen(); $('sh-b').scrollTop = 0; },
   genSave: d => { const t = genTpl(); tpls.push(t); save(); closeSheet(); if (d.n === 'go') A.tplStart({id: t.id}); else { toast('Entreno guardado'); go({tab: 'tpl', tplView: 'mine'}); } },
@@ -1887,14 +1902,14 @@ const A = {
   planGo: () => {
     const p = PLANES.find(x => x.id === st.planId), d0 = $('pp-date').value || today();
     const weeks = Math.max(1, Math.min(52, parseInt($('pp-weeks').value) || p.semanas));
-    const wd = [1, 2, 3, 4, 5, 6, 7].filter(i => $('pp-d' + i).checked);
+    const wd = [1, 2, 3, 4, 5, 6, 7].filter(i => $('pp-d' + i).checked), mq = $('pp-mq') ? $('pp-mq').value : '';
     if (!wd.length) return toast('Elige al menos un día');
     let k = 0, n = 0;
     for (let off = 0; off < weeks * 7; off++) {
       const date = addDays(d0, off), dow = parse(date).getDay() || 7; if (!wd.includes(dow)) continue;
       const w = Math.floor(off / 7) + 1, f = p.fases.find(([a, b]) => w >= a && w <= b), add = f ? f[2] : 0;
       const x = p.ses[k++ % p.ses.length];
-      const items = x.items.map(planItem).map(it => ({...it, s: String(Math.max(1, (parseInt(it.s) || 1) + (x.type === 'circ' || isC(it) ? 0 : add)))}));
+      const items = x.items.map(planItem).map(it => swapMq(it, mq)).map(it => ({...it, s: String(Math.max(1, (parseInt(it.s) || 1) + (x.type === 'circ' || isC(it) ? 0 : add)))}));
       const conf = x.type === 'circ' ? {type: 'circ', rounds: Math.max(1, x.rounds + add), restEx: x.restEx, restRound: x.restRound} : null;
       const s = makeSes(date, `${x.name} · sem. ${w}`, items, conf); s.planRun = p.id; ses.push(s); n++;
     }

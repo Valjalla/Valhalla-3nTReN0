@@ -8,6 +8,11 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v68
+- Cardio con una sola máquina: cada sesión de los planes usa una única máquina de cardio. Al programar un plan puedes elegir cuál (cinta, bici, elíptica, remo…).
+- Asistente: si entrenas en gimnasio y añades cardio, pregunta «¿Con qué máquina de cardio?» y todo el cardio se hace en esa máquina (o sin máquina).
+- En Ejercicios › Cardio, el material se llama «Máquinas de cardio» (cinta, bici, elíptica, remo…).
+
 ### v67
 - Voz de los descansos: 42 frases de ánimo y 12 avisos a 10 segundos, sin repetir la misma dos veces seguidas.
 - Corregido el plural de la duración («2 minutos y 30 segundos»).
