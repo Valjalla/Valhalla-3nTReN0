@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="56">
+<meta name="app-version" content="57">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -186,6 +186,7 @@ nav#tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:v
 .gseg button{min-height:48px;font-size:16px;padding:0 16px}.wdseg button{min-width:44px;padding:0 10px}
 .gmode{display:block;width:100%;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:0 0 10px;color:inherit;font:inherit;cursor:pointer}.gmode b{display:block;font-size:17px;margin-bottom:2px}.gmode span{color:var(--mut);font-size:14px}.gmode.on{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
 .gw summary small{color:var(--mut);font-weight:400;margin-left:6px}.gses{margin:10px 0 14px}.gst{margin:0 0 6px;font-size:15px}
+.gencta.own{background:linear-gradient(135deg,#1d4f3d,var(--hd));box-shadow:0 4px 12px rgba(11,59,44,.3)}.custpick{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px;margin:-6px 0 14px}
 .gencta{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:linear-gradient(135deg,var(--acc),#0b5e3f);border-radius:16px;padding:14px 16px;margin:0 0 14px;box-shadow:0 4px 12px rgba(15,122,82,.3);color:#fff;font:inherit;cursor:pointer}.gencta .gt{flex:1}.gencta b{display:block;font-size:18px;color:#fff}.gencta .gt span{display:block;font-size:14px;color:rgba(255,255,255,.85);margin-top:2px}.gencta .ga{flex:none;background:#fff;color:var(--acc);font-weight:700;border-radius:999px;padding:8px 14px;font-size:15px}.gencta:active{transform:scale(.98)}
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .seg button{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:600;font-size:15px}
@@ -808,7 +809,9 @@ function viewTpl(v) {
   if (st.tplView === 'plans') return viewPlans(v);
   v.innerHTML = `<div class="seg"><button data-a="tplTab" data-n="mine" class="on">Mis entrenos</button><button data-a="tplTab" data-n="plans">Planes predeterminados</button></div><p class="sub">Monta un entreno una vez y repítelo cuando quieras: empiézalo hoy o prográmalo en el calendario.</p>
   <button class="gencta" data-a="genOpen"><span class="gt"><b>✨ Crear con el asistente</b><span>Responde unas preguntas y te propone un entreno suelto o un programa de varias semanas (full body, torso / pierna, PPL, Hyrox…).</span></span><span class="ga">Empezar ›</span></button>
-  <div class="btns" style="margin-bottom:14px"><button class="btn p" data-a="tplNew">+ Entreno por series</button><button class="btn p" data-a="tplNewC">+ Circuito</button><button class="btn" data-a="impOpen">Importar</button>${undo && undo.kind === 'tpl' ? '<button class="btn" data-a="undo">Deshacer borrado</button>' : ''}</div>
+  <button class="gencta own" data-a="custTog" aria-expanded="${st.cust ? 'true' : 'false'}"><span class="gt"><b>🛠️ Crear entreno personalizado</b><span>Eliges tú cada ejercicio, su variante, series, repeticiones y kilos.</span></span><span class="ga">${st.cust ? 'Cerrar' : 'Empezar ›'}</span></button>
+  ${st.cust ? `<div class="custpick"><h3 style="margin:0 0 8px">¿Cómo lo quieres hacer?</h3><div class="list"><button class="row" data-a="tplNew"><span class="t"><b>Por series</b><span>Haces todas las series de un ejercicio, con su descanso, y pasas al siguiente. Lo clásico para ganar fuerza y músculo.</span></span><span class="go">›</span></button><button class="row" data-a="tplNewC"><span class="t"><b>En circuito</b><span>Haces todos los ejercicios seguidos, con poco descanso, y repites la ronda las vueltas que elijas. Más intenso y rápido.</span></span><span class="go">›</span></button></div></div>` : ''}
+  <div class="btns" style="margin-bottom:14px"><button class="btn" data-a="impOpen">Importar un entreno compartido</button>${undo && undo.kind === 'tpl' ? '<button class="btn" data-a="undo">Deshacer borrado</button>' : ''}</div>
   ${tpls.length ? tpls.map(t => { const c = t.type === 'circ', mus = [...new Set(t.items.map(p => p.m))];
     return `<div class="tpl"><b>${esc(t.name)}</b>
     <div class="pl"><div class="tags">${c ? `<span>Circuito · ${esc(t.rounds)} vueltas</span>` : '<span>Por series</span>'}${mus.slice(0, 4).map(m => `<span>${esc(m)}</span>`).join('')}${mus.length > 4 ? `<span>+${mus.length - 4}</span>` : ''}</div></div>
@@ -1664,7 +1667,8 @@ const A = {
     if (ed) { Object.assign(ed, {name, items}, meta); } else tpls.push({id: uid(), name, items, ...meta});
     st.editTpl = null; st.planName = ''; plan = []; save(); closeSheet(); toast(ed ? 'Entreno actualizado' : 'Entreno guardado'); go({tab: 'tpl'});
   },
-  tplNew: () => { if (plan.length) undo = {kind: 'plan', data: JSON.stringify(plan)}; plan = []; st.editTpl = null; st.planName = ''; cfg.pm.type = 'norm'; saveT(); save(); go({tab: 'ej', step: 0, target: null}); toast('Añade ejercicios y guarda el entreno desde “Ver rutina”'); },
+  custTog: () => { st.cust = !st.cust; render(); },
+  tplNew: () => { st.cust = false; if (plan.length) undo = {kind: 'plan', data: JSON.stringify(plan)}; plan = []; st.editTpl = null; st.planName = ''; cfg.pm.type = 'norm'; saveT(); save(); go({tab: 'ej', step: 0, target: null}); toast('Añade ejercicios y guarda el entreno desde “Ver rutina”'); },
   tplEdit: d => { const t = tpls.find(x => x.id === d.id); plan = t.items.map(p => ({...p})); st.editTpl = t.id; st.planName = t.name; cfg.pm = t.type === 'circ' ? {type: 'circ', rounds: t.rounds, restEx: t.restEx, restRound: t.restRound, wu: !!t.wu, dv: !!t.dv} : {...cfg.pm, type: 'norm', wu: !!t.wu}; st.pr = 0; saveT(); save(); go({tab: 'ej', step: 0, target: null}); openSheet('plan'); },
   tplDup: d => { const t = tpls.find(x => x.id === d.id); tpls.push({...t, id: uid(), name: t.name + ' (copia)', items: t.items.map(p => ({...p}))}); save(); render(); },
   askYes: () => { $('ask').hidden = true; const f = askFn; askFn = null; if (f) f(); },
@@ -1716,7 +1720,7 @@ const A = {
   pType: d => { cfg.pm.type = d.n; saveT(); sheetPlan(); if (d.n === 'circ') setTimeout(() => $('pl-rounds')?.focus(), 50); },
   roundAdd: () => { cur().items.forEach(it => { const p = it.sets[it.sets.length - 1] || {r: '', k: ''}; it.sets.push({r: p.r, k: p.k, d: false}); }); cur().circ.rounds++; save(); render(); },
   roundDel: () => { const s = cur(); if (Math.max(...s.items.map(it => it.sets.length)) < 2) return; s.items.forEach(it => { if (it.sets.length > 1) it.sets.pop(); }); s.circ.rounds = Math.max(1, s.circ.rounds - 1); save(); render(); },
-  tplNewC: () => { if (plan.length) undo = {kind: 'plan', data: JSON.stringify(plan)}; plan = []; st.editTpl = null; st.planName = ''; cfg.pm.type = 'circ'; save(); saveT(); go({tab: 'ej', step: 0, target: null}); toast('Elige los ejercicios del circuito y luego pulsa “Ver rutina”'); },
+  tplNewC: () => { st.cust = false; if (plan.length) undo = {kind: 'plan', data: JSON.stringify(plan)}; plan = []; st.editTpl = null; st.planName = ''; cfg.pm.type = 'circ'; save(); saveT(); go({tab: 'ej', step: 0, target: null}); toast('Elige los ejercicios del circuito y luego pulsa “Ver rutina”'); },
   planUp: d => { const i = +d.i; [plan[i - 1], plan[i]] = [plan[i], plan[i - 1]]; save(); sheetPlan(); },
   planDel: d => { undo = {kind: 'plan', data: JSON.stringify(plan)}; plan.splice(+d.i, 1); save(); sheetPlan(); render(); },
   planStart: () => { const n = ($('pl-name') && $('pl-name').value.trim()) || st.planName || 'Entrenamiento'; const s = makeSes(today(), n, plan, cfg.pm); ses.push(s); save(); closeSheet(); A.hoyGo({id: s.id}); },

@@ -8,6 +8,9 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v57
+- Entrenos: dos partes diferenciadas. Debajo de «Crear con el asistente» hay una tarjeta «Crear entreno personalizado» que pregunta si lo quieres por series o en circuito, cada opción con su explicación.
+
 ### v56
 - Seguridad: los datos del Atajo de Salud ya no salen del iPhone. El Atajo usa ahora `#salud=` y, si aún usa `?salud=`, la app pide la página sin los datos. También se importan con la app ya abierta.
 - Seguridad: política de contenido (CSP) que impide que la página envíe datos a webs externas.
