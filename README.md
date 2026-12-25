@@ -8,6 +8,10 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v77
+- Volver atrás en los creadores: desde la selección de ejercicios del entreno personalizado puedes volver a «Por series / En circuito» (o al tipo de entreno, si elegiste cardio) sin perder los ejercicios que ya habías añadido. El gesto o botón Atrás también retrocede dentro de la hoja del personalizado.
+- Lateralidad dentro del ejercicio: el filtro Bilateral / Unilateral ya no aparece antes de elegir el músculo ni en la búsqueda. Ahora está en «Elige la variante» de cada ejercicio que tiene variantes de los dos tipos, con su número y una leyenda.
+
 ### v76
 - Posponer: si hoy no puedes entrenar, el entreno de hoy (aún sin empezar) tiene el botón «Posponer a mañana», en Hoy y en la propia sesión, con opción de deshacer.
 - Actividad deportiva: en Mis entrenos, debajo de «Crear entreno personalizado», puedes registrar pádel, tenis, fútbol, baloncesto, vóley, bádminton, squash, balonmano, rugby, escalada, esquí, surf, artes marciales, baile, golf, yoga, senderismo, ciclismo, natación, running o patinaje. Eliges el tipo (partido, entrenamiento…), la duración y el día. Puedes registrarla como hecha o programarla. Su duración cuenta en Progreso como tiempo entrenado y minutos de cardio.
