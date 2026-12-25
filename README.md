@@ -8,6 +8,9 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v63
+- Circuitos: el número de vueltas se elige en un desplegable (1 a 12) y las pestañas de cada vuelta se actualizan al momento, sin guardar ni volver a abrir.
+
 ### v62
 - Nueva animación de Thor: empieza agachado cogiendo el martillo del suelo, se levanta y lo alza al cielo, con rayos al llegar arriba.
 

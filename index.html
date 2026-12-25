@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="62">
+<meta name="app-version" content="63">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -638,7 +638,7 @@ function sheetPlan() {
   $('sh-b').innerHTML = (plan.length ? `<label class="l" style="margin-bottom:8px">Nombre del entreno<input class="f" id="pl-name" value="${esc(st.planName || (ed ? ed.name : ''))}" placeholder="Pierna A, Torso, Full body…"></label>
     <div class="seg"><button data-a="pType" data-n="norm" class="${circ ? '' : 'on'}">Por series</button><button data-a="pType" data-n="circ" class="${circ ? 'on' : ''}">En circuito</button></div>
     ${!circ ? '<p class="sub" style="margin:0 0 8px">Haces todas las series de un ejercicio, descansando entre ellas, y luego pasas al siguiente. Lo clásico para ganar fuerza y músculo.</p>' : ''}${circ ? `<p class="sub" style="margin:0 0 8px">Haces todos los ejercicios seguidos, uno tras otro, y repites el circuito las vueltas que elijas.</p>
-    <div class="form"><label class="l">¿Cuántas vueltas?<input class="f" id="pl-rounds" inputmode="numeric" data-pm="rounds" value="${esc(pm.rounds)}"></label>
+    <div class="form"><label class="l">¿Cuántas vueltas?<select class="f" id="pl-rounds" data-pm="rounds">${(n => [...Array(Math.max(12, n))].map((_, k) => `<option value="${k + 1}" ${k + 1 === n ? 'selected' : ''}>${k + 1} ${k ? 'vueltas' : 'vuelta'}</option>`).join(''))(nR)}</select></label>
       <label class="l">Descanso entre ejercicios<select class="f" id="pl-rex" data-pm="restEx">${RESTC.map(n => `<option value="${n}" ${n === +pm.restEx ? 'selected' : ''}>${n ? fmtT(n) : 'Sin descanso'}</option>`).join('')}</select></label>
       <label class="l">Descanso entre vueltas<select class="f" id="pl-rr" data-pm="restRound">${RESTC.map(n => `<option value="${n}" ${n === +pm.restRound ? 'selected' : ''}>${n ? fmtT(n) : 'Sin descanso'}</option>`).join('')}</select></label></div>
     <p class="flabel" style="margin-top:10px">¿Cómo son las vueltas?</p><div class="seg"><button data-a="pDv" data-n="0" class="${pm.dv ? '' : 'on'}">Todas iguales</button><button data-a="pDv" data-n="1" class="${pm.dv ? 'on' : ''}">Cada vuelta distinta</button></div>
@@ -1940,7 +1940,7 @@ document.addEventListener('input', ev => {
   if (d.pf) { plan[+d.i][d.pf] = t.value; save(); }
   else if (d.rv) { const [i, f] = d.rv.split('-'), p = plan[+i], j = st.pr || 0; if (!p || !j) return; p.rv = {...(p.rv || {})}; if (f === 'ex') p.rv[j] = {...(p.rv[j] || {}), ex: t.value === p.ex ? '' : t.value, v: ''}; else { const oe = p.rv[j] && p.rv[j].ex; p.rv[j] = {...(p.rv[j] || {}), [f]: f === 'v' && !oe && t.value === p.v ? '' : t.value}; } save(); if (f === 'v' || f === 'ex') sheetPlan(); }
   else if (t.id === 'pl-name') st.planName = t.value;
-  else if (d.pm) { cfg.pm[d.pm] = d.pm === 'rounds' ? t.value : +t.value; saveT(); }
+  else if (d.pm) { cfg.pm[d.pm] = +t.value; saveT(); if (d.pm === 'rounds' && st.sheet === 'plan') { const sb = $('sh-b'), y = sb.scrollTop; openSheet('plan'); $('sh-b').scrollTop = y; } }
   else if (d.set) { const [i, j, f] = d.set.split('-'); cur().items[+i].sets[+j][f] = t.value; save(); $('ss-sum').innerHTML = sumHtml(cur()); }
   else if (t.id === 'ss-name') { cur().name = t.value; save(); }
   else if (t.id === 'q') { $('qx').hidden = !t.value; st.q = t.value; render(); }
