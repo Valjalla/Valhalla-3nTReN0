@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="54">
+<meta name="app-version" content="55">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -249,6 +249,9 @@ td.r,th.r{text-align:right}
 .week button.today{border:2px solid var(--acc)}
 .week button.plan i{width:7px;height:7px;border-radius:50%;background:var(--acc)}
 .week button.done{background:var(--ok);border-color:var(--ok);color:#fff}.week button.done small{color:rgba(255,255,255,.85)}
+.list.agenda{gap:6px;margin:4px 0 0}.list.agenda .row{min-height:52px;padding:6px 10px}
+.agenda .ad{flex:none;width:40px;display:flex;flex-direction:column;align-items:center;font-weight:700;font-size:18px;line-height:1.1;color:var(--ink)}.agenda .ad small{font-size:12px;color:var(--mut);font-weight:600}.agenda .ad.hoy,.agenda .ad.hoy small{color:var(--acc)}
+.agenda .row.ok .t span{color:var(--ok);font-weight:600}.agenda .row.miss .t span{color:var(--warn)}.agenda .row.free{background:transparent;box-shadow:none}.agenda .row.free .t span{font-size:15px}
 .week button.done i{width:7px;height:7px;border-radius:50%;background:#fff}
 .hero{background:linear-gradient(135deg,#0b3b2c,#0f6b48);color:#fff;border-radius:18px;padding:18px;margin:10px 0 12px}
 .hero h2{font-size:26px;margin:6px 0 2px}.hero .note{color:rgba(255,255,255,.8);font-size:14px}
@@ -1194,6 +1197,7 @@ function viewHoy(v) {
   const byDay = {}; ses.forEach(s => (byDay[s.date] = byDay[s.date] || []).push(s));
   const todayS = (byDay[t] || []).slice().sort((a, b) => isDone(a) - isDone(b));
   const wS = ses.filter(s => s.date >= m0 && s.date <= week[6]), wDone = wS.filter(isDone).length;
+  const last3 = ses.filter(s => s.date <= t && isDone(s) && setsDone(s)).sort((a, b) => b.date.localeCompare(a.date) || (b.fin || 0) - (a.fin || 0)).slice(0, 3);
   const next = ses.filter(s => s.date > t && !isDone(s)).sort((a, b) => a.date.localeCompare(b.date))[0];
   const dstr = nice(t, {weekday: 'long', day: 'numeric', month: 'long'});
   let hero;
@@ -1217,6 +1221,13 @@ function viewHoy(v) {
   v.innerHTML = `<p class="hello">${esc(dstr.charAt(0).toUpperCase() + dstr.slice(1))}</p>${hkCard}${hero}
   <h3>Esta semana <span class="note" style="font-family:Inter,sans-serif;font-weight:600;font-size:15px">· ${wDone} de ${wS.length} ${wS.length === 1 ? 'sesión hecha' : 'sesiones hechas'}</span></h3>
   <div class="week">${week.map((d, i) => { const l = byDay[d] || []; const cls = l.length ? (l.every(isDone) ? 'done' : 'plan') : ''; return `<button data-a="hoyDay" data-d="${d}" class="${cls} ${d === t ? 'today' : ''}" aria-label="${esc(nice(d, {weekday: 'long', day: 'numeric'}))}${l.length ? ', ' + l.length + ' sesiones' : ''}"><small>${'LMXJVSD'[i]}</small>${parse(d).getDate()}${l.length ? '<i></i>' : ''}</button>`; }).join('')}</div>
+  <div class="list agenda">${week.map((d, i) => { const l = byDay[d] || [], dl = `<span class="ad ${d === t ? 'hoy' : ''}"><small>${['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'][i]}</small>${parse(d).getDate()}</span>`;
+    return l.length ? l.map((x, j) => { const fin = isDone(x), past = d < t && !fin; return `<button class="row ${fin ? 'ok' : past ? 'miss' : ''}" data-a="hoyGo" data-id="${x.id}">${j ? '<span class="ad"></span>' : dl}<span class="t"><b>${esc(x.name)}</b><span>${fin ? '✓ Hecho' : past ? 'No completado · ' + setsDone(x) + '/' + setsAll(x) + ' series' : x.items.length + (x.items.length === 1 ? ' ejercicio' : ' ejercicios') + (x.time ? ' · ' + esc(x.time) : '')}</span></span><span class="go">›</span></button>`; }).join('')
+      : `<button class="row free" data-a="hoyDay" data-d="${d}">${dl}<span class="t"><span>Descanso</span></span></button>`; }).join('')}</div>
+  <p class="note">Toca un entreno para abrirlo, o un día libre para programar algo en el calendario.</p>
+  <h3>Últimos entrenos</h3>
+  ${last3.length ? `<div class="list">${last3.map(x => { const r = sesSummary(x), du = elapsed(x), bits = [r.sets + ' series']; if (r.vol) bits.push(fmt(r.vol) + ' kg'); if (r.cmin) bits.push(fmt(r.cmin) + ' min de cardio'); if (r.bw && !r.vol) bits.push(fmt(r.bw) + ' kg con tu peso'); if (du > 60) bits.push(Math.round(du / 60) + ' min');
+    return `<button class="row" data-a="hoyGo" data-id="${x.id}"><span class="t"><b>${esc(x.name)}</b><span>${esc(nice(x.date, {weekday: 'long', day: 'numeric', month: 'short'}))} · ${bits.join(' · ')}</span></span><span class="go">›</span></button>`; }).join('')}</div><p class="note">Los 3 últimos que terminaste, con fecha, series, kg movidos y duración. Toca uno para ver el detalle.</p>` : '<p class="empty">Aún no has terminado ningún entreno. Aquí verás los 3 últimos con su resumen.</p>'}
   ${next && todayS.length ? `<h3>Próximo</h3><div class="list"><button class="row" data-a="hoyGo" data-id="${next.id}"><span class="t"><b>${esc(next.name)}</b><span>${esc(nice(next.date, {weekday: 'long', day: 'numeric', month: 'short'}))} · ${next.items.length} ejercicios</span></span><span class="go">›</span></button></div>` : ''}
   <h3>Cuerpo</h3>
   <div class="list"><button class="row" data-a="goBody"><span class="t"><b>${lb ? fmt(num(lb.peso), 1) + ' kg' : 'Sin mediciones'}</b><span>${lb ? 'Última medición: ' + esc(nice(lb.date, {day: 'numeric', month: 'short'})) : 'Apunta tu peso para ver tu evolución'}</span></span><span class="go">›</span></button></div>`;

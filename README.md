@@ -8,6 +8,10 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v55
+- Hoy: agenda de la semana actual, día a día, con los entrenos previstos (hechos, pendientes o no completados) y los días de descanso.
+- Hoy: resumen de los 3 últimos entrenos terminados, con fecha, series, kg movidos y duración.
+
 ### v54
 - Planes predeterminados: de 92 a 361. Ninguna combinación de filtros (tipo, material, nivel y formato) tiene menos de 5 planes, y cada plan cumple de verdad su filtro: los de circuito son circuitos y los de cuerpo completo trabajan todo el cuerpo.
 - Corregido el cálculo de la duración: los ejercicios de cardio en segundos ("30 s") se contaban como minutos, y algunos burpees en circuito figuraban por repeticiones en vez de por tiempo.
