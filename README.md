@@ -8,6 +8,10 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v59
+- La app ya no carga dos veces al abrirla tras una actualización: solo recarga si la página que se ve es más antigua que la versión nueva (por ejemplo, abierta sin conexión).
+- Al actualizar, las fotos se copian de la versión anterior en lugar de descargarse de nuevo.
+
 ### v58
 - «Crear entreno personalizado» se abre en una ventana, igual que el asistente, con las opciones Por series o En circuito.
 
