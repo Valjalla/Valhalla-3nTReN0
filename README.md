@@ -8,6 +8,9 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v61
+- Pantalla de inicio: bajo la barra de carga, animación de Thor levantando el martillo del logo, con rayos al llegar arriba. Respeta el ajuste de «reducir movimiento».
+
 ### v60
 - Planes predeterminados mucho más rápidos: se muestran 12 y se cargan más al bajar (antes se dibujaban los 361 de golpe). Las sesiones de cada plan se preparan al abrir «Ver sesiones».
 - Al pulsar un filtro, el botón se marca al momento con un indicador de carga.
