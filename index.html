@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="61">
+<meta name="app-version" content="62">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -125,13 +125,15 @@ label.l{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu
 #splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:linear-gradient(160deg,#0b3b2c 0%,#0f6b48 60%,#139a64 100%);color:#fff;padding:max(24px,env(safe-area-inset-top)) 28px max(24px,env(safe-area-inset-bottom));transition:opacity .45s;cursor:pointer}
 #splash.out{opacity:0;pointer-events:none}
 .thor{overflow:visible;margin-top:22px}
-.thor .th-arm{transform-box:view-box;transform-origin:76px 62px;animation:thArm 3s cubic-bezier(.5,0,.2,1) forwards}
-.thor .th-body{transform-box:view-box;transform-origin:60px 132px;animation:thBody 3s ease-in-out forwards}
+.thor .th-up{animation:thUp 3s cubic-bezier(.45,0,.25,1) forwards}
+.thor .th-legs{transform-box:view-box;transform-origin:60px 131px;animation:thLegs 3s cubic-bezier(.45,0,.25,1) forwards}
+.thor .th-arm{transform-box:view-box;transform-origin:76px 62px;animation:thArm 3s cubic-bezier(.45,0,.25,1) forwards}
 .thor .th-bolt,.thor .th-glow{opacity:0;animation:thBolt 3s linear forwards}
-@keyframes thArm{0%,12%{transform:rotate(168deg)}22%{transform:rotate(185deg)}55%{transform:rotate(-6deg)}62%,100%{transform:rotate(0)}}
-@keyframes thBody{0%,15%{transform:scaleY(1)}24%{transform:scaleY(.94)}50%{transform:scaleY(1.02)}60%,100%{transform:scaleY(1)}}
-@keyframes thBolt{0%,55%{opacity:0}58%{opacity:1}64%{opacity:.25}68%{opacity:1}78%{opacity:.6}100%{opacity:.9}}
-@media(prefers-reduced-motion:reduce){.thor .th-arm,.thor .th-body,.thor .th-bolt,.thor .th-glow{animation:none}.thor .th-bolt{opacity:.9}}
+@keyframes thUp{0%,30%{transform:translate(-2px,14px)}20%{transform:translate(-1px,14.5px)}25%{transform:translate(-3px,14px)}52%{transform:translate(0,-2px)}60%,100%{transform:translate(0,0)}}
+@keyframes thLegs{0%,30%{transform:scaleY(.58)}52%{transform:scaleY(1.04)}60%,100%{transform:scaleY(1)}}
+@keyframes thArm{0%,30%{transform:rotate(155deg)}38%{transform:rotate(140deg)}58%{transform:rotate(-8deg)}66%,100%{transform:rotate(0)}}
+@keyframes thBolt{0%,58%{opacity:0}61%{opacity:1}66%{opacity:.25}70%{opacity:1}80%{opacity:.6}100%{opacity:.9}}
+@media(prefers-reduced-motion:reduce){.thor .th-up,.thor .th-legs,.thor .th-arm,.thor .th-bolt,.thor .th-glow{animation:none}.thor .th-bolt{opacity:.9}}
 #splash .sp-in{max-width:560px;display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center}
 #sp-q{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;font-size:clamp(26px,6.5vw,40px);line-height:1.15;letter-spacing:-.01em;margin:0}
 #splash small{opacity:.7;font-size:14px}
@@ -330,9 +332,10 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
   <b class="sp-name">VALHALLA</b><p id="sp-q"></p><span class="sp-bar"><i></i></span>
   <svg class="thor" viewBox="0 0 120 140" width="132" height="154" aria-hidden="true">
   <ellipse class="th-sh" cx="60" cy="133" rx="30" ry="3.5" fill="rgba(0,0,0,.18)"/>
+  <path class="th-legs" d="M50 97h20l4 33h-9l-5-24-5 24h-9z" fill="#fff"/>
+  <g class="th-up">
   <g class="th-body" fill="#fff">
     <path d="M44 60 Q30 90 26 124 Q40 118 50 124 L56 64z" fill="rgba(255,255,255,.35)"/>
-    <path d="M50 97h20l4 33h-9l-5-24-5 24h-9z"/>
     <path d="M43 59q17-6 34 0l-5 38H48z"/>
     <rect x="47" y="92" width="26" height="5" rx="1.5" fill="#0f5a40"/>
     <rect x="57" y="92.5" width="6" height="4" rx="1" fill="#fff"/>
@@ -354,6 +357,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
       <path d="M70 4l-7-6 4-1-8-8"/><path d="M96 4l7-6-4-1 8-8"/><path d="M83 2v-5l3-1-1-6"/>
     </g>
     <circle class="th-glow" cx="83" cy="10" r="16" fill="url(#thg)"/>
+  </g>
   </g>
   <defs><radialGradient id="thg"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
 </svg>
