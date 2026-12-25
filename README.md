@@ -8,6 +8,9 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v71
+- Asistente: si eliges nivel principiante, ya no pregunta «por series o en circuito». Lo decide según tu objetivo, el material y el tipo de programa, y te explica por qué debajo del nivel. Por ejemplo, por series para ganar fuerza o músculo, y en circuito para perder grasa, ganar resistencia o hacer Hyrox.
+
 ### v70
 - «Crear entreno personalizado» pregunta primero si es de musculación, cardio o mixto. Musculación y mixto siguen con «por series o en circuito».
 - En cardio eliges dónde (máquina, aire libre o casa), la máquina o actividad, el tipo (aeróbico, anaeróbico, umbral, fartlek o tabata), el nivel y el tiempo, y se crea una base en Mi rutina que puedes cambiar a tu gusto. También puedes ir directo al grupo Cardio para elegir tú los ejercicios.
