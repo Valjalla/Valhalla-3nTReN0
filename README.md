@@ -8,6 +8,10 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v67
+- Voz de los descansos: 42 frases de ánimo y 12 avisos a 10 segundos, sin repetir la misma dos veces seguidas.
+- Corregido el plural de la duración («2 minutos y 30 segundos»).
+
 ### v66
 - Descansos más motivadores: la voz viene activada. Dice cuánto descansas, avisa a 10 segundos con frases variadas, cuenta 3, 2, 1 con tics y anima con una frase distinta al acabar.
 - Fanfarria más potente al terminar el descanso y vibración más larga.
