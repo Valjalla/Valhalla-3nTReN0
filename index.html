@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="68">
+<meta name="app-version" content="69">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -544,6 +544,10 @@ cfg.pm = cfg.pm || {type: 'norm', rounds: 3, restEx: 15, restRound: 90};
 const saveT = () => { try { localStorage.setItem('entreno.ajustes', JSON.stringify(cfg)); localStorage.setItem('entreno.descanso', JSON.stringify(rest)); } catch (e) {} };
 let st = {tab: 'hoy', pv: 'train', step: 0, m: null, mat: null, ex: null, q: '', target: null, month: today().slice(0, 7), day: today(), open: null, range: 30, metric: 'peso', sheet: null, editTpl: null, planName: '', src: null};
 let undo = null;
+// sesiones programadas que aún no has empezado: todo su cardio en máquina (calentamiento incluido) pasa a la primera máquina de la sesión
+{ let ch = 0; const t0 = today(); ses.forEach(s => { if (s.date < t0 || s.t0 || s.acc || s.fin || (s.items || []).some(it => (it.sets || []).some(x => x.d))) return; let mq = null;
+  const fix = it => { if (!it || it.m !== 'Cardio' || it.mat !== 'maq') return; const e0 = CMQ().find(e => e.id === it.ex); if (!e0) return; if (!mq) { mq = e0; return; } if (e0.id === mq.id) return; it.ex = mq.id; it.name = mq.name; it.v = mq.vars.includes(it.v) ? it.v : mqVar(it.v, mq); ch++; };
+  (s.items || []).forEach(fix); if (mq) (s.wu || []).forEach(w => { if (w.m === 'Cardio' && w.mat === 'maq' && w.ex !== mq.id) { w.ex = mq.id; w.name = mq.name; w.v = mqVar('Ritmo suave', mq); ch++; } }); }); if (ch) save(); }
 
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1800); }
 function go(p) { const fwd = (p.step !== undefined && p.step > (st.step || 0) && (p.tab || st.tab) === 'ej') || (p.open && p.open !== st.open); Object.assign(st, p); if (fwd) navPush(); render(); window.scrollTo({top: 0}); }
@@ -706,13 +710,16 @@ function genWU(items, alt) {
   }
   if (onlyCar) {
     const c = items[0], e = EX.find(x => x.id === c.ex);
-    out.push(e ? {ex: e.id, name: e.name, v: e.vars[0] + ' (ritmo muy suave)', m: e.m, mat: e.mat, dose: '5 min', d: false} : null);
+    out.push(e ? {ex: e.id, name: e.name, v: e.vars.find(v => /suave|^caminar$|paseo|técnica|rodaje|ruta llana|sin impacto|básico/i.test(v)) || e.vars[0], m: e.m, mat: e.mat, dose: '5 min muy suave', d: false} : null);
     out.push(wuIt('sin', 'Zancadas', 'Caminando', '8 por pierna'), wuIt('sin', 'Elevación de talones', 'Bilateral', '15 repeticiones'), wuIt('sin', 'Skipping', 'Rodillas altas', '30 s'));
     return out.filter(Boolean);
   }
   // 1) subir pulsaciones
-  const wm = (mats.has('maq') || mats.has('pol')) && [['Elíptica', 'Continua'], ['Bici estática', 'Ritmo suave'], ['Cinta de correr', 'Caminar en inclinación'], ['Remo ergómetro', 'Técnica']].map(([n, v]) => ({e: EX.find(x => x.mat === 'maq' && x.name === n), v})).filter(x => x.e && eqOn(x.e))[k ? 1 : 0];
-  if (wm || ((mats.has('maq') || mats.has('pol')) && (wm = [['Bici estática', 'Ritmo suave']].map(([n, v]) => ({e: EX.find(x => x.mat === 'maq' && x.name === n && eqOn(x)), v}))[0]).e)) out.push(wuIt('maq', wm.e.name, wm.v, '5 min suave'));
+  const cm = items.find(it => it.m === 'Cardio' && it.mat === 'maq'), cme = cm && EX.find(x => x.id === cm.ex), gymW = mats.has('maq') || mats.has('pol');
+  const wl = gymW ? [['Elíptica', 'Continua'], ['Bici estática', 'Ritmo suave'], ['Cinta de correr', 'Caminar en inclinación'], ['Remo ergómetro', 'Técnica']].map(([n, v]) => ({e: EX.find(x => x.mat === 'maq' && x.name === n), v})).filter(x => x.e && eqOn(x.e)) : [];
+  // si la sesión ya tiene cardio en máquina, se calienta en esa misma máquina
+  const wm = cme ? {e: cme, v: mqVar('Ritmo suave', cme)} : wl[k] || wl[0] || (gymW ? {e: EX.find(x => x.mat === 'maq' && x.name === 'Bici estática'), v: 'Ritmo suave'} : null);
+  if (wm && wm.e) out.push(wuIt('maq', wm.e.name, wm.v, '5 min suave'));
   else out.push(wuIt('sin', 'Jumping jacks', k ? 'Clásicos' : 'Sin impacto', '1 min'), wuIt('sin', 'Skipping', k ? 'Talones al glúteo' : 'Rodillas altas', '30 s'));
   // 2) movilidad general
   out.push(wuIt('sin', 'Gato-vaca', 'Clásico', '8 repeticiones'));
@@ -905,7 +912,73 @@ const GEN_MET = {
   hyr: ['Hyrox', 'Carrera combinada con las estaciones de Hyrox (SkiErg, trineo, burpees, remo, granjero, zancadas y wall balls), alternada con días de fuerza.', ['hyr', 'fb'], 3]
 };
 const GEN_WEEKS = [4, 6, 8, 12], WDN = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-const genSteps = g => g.mode === 'prog' ? ['mode', 'mat', 'obj', 'met', 'lvl', 'days', 'seq', 'car', 'min'] : ['mode', 'mat', 'obj', 'tipo', 'lvl', 'seq', 'car', 'min'];
+const genSteps = g => { const P = g.mode === 'prog';
+  if (g.kind === 'car') return P ? ['mode', 'kind', 'cw', 'ctype', 'lvl', 'days', 'min'] : ['mode', 'kind', 'cw', 'ctype', 'lvl', 'min'];
+  const S = P ? ['mode', 'kind', 'mat', 'obj', 'met', 'lvl', 'days', 'seq', 'car', 'min'] : ['mode', 'kind', 'mat', 'obj', 'tipo', 'lvl', 'seq', 'car', 'min'];
+  return g.kind === 'mus' ? S.filter(k => k !== 'car') : S; };
+const GEN_KIND = {mus: ['Musculación', 'Solo fuerza, con pesas, máquinas o tu propio peso. Después eliges si lo haces por series o en circuito.'], car: ['Cardio', 'Solo cardio: en una máquina, al aire libre o en casa. Después eliges el tipo de entreno: aeróbico, anaeróbico, umbral…'], mix: ['Mixto', 'Fuerza y cardio. Después eliges si la fuerza va por series o en circuito, y cómo encaja el cardio.']};
+const GEN_CW = {gym: ['En una máquina', 'Cinta, bici, elíptica, remo…: todo el entreno en la misma máquina, sin cambiar.'], ext: ['Al aire libre', 'Correr, caminar, bici, nadar…: una sola actividad en todo el entreno.'], casa: ['En casa', 'Sin máquinas: jumping jacks, skipping, burpees, boxeo de sombra y la comba si la tienes marcada.']};
+const GEN_CEXT = ['Running', 'Caminar', 'Ciclismo', 'Natación', 'Remo o kayak', 'Patinaje'];
+const GEN_CT = {
+  aer: ['Aeróbico (continuo)', 'Ritmo cómodo y constante, en el que puedes hablar (zona 2, esfuerzo 4-5 de 10). Mejora el corazón, la resistencia de base y la quema de grasa.'],
+  ana: ['Anaeróbico (intervalos HIIT)', 'Tramos muy intensos (8-9 de 10) con recuperaciones suaves. Mejora la velocidad y la potencia, y quema mucho en poco tiempo.'],
+  umb: ['Umbral (tempo)', 'Bloques largos a ritmo exigente pero sostenible (7 de 10: solo puedes decir frases cortas), con pausas suaves. Sube el ritmo que aguantas sin fundirte.'],
+  fart: ['Fartlek (cambios de ritmo)', 'Una pirámide de tramos rápidos de 1 a 4 minutos con recuperaciones entre medias. Mezcla trabajo aeróbico y anaeróbico.'],
+  tab: ['Tabata', 'Cada vuelta son 8 tandas de 20 s a tope con 10 s de descanso (4 minutos), y 1 minuto de pausa entre vueltas. Muy intenso.'],
+  mix: ['Combinado (recomendado)', 'Cada semana, la mayoría de días son aeróbicos y uno o dos son de intervalos, umbral o fartlek, que se van alternando. Es lo que mejor funciona a medio plazo.']
+};
+const genCTs = g => g.cw === 'casa' ? ['aer', 'ana', 'tab'] : ['aer', 'ana', 'umb', 'fart'];
+const ctName = t => GEN_CT[t][0].replace(/ \(.*\)/, '');
+const genAct = g => g.cw === 'gym' ? CMQ().find(e => e.name === g.ca) : g.cw === 'ext' ? EX.find(e => !e.hide && e.m === 'Cardio' && e.mat === 'ext' && e.name === g.ca) : null;
+// variante de la actividad según la intensidad (prueba cada patrón por orden)
+const CV = {easy: [/suave/i, /técnica|paseo|^caminar$|ruta llana|sin impacto|básico/i, /continu/i], aer: [/trote suave|rodaje suave|ritmo suave/i, /marcha rápida/i, /continu|carretera|crol/i], ste: [/carrera continua|ritmo continuo/i, /continu|marcha rápida|carretera|crol|^rodaje$/i], hard: [/interval|^series$|sprint|hiit/i, /tabata|cuestas?$|marcha rápida/i, /continu/i], tempo: [/con más resistencia|^cuestas$|ruta con desnivel/i, /carrera continua|ritmo continuo|marcha rápida/i, /continu/i], fart: [/fartlek/i, /interval|^series$|sprint|hiit/i, /marcha rápida|continu/i]};
+const cv = (e, t) => { for (const r of CV[t]) { const v = e.vars.find(x => r.test(x)); if (v) return v; } return e.vars[0]; };
+const cI = (e, v, r) => ({ex: e.id, name: e.name, v, m: 'Cardio', mat: e.mat, s: '1', r: String(r), k: ''});
+const secR = n => n % 60 ? n + ' s' : String(n / 60);
+// entreno de solo cardio: una sola máquina o actividad (o ejercicios sin material en casa). wb: semana del bloque (0-3), dl: descarga
+function genCar(g, t, wb = 0, dl = false) {
+  const B = Math.max(10, (g.min || 30) - (g.wu ? 5 : 0)), L = g.lvl || 1, p = dl ? 0 : wb;
+  const fin = (items, circ, conf) => ({items, circ, conf, est: (circ ? estMin(items, true, conf.rounds, conf.restEx, conf.restRound) : estMin(items, false)) + (g.wu ? 5 : 0)});
+  const fit = (per, extra, lo, hi) => Math.max(lo, Math.min(hi, Math.floor((B * 60 + extra) / per)));
+  if (g.cw === 'casa') {
+    const mv = (n, v) => { const e = EX.find(x => !x.hide && x.m === 'Cardio' && x.name === n); return e && (e.mat === 'sin' || eqOn(e)) && e.vars.includes(v) ? e : null; };
+    const pick = list => { const L2 = list.map(([n, v]) => (e => e && [e, v])(mv(n, v))).filter(Boolean), o = (g.seed || 0) % L2.length; return [...L2.slice(o), ...L2.slice(0, o)]; };
+    if (t === 'aer') { const M = pick([['Jumping jacks', 'Sin impacto'], ['Boxeo de sombra', 'Continuo'], ['Skipping', L > 1 ? 'Rodillas altas' : 'Talones al glúteo'], ['Subir escaleras', 'Andando'], ['Comba', 'Básico']]);
+      // minutos por ejercicio que mejor encajan en el tiempo
+      const d = (L > 1 ? [3, 2] : [2, 1]).map(d => ({d, n: fit(M.length * d * 60 + 60, 60, 1, 8)})).map(o => ({...o, gap: Math.abs(B * 60 - (o.n * (M.length * o.d * 60 + 60) - 60))})).sort((a, b) => a.gap - b.gap)[0];
+      const items = M.map(([e, v]) => cI(e, v, d.d)), conf = {rounds: d.n, restEx: 0, restRound: 60}; if (dl) conf.rounds = Math.max(1, conf.rounds - 1); return fin(items, true, conf); }
+    if (t === 'tab') { const M = pick([['Burpees', L > 1 ? 'Clásicos' : 'Sin flexión'], ['Jumping jacks', L > 2 ? 'Con sentadilla' : 'Clásicos'], ['Skipping', 'Rodillas altas'], ['Boxeo de sombra', 'Continuo'], ['Comba', L > 2 ? 'Doble salto' : 'Básico']]);
+      const items = Array.from({length: 8}, (_, i) => cI(M[i % M.length][0], M[i % M.length][1], '20 s')), conf = {rounds: fit(300, 60, 2, 8), restEx: 10, restRound: 60}; if (dl) conf.rounds = Math.max(2, conf.rounds - 1); return fin(items, true, conf); }
+    const M = pick([['Burpees', L > 1 ? 'Clásicos' : 'Sin flexión'], ['Skipping', 'Rodillas altas'], ['Jumping jacks', L > 2 ? 'Con sentadilla' : 'Clásicos'], ['Boxeo de sombra', 'Continuo'], ['Comba', L > 2 ? 'Doble salto' : 'Alterno']]);
+    const W = [30, 40, 45][L - 1] + 5 * p, R = [30, 20, 15][L - 1], items = M.map(([e, v]) => cI(e, v, W + ' s')), conf = {rounds: fit(items.length * (W + R) + 60, 60, 2, 10), restEx: R, restRound: 60};
+    if (dl) conf.rounds = Math.max(2, Math.round(conf.rounds * .6)); return fin(items, true, conf);
+  }
+  const e = genAct(g); if (!e) return fin([], false, {});
+  if (t === 'aer') { let main = B >= 25 ? B - 5 : B; if (dl) main = Math.max(10, Math.round(main * .75 / 5) * 5); const v1 = cv(e, L === 1 ? 'aer' : 'ste'), v2 = cv(e, 'easy');
+    return fin(B >= 25 && v1 !== v2 ? [cI(e, v1, main), cI(e, v2, 5)] : [cI(e, v1, B >= 25 && !dl ? B : main)], false, {}); }
+  if (t === 'ana') { const W = Math.min(90, [30, 40, 60][L - 1] + 10 * p), R = [90, 80, 60][L - 1], conf = {rounds: fit(W + R, 0, 4, 20), restEx: 0, restRound: 0};
+    if (dl) conf.rounds = Math.max(3, Math.round(conf.rounds * .6)); return fin([cI(e, cv(e, 'hard'), secR(W)), cI(e, cv(e, 'easy'), secR(R))], true, conf); }
+  if (t === 'umb') { let T = [5, 8, 10][L - 1] + p; const R = 2; let n = Math.max(2, Math.floor(B / (T + R))); while (n * (T + R) > B && T > 3) T--; if (dl) n = Math.max(1, n - 1);
+    return fin([cI(e, cv(e, 'tempo'), T), cI(e, cv(e, 'easy'), R)], true, {rounds: n, restEx: 0, restRound: 0}); }
+  // fartlek: pirámide de tramos rápidos con recuperación suave, en la misma actividad
+  let H = [[1, 2, 1], [1, 2, 3, 2, 1], [2, 3, 4, 3, 2]][L - 1].slice(); const rec = L === 1 ? 2 : 1;
+  if (dl) H = H.slice(0, Math.max(2, H.length - 2));
+  const core = () => H.reduce((a, h) => a + h + rec, 0); while (H.length > 2 && B - core() < 4) H.splice(Math.floor(H.length / 2), 1);
+  const spare = Math.max(2, B - core()), open = Math.max(2, Math.round(spare / 2)), cool = Math.max(2, spare - open), vh = cv(e, 'fart'), ve = cv(e, 'easy'), vs = cv(e, 'ste');
+  const items = [cI(e, vs, open)]; H.forEach((h, i) => { items.push(cI(e, vh, h)); items.push(cI(e, ve, rec + (i === H.length - 1 ? cool : 0))); });
+  return fin(items, false, {});
+}
+// programa de cardio: días aeróbicos con algún día de intervalos, umbral o fartlek alternándose; cada semana sube un poco la exigencia
+function genProgCar(g) {
+  const wd = [...g.wd].sort((a, b) => a - b), deload = g.weeks >= 8, out = [], d0 = g.d0 || today(), n = wd.length, hard = g.cw === 'casa' ? ['ana', 'tab'] : ['ana', 'umb', 'fart'];
+  for (let off = 0; off < g.weeks * 7; off++) {
+    const date = addDays(d0, off), dow = parse(date).getDay() || 7, w = Math.floor(off / 7) + 1, wb = (w - 1) % 4, dl = deload && wb === 3, i = wd.indexOf(dow);
+    if (i < 0) continue;
+    const t = g.ctype !== 'mix' ? g.ctype : n === 1 ? (w % 2 ? 'aer' : hard[0]) : i === 1 ? hard[(w - 1) % hard.length] : n >= 5 && i === 3 ? hard[w % hard.length] : 'aer';
+    out.push({date, w, t: 'c' + t, dl, name: ctName(t), ...genCar(g, t, wb, dl)});
+  }
+  return {ok: out.some(x => x.items.length), ses: out, nv: 1, deload};
+}
 const tName = t => t === 'hyr' ? 'Hyrox' : GEN_TIPOS[t][0].replace(/ \(.*\)/, '');
 const GEN_SEQ = {norm: 'Series con descanso', circ: 'En circuito'};
 // objetivo: [nombre, explicación, reps en series, reps en circuito, rango, descanso, prob. multiarticular, series extra, RIR]
@@ -1089,6 +1162,7 @@ function genProg(g) {
 // confirmación propia (en vez de confirm()) para borrar
 let askFn = null;
 function ask(msg, ok, fn) { $('ask-t').textContent = msg; $('ask-y').textContent = ok || 'Borrar'; askFn = fn; $('ask').hidden = false; $('ask-y').focus(); }
+const CT_HOW = {aer: 'Mantén un ritmo en el que puedas hablar con frases completas. Si te ahogas, baja.', ana: 'Los tramos rápidos, casi a tope (8-9 de 10). En la recuperación, muy suave hasta que puedas volver a apretar.', umb: 'Los bloques a 7 de 10: exigente pero constante, sin acabar fundido. Las pausas, suaves.', fart: 'Empieza suave, aprieta en cada tramo rápido (cuanto más corto, más fuerte) y recupera suave entre medias.', tab: 'Cada tanda de 20 s, a tope. Los 10 s, quieto respirando. Entre vueltas, 1 minuto para recuperar.'};
 function sheetGen() {
   const g = st.gen, S = genSteps(g), N = S.length, step = g.step, key = S[step], prog = g.mode === 'prog';
   $('sh-t').textContent = prog ? 'Asistente de programas' : 'Asistente de entreno';
@@ -1102,18 +1176,44 @@ function sheetGen() {
   const O = GEN_OBJ[g.obj] || GEN_OBJ.hip;
   let b = '', ok = true;
   if (key === 'mode') { b = head('¿Qué quieres crear?') + `<button class="gmode ${g.mode === 'one' ? 'on' : ''}" data-a="genSet" data-n="mode:one"><b>Un entreno</b><span>Una sesión suelta, para hacerla hoy o guardarla en tus entrenos.</span></button><button class="gmode ${prog ? 'on' : ''}" data-a="genSet" data-n="mode:prog"><b>Un programa de varias semanas</b><span>Full body, torso / pierna, PPL, por grupos o Hyrox. Va cambiando los ejercicios y la carga entre sesiones, y lo programa en tu calendario.</span></button>`; ok = !!g.mode; }
+  else if (key === 'kind') { b = head(prog ? '¿De qué quieres el programa?' : '¿De qué quieres el entreno?') + Object.entries(GEN_KIND).map(([k, x]) => `<button class="gmode ${g.kind === k ? 'on' : ''}" data-a="genSet" data-n="kind:${k}"><b>${x[0]}</b><span>${x[1]}</span></button>`).join(''); ok = !!g.kind; }
+  else if (key === 'cw') { const L = g.cw === 'gym' ? CMQ() : g.cw === 'ext' ? GEN_CEXT.map(n => EX.find(e => !e.hide && e.m === 'Cardio' && e.mat === 'ext' && e.name === n)).filter(Boolean) : [];
+    b = head('¿Dónde haces el cardio?') + `<div class="seg gseg">${Object.entries(GEN_CW).map(([k, x]) => segB('genSet', 'cw:' + k, g.cw === k, x[0])).join('')}</div>${g.cw ? `<p class="note">${GEN_CW[g.cw][1]}</p>` : ''}`
+      + (L.length ? `<div class="tpl" style="margin:10px 0 0"><b>${g.cw === 'gym' ? '¿Con qué máquina?' : '¿Qué actividad?'}</b><p class="note" style="margin:4px 0 8px">Todo el entreno se hace con ${g.cw === 'gym' ? 'esta máquina' : 'esta actividad'}.</p><div class="seg gseg" style="margin:0">${L.map(e => segB('genSet', 'ca:' + e.name, g.ca === e.name, esc(e.name))).join('')}</div>${g.ca && genAct(g) ? `<p class="note" style="margin:6px 0 0">${esc(genAct(g).vars.join(', '))}.</p>` : ''}</div>` : '');
+    ok = !!g.cw && (g.cw === 'casa' || !!genAct(g)); }
+  else if (key === 'ctype') { const L = genCTs(g).concat(prog ? ['mix'] : []); b = head(prog ? '¿Qué tipo de cardio?' : '¿Qué tipo de entreno de cardio?', 'Aeróbico (ritmo suave y largo) y anaeróbico (tramos a tope y cortos) son los dos grandes tipos; los demás los combinan.') + `<div class="seg gseg">${L.map(k => segB('genSet', 'ctype:' + k, g.ctype === k, GEN_CT[k][0])).join('')}</div>${L.includes(g.ctype) ? `<p class="note">${GEN_CT[g.ctype][1]}</p>` : ''}`; ok = L.includes(g.ctype); }
   else if (key === 'mat') { b = head('¿Qué material tienes?', 'Elige todos los que puedas usar.') + `<div class="seg gseg">${GEN_MATS.map(k => segB('genMat', k, g.mats.includes(k), esc(MAT[k].n))).join('')}</div>${g.mats.length ? `<p class="note">${g.mats.map(k => `<b>${esc(MAT[k].n)}:</b> ${esc(MAT[k].d)}`).join('. ')}.</p>` : ''}`; ok = g.mats.length > 0; }
   else if (key === 'obj') { const o = GEN_OBJ[g.obj]; b = head('¿Cuál es tu objetivo?', 'Con él elijo los ejercicios, las repeticiones y el peso orientativo.') + `<div class="seg gseg">${Object.entries(GEN_OBJ).map(([k, x]) => segB('genSet', 'obj:' + k, g.obj === k, x[0])).join('')}</div>${o ? `<p class="note">${esc(o[1])} Unas ${o[4]} repeticiones por serie, dejando ${o[8]} en reserva, y ${o[5]} de descanso.</p>` : ''}`; ok = !!g.obj; }
   else if (key === 'tipo') { b = head('¿Qué quieres entrenar?') + `<div class="seg gseg">${Object.entries(GEN_TIPOS).map(([k, [n]]) => segB('genSet', 'tipo:' + k, g.tipo === k, esc(n))).join('')}</div>${g.tipo ? `<p class="note">${({fb: 'Todo el cuerpo en una sesión: pierna, empuje, tirón y core.', sup: 'Pecho, espalda, hombros y brazos.', inf: 'Cuádriceps, glúteos, isquios y gemelos.', emp: 'Músculos que empujan: pecho, hombros y tríceps.', tir: 'Músculos que tiran: espalda, bíceps y antebrazo.', core: 'Abdomen, lumbar y glúteo: estabilidad y postura.', pt: 'Pecho y tríceps, que trabajan juntos en los empujes.', eb: 'Espalda y bíceps, que trabajan juntos en los tirones.', hc: 'Hombros y abdomen.'})[g.tipo]}</p>` : ''}`; ok = !!g.tipo; }
-  else if (key === 'met') { const m = GEN_MET[g.met]; b = head('¿Qué tipo de programa?') + `<div class="seg gseg">${Object.entries(GEN_MET).map(([k, x]) => segB('genSet', 'met:' + k, g.met === k, esc(x[0]))).join('')}</div>${m ? `<p class="note">${esc(m[1])} Lo ideal son ${m[3]} días por semana.</p>` : ''}`; ok = !!g.met; }
+  else if (key === 'met') { const m = GEN_MET[g.met]; b = head('¿Qué tipo de programa?') + `<div class="seg gseg">${Object.entries(GEN_MET).filter(([k]) => g.kind !== 'mus' || k !== 'hyr').map(([k, x]) => segB('genSet', 'met:' + k, g.met === k, esc(x[0]))).join('')}</div>${m ? `<p class="note">${esc(m[1])} Lo ideal son ${m[3]} días por semana.</p>` : ''}`; ok = !!g.met; }
   else if (key === 'lvl') { b = head('¿Cuál es tu nivel?', 'Principiante: menos de 6 meses entrenando. Intermedio: de 6 meses a 2 años. Avanzado: más.') + `<div class="seg gseg">${[1, 2, 3].map(n => segB('genSet', 'lvl:' + n, g.lvl === n, LVL[n])).join('')}</div>`; ok = !!g.lvl; }
+  else if (key === 'days' && g.kind === 'car') { b = head('¿Qué días haces cardio?', 'Lo ideal son 3 o 4 días por semana. Los días de intervalos o umbral van separados para que recuperes.') + wdB('genWd', g.wd) + `<p class="note">${g.wd.length} ${g.wd.length === 1 ? 'día' : 'días'} por semana.</p><p class="flabel" style="margin:14px 0 6px">¿Cuántas semanas?</p><div class="seg gseg">${GEN_WEEKS.map(n => segB('genSet', 'weeks:' + n, g.weeks === n, n + ' semanas')).join('')}</div><label class="l" style="margin-top:14px">Empieza el<input class="f" type="date" id="gen-d0" value="${esc(g.d0)}"></label>`; ok = g.wd.length > 0 && !!g.weeks; }
   else if (key === 'days') { const m = GEN_MET[g.met]; b = head(g.met === 'hyr' ? '¿Qué días entrenas?' : '¿Qué días entrenas fuerza?', `Para ${esc(m[0])} lo ideal son ${m[3]} días por semana, con algún día de descanso entre medias.`) + wdB('genWd', g.wd) + `<p class="note">${g.wd.length} ${g.wd.length === 1 ? 'día' : 'días'} por semana.</p><p class="flabel" style="margin:14px 0 6px">¿Cuántas semanas?</p><div class="seg gseg">${GEN_WEEKS.map(n => segB('genSet', 'weeks:' + n, g.weeks === n, n + ' semanas')).join('')}</div><label class="l" style="margin-top:14px">Empieza el<input class="f" type="date" id="gen-d0" value="${esc(g.d0)}"></label>`; ok = g.wd.length > 0 && !!g.weeks; }
   else if (key === 'seq') { b = head(prog ? (g.met === 'hyr' ? '¿Cómo quieres los días de fuerza?' : '¿Cómo quieres las sesiones?') : '¿Cómo lo quieres hacer?') + `<div class="seg gseg">${Object.entries(GEN_SEQ).map(([k, n]) => segB('genSet', 'seq:' + k, g.seq === k, n)).join('')}</div><p class="note">${g.seq === 'circ' ? 'Todos los ejercicios seguidos, con poco descanso, y se repite por vueltas.' : g.seq ? 'Todas las series de un ejercicio, descansando entre ellas, y luego el siguiente.' : ''}</p>`; ok = !!g.seq; }
-  else if (key === 'car' && !prog) { b = head('¿Lo combinas con cardio?') + `<div class="seg gseg">${segB('genSet', 'car:0', g.car === false, 'Solo fuerza')}${segB('genSet', 'car:1', g.car === true, 'Sí, con cardio')}</div><p class="note">${g.car ? (g.seq === 'circ' ? 'Se intercalan estaciones de cardio de 1 minuto cada dos ejercicios de fuerza: suben las pulsaciones mientras descansa el músculo trabajado.' : 'Un bloque de cardio al final (≈25% del tiempo), después de la fuerza, para no llegar cansado a los ejercicios técnicos.') + (g.mats.includes('maq') || g.mats.includes('pol') ? ' Usará la máquina que elijas abajo.' : ' Usará cardio sin material y los accesorios que marques.') : ''}</p>${g.car ? eqBox : ''}`; ok = g.car !== null && g.car !== undefined && (!g.car || !gymG || !!g.mq); }
-  else if (key === 'car') { b = head(g.met === 'hyr' ? '¿Añades más cardio?' : '¿Y el cardio?', g.met === 'hyr' ? 'Las sesiones de Hyrox ya llevan carrera. Puedes sumar cardio a los días de fuerza o días propios.' : '') + `<div class="seg gseg">${segB('genSet', 'cm:no', g.cm === 'no', 'Sin cardio')}${segB('genSet', 'cm:in', g.cm === 'in', 'Dentro de las sesiones')}${segB('genSet', 'cm:days', g.cm === 'days', 'En días propios')}</div>`
+  else if (key === 'car' && !prog) { b = head(g.kind === 'mix' ? '¿Cómo quieres el cardio?' : '¿Lo combinas con cardio?') + (g.kind === 'mix' ? '' : `<div class="seg gseg">${segB('genSet', 'car:0', g.car === false, 'Solo fuerza')}${segB('genSet', 'car:1', g.car === true, 'Sí, con cardio')}</div>`) + `<p class="note">${g.car ? (g.seq === 'circ' ? 'Se intercalan estaciones de cardio de 1 minuto cada dos ejercicios de fuerza: suben las pulsaciones mientras descansa el músculo trabajado.' : 'Un bloque de cardio al final (≈25% del tiempo), después de la fuerza, para no llegar cansado a los ejercicios técnicos.') + (g.mats.includes('maq') || g.mats.includes('pol') ? ' Usará la máquina que elijas abajo.' : ' Usará cardio sin material y los accesorios que marques.') : ''}</p>${g.car ? eqBox : ''}`; ok = g.car !== null && g.car !== undefined && (!g.car || !gymG || !!g.mq); }
+  else if (key === 'car') { b = head(g.met === 'hyr' ? '¿Añades más cardio?' : '¿Y el cardio?', g.met === 'hyr' ? 'Las sesiones de Hyrox ya llevan carrera. Puedes sumar cardio a los días de fuerza o días propios.' : '') + `<div class="seg gseg">${g.kind === 'mix' ? '' : segB('genSet', 'cm:no', g.cm === 'no', 'Sin cardio')}${segB('genSet', 'cm:in', g.cm === 'in', 'Dentro de las sesiones')}${segB('genSet', 'cm:days', g.cm === 'days', 'En días propios')}</div>`
     + (g.cm === 'in' ? `<p class="note">Cada sesión de fuerza lleva su parte de cardio: ${g.seq === 'circ' ? 'estaciones de 1 minuto intercaladas entre los ejercicios' : 'un bloque al final (≈25% del tiempo), después de la fuerza'}.</p>` : g.cm === 'days' ? `<p class="note">Elige los días de cardio. Se alternan rodajes suaves, para la base aeróbica, e intervalos, que suben la intensidad. Mejor en días sin fuerza, para que recuperes.</p>${wdB('genCwd', g.cwd)}${g.cwd.some(d => g.wd.includes(d)) ? '<p class="note">Algún día coincide con fuerza: ese día tendrás las dos sesiones.</p>' : ''}` : '')
     + (g.cm === 'in' || g.cm === 'days' || g.met === 'hyr' ? eqBox : ''); ok = !!g.cm && (g.cm !== 'days' || g.cwd.length > 0) && (g.cm === 'no' || !gymG || !!g.mq); }
-  else if (key === 'min') { b = head(prog ? '¿Cuánto dura cada sesión?' : '¿Cuánto tiempo tienes?') + `<div class="seg gseg">${GEN_MIN.map(n => segB('genSet', 'min:' + n, g.min === n, n + ' min')).join('')}</div>${g.min ? `<p class="note">Ajusto el número de ejercicios, series${g.seq === 'circ' ? ' y vueltas' : ''} para que quepa en ${g.min} minutos, contando los descansos.</p>` : ''}<label class="chkl" style="margin-top:8px"><input type="checkbox" id="gen-wu" ${g.wu ? 'checked' : ''}> Incluir calentamiento (≈5 min, entra en el tiempo): pulsaciones, movilidad y series suaves</label>`; ok = !!g.min; }
+  else if (key === 'min') { const short = g.kind === 'car' && (g.ctype === 'ana' || g.ctype === 'tab'), MN = short ? GEN_MIN.filter(n => n <= 45) : GEN_MIN; b = head(prog ? '¿Cuánto dura cada sesión?' : '¿Cuánto tiempo tienes?', short ? 'Los intervalos intensos no deberían pasar de 45 minutos: más tiempo no mejora el resultado y aumenta el riesgo de lesión.' : g.kind === 'car' && prog && g.ctype === 'mix' ? 'Los días de intervalos duran como mucho unos 45 minutos aunque elijas más.' : '') + `<div class="seg gseg">${MN.map(n => segB('genSet', 'min:' + n, g.min === n, n + ' min')).join('')}</div>${g.min ? `<p class="note">${g.kind === 'car' ? `Ajusto la duración de los bloques, los intervalos y las vueltas para que quepa en ${g.min} minutos.` : `Ajusto el número de ejercicios, series${g.seq === 'circ' ? ' y vueltas' : ''} para que quepa en ${g.min} minutos, contando los descansos.`}</p>` : ''}<label class="chkl" style="margin-top:8px"><input type="checkbox" id="gen-wu" ${g.wu ? 'checked' : ''}> Incluir calentamiento (≈5 min, entra en el tiempo): ${g.kind === 'car' ? 'ritmo muy suave y movilidad' : 'pulsaciones, movilidad y series suaves'}</label>`; ok = MN.includes(g.min); }
+  else if (prog && g.kind === 'car') {
+    const P = g.prog, weeks = [], e = genAct(g);
+    P.ses.forEach(x => (weeks[x.w - 1] = weeks[x.w - 1] || []).push(x));
+    const tl = [...new Set(P.ses.map(x => x.t.slice(1)))];
+    b = !P.ok ? '<p class="empty">No he podido montar el programa. Vuelve atrás y elige otra actividad.</p>' : `<input class="f" id="gen-name" value="${esc(g.name)}" aria-label="Nombre del programa" style="margin-bottom:10px">
+    <div class="pl"><div class="tags"><span>Cardio</span><span>${esc(g.cw === 'casa' ? 'En casa' : e ? e.name : '')}</span><span>${esc(GEN_CT[g.ctype][0])}</span><span>${LVL[g.lvl]}</span></div></div>
+    <div class="stats"><div><b>${g.weeks}</b><span>semanas</span></div><div><b>${g.wd.length}</b><span>días/sem.</span></div><div><b>${P.ses.filter(x => x.items.length).length}</b><span>sesiones</span></div><div><b>≈${g.min}</b><span>min</span></div></div>
+    <p class="note">Tipos de sesión: ${tl.map(t => ctName(t).toLowerCase()).join(', ')}. ${g.ctype === 'mix' ? 'La mayoría de días son aeróbicos y los de más intensidad van separados. ' : ''}Cada semana los intervalos se alargan un poco${tl.includes('umb') ? ' y los bloques de umbral suben un minuto' : ''}, y los días aeróbicos mantienen su duración.${P.deload ? ' La cuarta semana de cada bloque es más suave (descarga) para que recuperes.' : ''}</p>
+    ${weeks.map((L, i) => `<details class="det gw" ${i ? '' : 'open'}><summary>Semana ${i + 1}${L.some(x => x.dl) ? ' · descarga' : ''} <small>${L.length} sesiones</small></summary>${L.filter(x => x.items.length).map(x => `<div class="gses"><p class="gst"><b>${esc(x.name)}</b> · ${esc(nice(x.date))}${x.circ ? ` · ${x.conf.rounds} ${x.conf.rounds === 1 ? 'vuelta' : 'vueltas'}` : ''} · ≈${x.est} min</p>${exList(x.items, x.circ)}</div>`).join('')}</details>`).join('')}`;
+  }
+  else if (g.kind === 'car') {
+    const r = g.res, e = genAct(g), t = g.ctype;
+    b = !r.items.length ? '<p class="empty">No he podido montar el entreno. Vuelve atrás y elige otra actividad.</p>' : `<input class="f" id="gen-name" value="${esc(g.name)}" aria-label="Nombre del entreno" style="margin-bottom:10px">
+    <div class="pl"><div class="tags"><span>Cardio</span><span>${esc(g.cw === 'casa' ? 'En casa' : e ? e.name : '')}</span><span>${esc(GEN_CT[t][0])}</span><span>${LVL[g.lvl]}</span>${r.circ ? `<span>${r.conf.rounds} ${r.conf.rounds === 1 ? 'vuelta' : 'vueltas'}</span>` : ''}${g.wu ? '<span>Con calentamiento</span>' : ''}</div></div>
+    <div class="stats"><div><b>${r.items.length}</b><span>${r.items.length === 1 ? 'bloque' : 'bloques'}</span></div>${r.circ ? `<div><b>${r.conf.rounds}</b><span>vueltas</span></div>` : ''}<div><b>≈${r.est}</b><span>min</span></div></div>
+    <p class="note">${esc(GEN_CT[t][1])}</p>
+    <div class="sug" style="margin:0 0 10px"><span>🎯 <b>Cómo hacerlo:</b> ${CT_HOW[t]}${r.circ ? ' Repite la lista las vueltas indicadas.' : ''}</span></div>
+    ${exList(r.items, r.circ)}`;
+  }
   else if (prog) {
     const P = g.prog, weeks = [];
     P.ses.forEach(x => (weeks[x.w - 1] = weeks[x.w - 1] || []).push(x));
@@ -1138,9 +1238,9 @@ function sheetGen() {
   $('sh-b').innerHTML = b;
   $('sh-f').innerHTML = step < N ? `${step ? '<button class="btn" data-a="genBack">Atrás</button>' : '<button class="btn" data-a="closeSheet">Cancelar</button>'}<button class="btn p" data-a="genNext" ${ok ? '' : 'disabled'}>${step === N - 1 ? (prog ? 'Crear programa' : 'Generar propuesta') : 'Siguiente'}</button>`
     : prog ? `<button class="btn" data-a="genBack">Cambiar respuestas</button><button class="btn" data-a="genAgain">↻ Otra propuesta</button>${g.prog.ok ? '<button class="btn p" data-a="genProgGo">▶ Programar en el calendario</button>' : ''}`
-    : `<button class="btn" data-a="genBack">Cambiar respuestas</button><button class="btn" data-a="genAgain">↻ Otra propuesta</button>${g.res.items.length >= 3 ? '<button class="btn" data-a="genEdit">Editar</button><button class="btn" data-a="genSave">Guardar en mis entrenos</button><button class="btn p" data-a="genSave" data-n="go">▶ Guardar y empezar hoy</button>' : ''}`;
+    : `<button class="btn" data-a="genBack">Cambiar respuestas</button><button class="btn" data-a="genAgain">↻ Otra propuesta</button>${g.res.items.length >= (g.kind === 'car' ? 1 : 3) ? '<button class="btn" data-a="genEdit">Editar</button><button class="btn" data-a="genSave">Guardar en mis entrenos</button><button class="btn p" data-a="genSave" data-n="go">▶ Guardar y empezar hoy</button>' : ''}`;
 }
-const genRun = () => { const g = st.gen; if (g.mode === 'prog') { g.prog = genProg(g); g.name = `${GEN_MET[g.met][0]} · ${g.weeks} semanas`; return; } g.res = genPlan(g); g.name = `${GEN_TIPOS[g.tipo][0].replace(/ \(.*\)/, '')} · ${g.min} min${g.car ? ' + cardio' : ''}${g.seq === 'circ' ? ' · circuito' : ''}`; };
+const genRun = () => { const g = st.gen; if (g.kind === 'car') { const e = genAct(g), act = g.cw === 'casa' ? 'en casa' : e ? e.name : ''; if (g.mode === 'prog') { g.prog = genProgCar(g); g.name = `Cardio ${g.ctype === 'mix' ? 'combinado' : ctName(g.ctype).toLowerCase()} · ${act} · ${g.weeks} semanas`; } else { g.res = genCar(g, g.ctype); g.name = `${ctName(g.ctype)} · ${act} · ${g.min} min`; } return; } if (g.mode === 'prog') { g.prog = genProg(g); g.name = `${GEN_MET[g.met][0]} · ${g.weeks} semanas`; return; } g.res = genPlan(g); g.name = `${GEN_TIPOS[g.tipo][0].replace(/ \(.*\)/, '')} · ${g.min} min${g.car ? ' + cardio' : ''}${g.seq === 'circ' ? ' · circuito' : ''}`; };
 const genTpl = () => { const g = st.gen, r = g.res; return {id: uid(), name: ($('gen-name')?.value || g.name).trim() || g.name, items: r.items, wu: !!g.wu, ...(r.circ ? {type: 'circ', ...r.conf} : {type: 'norm'})}; };
 
 
@@ -1763,9 +1863,11 @@ const A = {
   askYes: () => { $('ask').hidden = true; const f = askFn; askFn = null; if (f) f(); },
   askNo: () => { $('ask').hidden = true; askFn = null; },
   tplDel: d => { const t = tpls.find(x => x.id === d.id); if (!t) return; ask(`¿Borrar el entreno «${t.name}»? Las sesiones que ya tengas en el calendario no se borran.`, 'Borrar entreno', () => { undo = {kind: 'tpl', data: JSON.stringify(tpls)}; tpls = tpls.filter(x => x.id !== d.id); save(); render(); toast('Entreno borrado'); }); },
-  genOpen: () => { const p = cfg.gen || {}, nm = (() => { const d = new Date(); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); return ymd(d); })(); st.gen = {step: 0, mq: p.mq || null, mode: p.mode || null, mats: p.mats || ['sin'], obj: p.obj || null, tipo: p.tipo || null, lvl: p.lvl || null, seq: p.seq || null, car: typeof p.car === 'boolean' ? p.car : null, min: p.min || null, wu: p.wu !== false, met: p.met || null, wd: p.wd || [1, 3, 5], weeks: p.weeks || 8, cm: p.cm || null, cwd: p.cwd || [], d0: nm, seed: Date.now() % 1e9}; openSheet('gen'); },
+  genOpen: () => { const p = cfg.gen || {}, nm = (() => { const d = new Date(); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); return ymd(d); })(); st.gen = {step: 0, mq: p.mq || null, kind: p.kind || null, cw: p.cw || null, ca: p.ca || null, ctype: p.ctype || null, mode: p.mode || null, mats: p.mats || ['sin'], obj: p.obj || null, tipo: p.tipo || null, lvl: p.lvl || null, seq: p.seq || null, car: typeof p.car === 'boolean' ? p.car : null, min: p.min || null, wu: p.wu !== false, met: p.met || null, wd: p.wd || [1, 3, 5], weeks: p.weeks || 8, cm: p.cm || null, cwd: p.cwd || [], d0: nm, seed: Date.now() % 1e9}; const g = st.gen; if (g.kind === 'mus') { g.car = false; g.cm = 'no'; } else if (g.kind === 'mix') { g.car = true; if (g.cm === 'no') g.cm = null; } openSheet('gen'); },
   genMat: d => { const g = st.gen, i = g.mats.indexOf(d.n); if (i >= 0) g.mats.splice(i, 1); else g.mats.push(d.n); sheetGen(); },
   genSet: d => { const g = st.gen, [k, v] = d.n.split(':'); g[k] = ['lvl', 'min', 'weeks'].includes(k) ? +v : k === 'car' ? v === '1' : v;
+    if (k === 'kind') { if (v === 'mus') { g.car = false; g.cm = 'no'; if (g.met === 'hyr') g.met = null; } else if (v === 'mix') { g.car = true; if (g.cm === 'no') g.cm = null; } }
+    if (k === 'cw') { const L = v === 'gym' ? CMQ().map(e => e.name) : v === 'ext' ? GEN_CEXT : []; if (!L.includes(g.ca)) g.ca = v === 'gym' && g.mq && L.includes(g.mq) ? g.mq : null; if (g.ctype && !genCTs(g).concat('mix').includes(g.ctype)) g.ctype = null; }
     if (k === 'cm' && v === 'days' && !g.cwd.length) { const fr = [1, 2, 3, 4, 5, 6, 7].filter(x => !g.wd.includes(x)); g.cwd = [...fr.filter(x => g.wd.includes(x - 1 || 7)), ...fr].filter((x, i, a) => a.indexOf(x) === i).slice(0, 2).sort(); }
     sheetGen(); },
   genWd: d => { const a = st.gen.wd, n = +d.n, i = a.indexOf(n); if (i >= 0) a.splice(i, 1); else a.push(n); a.sort(); sheetGen(); },
@@ -1773,7 +1875,7 @@ const A = {
   genProgGo: () => { const g = st.gen, P = g.prog, id = 'g' + uid(); undo = {kind: 'ses', data: JSON.stringify(ses), open: null}; let n = 0;
     P.ses.forEach(x => { if (!x.items.length) return; const wu = !!g.wu && x.t !== 'car', s = makeSes(x.date, `${x.name} · sem. ${x.w}`, x.items, x.circ ? {type: 'circ', ...x.conf, wu} : {type: 'norm', wu}); s.planRun = id; ses.push(s); n++; });
     save(); closeSheet(); toast(`${n} sesiones programadas`); const d0 = P.ses[0].date; go({tab: 'cal', month: d0.slice(0, 7), day: d0, open: null}); },
-  genNext: () => { const g = st.gen, S = genSteps(g); if (S[g.step] === 'days') g.d0 = $('gen-d0')?.value || g.d0; g.step++; if (g.step === S.length) { cfg.gen = {mode: g.mode, mats: g.mats, obj: g.obj, tipo: g.tipo, lvl: g.lvl, seq: g.seq, car: g.car, min: g.min, wu: g.wu, met: g.met, wd: g.wd, weeks: g.weeks, cm: g.cm, cwd: g.cwd, mq: g.mq}; saveT(); genRun(); } sheetGen(); $('sh-b').scrollTop = 0; },
+  genNext: () => { const g = st.gen, S = genSteps(g); if (S[g.step] === 'days') g.d0 = $('gen-d0')?.value || g.d0; g.step++; if (g.step === S.length) { cfg.gen = {mode: g.mode, mats: g.mats, obj: g.obj, tipo: g.tipo, lvl: g.lvl, seq: g.seq, car: g.car, min: g.min, wu: g.wu, met: g.met, wd: g.wd, weeks: g.weeks, cm: g.cm, cwd: g.cwd, mq: g.mq, kind: g.kind, cw: g.cw, ca: g.ca, ctype: g.ctype}; saveT(); genRun(); } sheetGen(); $('sh-b').scrollTop = 0; },
   genBack: () => { const g = st.gen; if (genSteps(g)[g.step] === 'days') g.d0 = $('gen-d0')?.value || g.d0; g.step = Math.min(g.step, genSteps(g).length) - 1; sheetGen(); },
   genAgain: () => { st.gen.seed = (st.gen.seed * 7 + 13) % 1e9; genRun(); sheetGen(); $('sh-b').scrollTop = 0; },
   genSave: d => { const t = genTpl(); tpls.push(t); save(); closeSheet(); if (d.n === 'go') A.tplStart({id: t.id}); else { toast('Entreno guardado'); go({tab: 'tpl', tplView: 'mine'}); } },
@@ -1844,6 +1946,7 @@ const A = {
         else { const sec = lastEx ? s.circ.restRound : s.circ.restEx; if (lastEx) toast(`Vuelta ${+d.j + 1} completada`); if (sec) startRest(sec); else rest = null; }
       }
       else if (lastSet && lastEx) { rest = null; toast('Último ejercicio hecho. Pulsa Terminar cuando acabes'); }
+      else if (lastSet && isC(it) && isC(s.items[+d.i + 1])) rest = null;
       else startRest(lastSet ? cfg.restEx : cfg.restSet);
     }
     save(); saveT(); render(); },

@@ -8,6 +8,12 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v69
+- Asistente: después de elegir entreno o programa pregunta si es de musculación, cardio o mixto. Musculación y mixto siguen con «por series o en circuito»; en mixto el cardio va siempre incluido.
+- Cardio solo: eliges dónde (una máquina, al aire libre o en casa), la máquina o actividad, y el tipo de entreno: aeróbico (continuo), anaeróbico (intervalos HIIT), umbral (tempo), fartlek o tabata (en casa). En programas hay además un tipo combinado que alterna días aeróbicos con días intensos y progresa cada semana.
+- El calentamiento usa la misma máquina de cardio que la sesión. Las sesiones programadas que aún no has empezado también se pasan a una sola máquina.
+- En los entrenos por series, entre dos bloques de cardio seguidos ya no salta el descanso.
+
 ### v68
 - Cardio con una sola máquina: cada sesión de los planes usa una única máquina de cardio. Al programar un plan puedes elegir cuál (cinta, bici, elíptica, remo…).
 - Asistente: si entrenas en gimnasio y añades cardio, pregunta «¿Con qué máquina de cardio?» y todo el cardio se hace en esa máquina (o sin máquina).
