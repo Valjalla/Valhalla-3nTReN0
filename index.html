@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="71">
+<meta name="app-version" content="72">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -945,7 +945,7 @@ const cI = (e, v, r) => ({ex: e.id, name: e.name, v, m: 'Cardio', mat: e.mat, s:
 const secR = n => n % 60 ? n + ' s' : String(n / 60);
 // entreno de solo cardio: una sola máquina o actividad (o ejercicios sin material en casa). wb: semana del bloque (0-3), dl: descarga
 function genCar(g, t, wb = 0, dl = false) {
-  const B = Math.max(10, (g.min || 30) - (g.wu ? 5 : 0)), L = g.lvl || 1, p = dl ? 0 : wb;
+  const B = Math.max(10, (g.min || 30) - (g.wu ? 5 : 0)), L = g.lvl || 2, p = dl ? 0 : wb;
   const fin = (items, circ, conf) => ({items, circ, conf, est: (circ ? estMin(items, true, conf.rounds, conf.restEx, conf.restRound) : estMin(items, false)) + (g.wu ? 5 : 0)});
   const fit = (per, extra, lo, hi) => Math.max(lo, Math.min(hi, Math.floor((B * 60 + extra) / per)));
   if (g.cw === 'casa') {
@@ -1350,10 +1350,9 @@ function sheetCust() {
     <p class="flabel" style="margin:12px 0 6px">¿Dónde?</p><div class="seg gseg">${Object.entries(GEN_CW).map(([k, x]) => segB('cw:' + k, c.cw === k, x[0])).join('')}</div>${c.cw ? `<p class="note">${GEN_CW[c.cw][1]}</p>` : ''}
     ${L.length ? `<p class="flabel" style="margin:12px 0 6px">${c.cw === 'gym' ? '¿Con qué máquina?' : '¿Qué actividad?'}</p><div class="seg gseg">${L.map(e => segB('ca:' + e.name, c.ca === e.name, esc(e.name))).join('')}</div>` : ''}
     ${c.cw && (c.cw === 'casa' || act) ? `<p class="flabel" style="margin:12px 0 6px">¿Qué tipo de entreno?</p><div class="seg gseg">${T.map(k => segB('ctype:' + k, c.ctype === k, GEN_CT[k][0])).join('')}</div>${T.includes(c.ctype) ? `<p class="note">${GEN_CT[c.ctype][1]}</p>` : ''}` : ''}
-    ${T.includes(c.ctype) ? `<p class="flabel" style="margin:12px 0 6px">¿Tu nivel?</p><div class="seg gseg">${[1, 2, 3].map(n => segB('lvl:' + n, c.lvl === n, LVL[n])).join('')}</div>
-    <p class="flabel" style="margin:12px 0 6px">¿Cuánto tiempo?</p><div class="seg gseg">${MN.map(n => segB('min:' + n, c.min === n, n + ' min')).join('')}</div>${short ? '<p class="note">Los intervalos intensos no deberían pasar de 45 minutos.</p>' : ''}` : ''}
+    ${T.includes(c.ctype) ? `<p class="flabel" style="margin:12px 0 6px">¿Cuánto tiempo?</p><div class="seg gseg">${MN.map(n => segB('min:' + n, c.min === n, n + ' min')).join('')}</div>${short ? '<p class="note">Los intervalos intensos no deberían pasar de 45 minutos.</p>' : ''}` : ''}
     <div class="list" style="margin-top:16px"><button class="row" data-a="custCarOwn"><span class="t"><b>Prefiero elegir yo los ejercicios</b><span>Te llevo directamente al grupo Cardio de Ejercicios, sin base.</span></span><span class="go">›</span></button></div>`;
-    const ok = (c.cw === 'casa' || !!act) && T.includes(c.ctype) && !!c.lvl && MN.includes(c.min);
+    const ok = (c.cw === 'casa' || !!act) && T.includes(c.ctype) && MN.includes(c.min);
     f += `<button class="btn p" data-a="custCarGo" ${ok ? '' : 'disabled'}>Crear y editar</button>`;
   }
   $('sh-b').innerHTML = b; $('sh-f').innerHTML = f;
@@ -1881,14 +1880,14 @@ const A = {
     if (ed) { Object.assign(ed, {name, items}, meta); } else tpls.push({id: uid(), name, items, ...meta});
     st.editTpl = null; st.planName = ''; plan = []; save(); closeSheet(); toast(ed ? 'Entreno actualizado' : 'Entreno guardado'); go({tab: 'tpl'});
   },
-  custTog: () => { const p = cfg.cc || {}; st.cc = {kind: null, cw: p.cw || null, ca: p.ca || null, ctype: p.ctype || null, lvl: p.lvl || null, min: p.min || null}; openSheet('cust'); },
+  custTog: () => { const p = cfg.cc || {}; st.cc = {kind: null, cw: p.cw || null, ca: p.ca || null, ctype: p.ctype || null, min: p.min || null}; openSheet('cust'); },
   custBack: () => { st.cc.kind = null; sheetCust(); },
   custSet: d => { const c = st.cc, i = d.n.indexOf(':'), k = d.n.slice(0, i), v = d.n.slice(i + 1); c[k] = ['lvl', 'min'].includes(k) ? +v : v;
     if (k === 'cw') { const L = v === 'gym' ? CMQ().map(e => e.name) : v === 'ext' ? GEN_CEXT : []; if (!L.includes(c.ca)) c.ca = null; if (c.ctype && !genCTs(c).includes(c.ctype)) c.ctype = null; }
     if (k === 'ctype' && (v === 'ana' || v === 'tab') && c.min > 45) c.min = null;
     sheetCust(); $('sh-b').scrollTop = k === 'kind' ? 0 : $('sh-b').scrollTop; },
   custCarOwn: () => { closeSheet(); if (plan.length) undo = {kind: 'plan', data: JSON.stringify(plan)}; plan = []; st.editTpl = null; st.planName = ''; cfg.pm.type = 'norm'; saveT(); save(); go({tab: 'ej', step: 1, m: 'Cardio', mat: null, ex: null, target: null}); toast('Elige tus ejercicios de cardio y luego pulsa “Ver rutina”'); },
-  custCarGo: () => { const c = st.cc; cfg.cc = {cw: c.cw, ca: c.ca, ctype: c.ctype, lvl: c.lvl, min: c.min}; const g = {...c, mode: 'one', wu: false, seed: Date.now() % 1e9}, r = genCar(g, c.ctype), e = genAct(g);
+  custCarGo: () => { const c = st.cc; cfg.cc = {cw: c.cw, ca: c.ca, ctype: c.ctype, min: c.min}; const g = {...c, lvl: 2, mode: 'one', wu: false, seed: Date.now() % 1e9}, r = genCar(g, c.ctype), e = genAct(g);
     if (!r.items.length) { toast('No he podido montar el entreno con esas opciones'); return; }
     if (plan.length) undo = {kind: 'plan', data: JSON.stringify(plan)}; plan = r.items.map(p => ({...p})); st.editTpl = null; st.planName = `${ctName(c.ctype)} · ${c.cw === 'casa' ? 'en casa' : e ? e.name : ''} · ${c.min} min`;
     cfg.pm = r.circ ? {...cfg.pm, type: 'circ', rounds: r.conf.rounds, restEx: r.conf.restEx, restRound: r.conf.restRound, wu: false, dv: false} : {...cfg.pm, type: 'norm', wu: false}; saveT(); save(); closeSheet(); go({tab: 'ej', step: 0, target: null}); openSheet('plan'); toast('Base creada: cámbiala a tu gusto y guárdala'); },

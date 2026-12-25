@@ -8,6 +8,9 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v72
+- Crear entreno personalizado › Cardio ya no pregunta el nivel: la base se crea con una intensidad intermedia que puedes cambiar después en tu rutina. En el asistente el nivel se sigue preguntando.
+
 ### v71
 - Asistente: si eliges nivel principiante, ya no pregunta «por series o en circuito». Lo decide según tu objetivo, el material y el tipo de programa, y te explica por qué debajo del nivel. Por ejemplo, por series para ganar fuerza o músculo, y en circuito para perder grasa, ganar resistencia o hacer Hyrox.
 
