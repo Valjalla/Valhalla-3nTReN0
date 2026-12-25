@@ -2,11 +2,15 @@
 
 App de entrenamiento para iPhone que funciona sin conexión (PWA). Para instalarla, abre el enlace en Safari y pulsa **Compartir → Añadir a pantalla de inicio**. Los datos se guardan solo en tu móvil.
 
-Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción, 92 planes predeterminados, un asistente que crea entrenos y programas de varias semanas, calendario, progreso, datos del cuerpo y copia de seguridad.
+Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción, 361 planes predeterminados, un asistente que crea entrenos y programas de varias semanas, calendario, progreso, datos del cuerpo y copia de seguridad.
 
 ## Historial de cambios
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
+
+### v54
+- Planes predeterminados: de 92 a 361. Ninguna combinación de filtros (tipo, material, nivel y formato) tiene menos de 5 planes, y cada plan cumple de verdad su filtro: los de circuito son circuitos y los de cuerpo completo trabajan todo el cuerpo.
+- Corregido el cálculo de la duración: los ejercicios de cardio en segundos ("30 s") se contaban como minutos, y algunos burpees en circuito figuraban por repeticiones en vez de por tiempo.
 
 ### v53
 - El material "Peso libre" pasa a llamarse "Kettlebell y discos", para encontrar la kettlebell a simple vista.

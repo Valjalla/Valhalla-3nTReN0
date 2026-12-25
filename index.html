@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="53">
+<meta name="app-version" content="54">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -747,8 +747,10 @@ function planItem(str) {
 }
 const estMin = (items, circ, rounds, restEx, restRound) => {
   let s = 0;
-  if (circ) s = (rounds || 3) * items.reduce((a, it) => a + (isC(it) ? num(it.r) * 60 || 60 : 45) + (+restEx || 0), 0) + ((rounds || 3) - 1) * (+restRound || 0);
-  else s = items.reduce((a, it) => a + (isC(it) ? (parseInt(it.s) || 1) * (num(it.r) || 5) * 60 : (parseInt(it.s) || 3) * (45 + (cfg.restSet || 90))), 0);
+  // en cardio, r son minutos; si acaba en "s" (30 s), son segundos
+  const cs = it => { const r = String(it.r || '').trim(); return /\d\s*s$/.test(r) ? num(r) : num(r) * 60; };
+  if (circ) s = (rounds || 3) * items.reduce((a, it) => a + (isC(it) ? cs(it) || 60 : 45) + (+restEx || 0), 0) + ((rounds || 3) - 1) * (+restRound || 0);
+  else s = items.reduce((a, it) => a + (isC(it) ? (parseInt(it.s) || 1) * (cs(it) || 300) : (parseInt(it.s) || 3) * (45 + (cfg.restSet || 90))), 0);
   return Math.max(5, Math.round(s / 300) * 5);
 };
 const srTxt = (it, circ) => { const r = String(it.r || '').trim(), cm = isC(it) && /^[\d,.]+$/.test(r) ? ' min' : ''; const kg = it.k && !isC(it) ? ' · ' + it.k + ' kg' : ''; return circ ? (r ? r + cm + kg : '') : `${it.s || 3}×${r || '?'}${cm}${kg}`; };
