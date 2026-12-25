@@ -8,6 +8,11 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v76
+- Posponer: si hoy no puedes entrenar, el entreno de hoy (aún sin empezar) tiene el botón «Posponer a mañana», en Hoy y en la propia sesión, con opción de deshacer.
+- Actividad deportiva: en Mis entrenos, debajo de «Crear entreno personalizado», puedes registrar pádel, tenis, fútbol, baloncesto, vóley, bádminton, squash, balonmano, rugby, escalada, esquí, surf, artes marciales, baile, golf, yoga, senderismo, ciclismo, natación, running o patinaje. Eliges el tipo (partido, entrenamiento…), la duración y el día. Puedes registrarla como hecha o programarla. Su duración cuenta en Progreso como tiempo entrenado y minutos de cardio.
+- Nuevo material «Deportes» en Ejercicios › Cardio. Los deportes no entran en el asistente ni en los planes.
+
 ### v75
 - Fotos: se han revisado las 312 fotos de ejercicios y se han quitado 55 que no correspondían, entre ellas las de los ejercicios de pilates con aro, pelota, fitball y banda, que repetían la misma foto en todas las variantes. Si no hay una foto que corresponda, el ejercicio se queda sin foto.
 - Los planes que se llamaban igual en distintos niveles llevan ahora el nivel en el nombre, por ejemplo «(principiante)». Ya no hay dos planes con el mismo nombre.

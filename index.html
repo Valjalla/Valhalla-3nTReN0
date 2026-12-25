@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="75">
+<meta name="app-version" content="76">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -461,7 +461,8 @@ const LATN = {b: 'Bilateral', u: 'Unilateral'};
 // material de cardio que tiene la persona: lo desmarcado no se propone. Lo poco habitual empieza desmarcado.
 const EQ_EXT = new Set(['Ciclismo', 'Natación', 'Remo o kayak', 'Patinaje']), EQ_RARE = new Set(['Trineo', 'SkiErg', 'Cinta curva (sin motor)', 'Air bike', 'Cuerdas de batida', 'Escaladora', 'Saco de boxeo']);
 const isEq = e => e && e.m === 'Cardio' && (e.mat === 'maq' || e.mat === 'acc' || EQ_EXT.has(e.name));
-const eqOn = e => !isEq(e) || ((cfg.eq || {})[e.name] ?? !EQ_RARE.has(e.name));
+// los deportes (mat 'dep') no entran en el asistente ni en los cambios de ejercicio: solo se registran como actividad
+const eqOn = e => e && e.mat === 'dep' ? false : !isEq(e) || ((cfg.eq || {})[e.name] ?? !EQ_RARE.has(e.name));
 const EQ_GROUPS = [['maq', 'Máquinas'], ['acc', 'Accesorios'], ['ext', 'Para fuera']];
 const eqChips = (skip) => EQ_GROUPS.filter(([k]) => k !== skip).map(([k, n]) => { const L = EX.filter(e => !e.hide && isEq(e) && e.mat === k); return L.length ? `<p class="flabel" style="margin:10px 0 4px">${n}</p><div class="eqc">${L.map(e => `<button data-a="eqTog" data-n="${esc(e.name)}" class="${eqOn(e) ? 'on' : ''}" aria-pressed="${eqOn(e)}">${eqOn(e) ? '✓ ' : ''}${esc(e.name)}</button>`).join('')}</div>` : ''; }).join('');
 // Ejercicios unilaterales (un lado cada vez): se apuntan las series de cada lado por separado
@@ -875,7 +876,7 @@ function viewTpl(v) {
   if (st.tplView === 'plans') return viewPlans(v);
   v.innerHTML = `<div class="seg"><button data-a="tplTab" data-n="mine" class="on">Mis entrenos</button><button data-a="tplTab" data-n="plans">Planes predeterminados</button></div><p class="sub">Monta un entreno una vez y repítelo cuando quieras: empiézalo hoy o prográmalo en el calendario.</p>
   <button class="gencta" data-a="genOpen"><span class="gt"><b>✨ Crear con el asistente</b><span>Responde unas preguntas y te propone un entreno suelto o un programa de varias semanas (full body, torso / pierna, PPL, Hyrox…).</span></span><span class="ga">Empezar ›</span></button>
-  <button class="gencta own" data-a="custTog"><span class="gt"><b>🛠️ Crear entreno personalizado</b><span>Eliges tú cada ejercicio, su variante, series, repeticiones y kilos.</span></span><span class="ga">Empezar ›</span></button>
+  <button class="gencta own" data-a="custTog"><span class="gt"><b>🛠️ Crear entreno personalizado</b><span>Eliges tú cada ejercicio, su variante, series, repeticiones y kilos.</span></span><span class="ga">Empezar ›</span></button><button class="gencta own sport" data-a="sportOpen"><span class="gt"><b>⚽ Actividad deportiva</b><span>Pádel, fútbol, tenis, senderismo… Regístrala hoy o prográmala, con su duración.</span></span><span class="ga">Elegir ›</span></button>
   <div class="btns" style="margin-bottom:14px"><button class="btn" data-a="impOpen">Importar un entreno compartido</button>${undo && undo.kind === 'tpl' ? '<button class="btn" data-a="undo">Deshacer borrado</button>' : ''}</div>
   ${tpls.length ? tpls.map(t => { const c = t.type === 'circ', mus = [...new Set(t.items.map(p => p.m))];
     return `<div class="tpl"><b>${esc(t.name)}</b>
@@ -1345,6 +1346,21 @@ function sheetCust() {
   else b = `<h2 class="ask" style="margin-top:4px">¿Cómo lo quieres hacer?</h2><p class="sub">${c.kind === 'mix' ? 'Elige los ejercicios de fuerza y añade el cardio desde el grupo Cardio de Ejercicios. En series, pon el cardio al final; en circuito, intercálalo entre los ejercicios.' : 'Luego eliges tú cada ejercicio, su variante, series, repeticiones y kilos.'}</p>` + seqRows;
   $('sh-b').innerHTML = b; $('sh-f').innerHTML = f;
 }
+const SPORTS = () => EX.filter(e => !e.hide && e.m === 'Cardio' && (e.mat === 'dep' || ['Senderismo', 'Ciclismo', 'Natación', 'Running', 'Patinaje'].includes(e.name)));
+const SP_MIN = [30, 45, 60, 75, 90, 120, 180];
+function sheetSport() {
+  const c = st.sp, e = c.ex && EX.find(x => x.id === c.ex), t = today(), past = c.date < t, fut = c.date > t;
+  $('sh-t').textContent = 'Actividad deportiva';
+  $('sh-b').innerHTML = `<p class="sub" style="margin-top:0">Se guarda en tu calendario con su duración y cuenta en Progreso como tiempo entrenado y minutos de cardio.</p>
+  <p class="flabel" style="margin:10px 0 6px">¿Qué actividad?</p><div class="seg gseg">${SPORTS().map(x => `<button data-a="sportSet" data-n="ex:${x.id}" class="${c.ex === x.id ? 'on' : ''}">${esc(x.name)}</button>`).join('')}</div>
+  ${e ? `<p class="note">${esc((window.VDESC || {})[e.name + '|' + e.vars[0]] || '')}</p><p class="flabel" style="margin:12px 0 6px">¿Qué tipo?</p><div class="seg gseg">${e.vars.map(v => `<button data-a="sportSet" data-n="v:${esc(v)}" class="${c.v === v ? 'on' : ''}">${esc(v)}</button>`).join('')}</div>` : ''}
+  <p class="flabel" style="margin:12px 0 6px">¿Cuánto dura?</p><div class="seg gseg">${SP_MIN.map(n => `<button data-a="sportSet" data-n="min:${n}" class="${c.min === n ? 'on' : ''}">${n < 60 ? n + ' min' : (n / 60 | 0) + ' h' + (n % 60 ? ' ' + n % 60 : '')}</button>`).join('')}</div>
+  <label class="l" style="margin-top:8px">Otra duración (minutos)<input class="f" type="number" inputmode="numeric" min="5" max="600" id="sp-min" value="${SP_MIN.includes(c.min) ? '' : c.min || ''}" placeholder="Ej.: 50"></label>
+  <label class="l" style="margin-top:12px">¿Cuándo?<input class="f" type="date" id="sp-date" value="${esc(c.date)}"></label>
+  <p class="note">${past ? 'Es un día pasado: se guardará como hecha.' : fut ? 'Es un día futuro: se programará y la marcarás como hecha ese día.' : 'Hoy: puedes registrarla como hecha o dejarla programada para más tarde.'}</p>`;
+  const ok = !!e && !!c.v && c.min > 0;
+  $('sh-f').innerHTML = `<button class="btn" data-a="closeSheet">Cancelar</button>${fut ? '' : `<button class="btn ${past ? 'p' : ''}" data-a="sportGo" data-n="done" ${ok ? '' : 'disabled'}>✓ Registrar como hecha</button>`}${past ? '' : `<button class="btn ${fut ? 'p' : 'p'}" data-a="sportGo" data-n="plan" ${ok ? '' : 'disabled'}>Programar</button>`}`;
+}
 function sheetImpText() {
   $('sh-t').textContent = 'Importar entreno';
   $('sh-b').innerHTML = `<p class="sub">Copia el enlace que te han enviado por WhatsApp o email y pégalo aquí.</p><textarea class="f" id="imp-txt" aria-label="Enlace del entreno" placeholder="https://…#e=…"></textarea>`;
@@ -1391,9 +1407,9 @@ function viewHoy(v) {
   if (todayS.length) {
     const s = todayS.find(x => !isDone(x)) || todayS[0], dn = setsDone(s), all = setsAll(s), fin = isDone(s);
     hero = `<div class="hero"><span class="kick">${fin ? 'Entreno de hoy hecho' : s.t0 ? 'En marcha' : 'Entreno de hoy'}</span><h2>${esc(s.name)}</h2>
-      <div class="note">${s.items.length} ejercicios · ${dn}/${all} series${s.circ ? ' · ' + esc(s.circ.rounds) + ' vueltas' : ''}${s.time ? ' · ' + esc(s.time) : ''}</div>
+      <div class="note">${s.sport ? `Actividad deportiva · ${esc(s.items[0]?.sets[0]?.r || '')} min${fin ? ' · hecha' : ''}` : `${s.items.length} ${s.items.length === 1 ? 'ejercicio' : 'ejercicios'} · ${dn}/${all} series`}${s.circ ? ' · ' + esc(s.circ.rounds) + ' vueltas' : ''}${s.time ? ' · ' + esc(s.time) : ''}</div>
       <div class="imgs">${s.items.slice(0, 7).map(it => thumb(it.ex, it.v)).join('')}</div>
-      <div class="btns" style="margin:0"><button class="btn" data-a="hoyGo" data-id="${s.id}">${fin ? 'Ver resumen' : s.t0 || s.acc || dn ? 'Continuar' : '▶ Empezar entreno'}</button></div></div>
+      <div class="btns" style="margin:0"><button class="btn" data-a="hoyGo" data-id="${s.id}">${fin ? 'Ver resumen' : s.t0 || s.acc || dn ? 'Continuar' : '▶ Empezar entreno'}</button>${!fin && !s.t0 && !s.acc && !dn ? `<button class="btn g" data-a="postpone" data-id="${s.id}">Posponer a mañana</button>` : ''}</div>${undo && undo.kind === 'ses' ? '<div class="btns" style="margin:8px 0 0"><button class="btn g" data-a="undo">Deshacer</button></div>' : ''}</div>
       ${todayS.length > 1 ? `<div class="list">${todayS.filter(x => x !== s).map(x => `<button class="row" data-a="hoyGo" data-id="${x.id}"><span class="t"><b>${esc(x.name)}</b><span>${isDone(x) ? 'Hecho' : setsDone(x) + '/' + setsAll(x) + ' series'}</span></span><span class="go">›</span></button>`).join('')}</div>` : ''}`;
   } else if (!ses.length && !tpls.length) {
     hero = `<div class="hero"><span class="kick">Bienvenido a Valhalla</span><h2>Empieza en 3 pasos</h2>
@@ -1552,7 +1568,7 @@ function viewSes(v) {
     <div class="btns"><button class="btn" data-a="setAdd" data-i="${i}">+ Serie</button>${lt ? `<span class="sub" style="margin:0;align-self:center;font-size:14px">Última vez: ${esc(lt)}</span>` : ''}</div>
   </div>`; }).join('') : '<p class="empty">Esta sesión no tiene ejercicios todavía.</p>'}
   ${s.items.length && !s.fin ? `<button class="btn p finb" data-a="sesFinish">✓ Finalizar entreno</button>` : ''}
-  <div class="btns"><button class="btn p" data-a="addToSes">+ Añadir ejercicio</button><button class="btn" data-a="allDone">Marcar todo hecho</button><button class="btn" data-a="dupSes">Repetir la semana que viene</button><button class="btn" data-a="sesToTpl">Guardar como entreno</button><button class="btn" data-a="delSes">Borrar sesión</button>${undo && undo.kind === 'ses' ? '<button class="btn" data-a="undo">Deshacer</button>' : ''}</div>`;
+  <div class="btns"><button class="btn p" data-a="addToSes">+ Añadir ejercicio</button><button class="btn" data-a="allDone">Marcar todo hecho</button><button class="btn" data-a="dupSes">Repetir la semana que viene</button><button class="btn" data-a="sesToTpl">Guardar como entreno</button>${!isDone(s) && !s.t0 && !s.acc && !setsDone(s) ? `<button class="btn" data-a="postpone" data-id="${s.id}">Posponer a mañana</button>` : ''}<button class="btn" data-a="delSes">Borrar sesión</button>${undo && undo.kind === 'ses' ? '<button class="btn" data-a="undo">Deshacer</button>' : ''}</div>`;
 }
 
 function circHtml(s) {
@@ -1854,7 +1870,7 @@ function sheetPick() {
   $('sh-b').innerHTML = `<p class="sub">Elige el entreno para el ${esc(nice(st.day, {weekday: 'long', day: 'numeric', month: 'long'}))}. En el siguiente paso puedes repetirlo cada semana.</p><div class="list">${tpls.map(t => `<button class="row" data-a="pickTpl" data-id="${t.id}"><span class="t"><b>${esc(t.name)}</b><span>${t.items.length} ejercicios · ${esc([...new Set(t.items.map(p => p.m))].join(', '))}</span></span><span class="go">›</span></button>`).join('')}</div>`;
   $('sh-f').innerHTML = '<button class="btn" data-a="closeSheet">Cancelar</button>';
 }
-function openSheet(kind) { st.sheet = kind; ({swap: sheetSwap, bulk: sheetBulk, sched: sheetSched, pick: sheetPick, pplan: sheetPlanSched, share: sheetShare, imp: sheetImp, cust: sheetCust, impText: sheetImpText, gen: sheetGen, own: sheetOwn, ownl: sheetOwnList}[kind] || sheetPlan)(); $('sheet').hidden = false; }
+function openSheet(kind) { st.sheet = kind; ({swap: sheetSwap, bulk: sheetBulk, sched: sheetSched, pick: sheetPick, pplan: sheetPlanSched, share: sheetShare, imp: sheetImp, cust: sheetCust, sport: sheetSport, impText: sheetImpText, gen: sheetGen, own: sheetOwn, ownl: sheetOwnList}[kind] || sheetPlan)(); $('sheet').hidden = false; }
 
 const A = {
   openPlan: () => { st.src = null; openSheet('plan'); }, closeSheet, schedForm: () => { st.src = null; openSheet('sched'); }, schedule,
@@ -1869,6 +1885,15 @@ const A = {
     st.editTpl = null; st.planName = ''; plan = []; save(); closeSheet(); toast(ed ? 'Entreno actualizado' : 'Entreno guardado'); go({tab: 'tpl'});
   },
   custTog: () => { st.cc = {kind: null}; openSheet('cust'); },
+  sportOpen: () => { const p = cfg.sp || {}; st.sp = {ex: p.ex || null, v: p.v || null, min: p.min || 60, date: today()}; openSheet('sport'); },
+  sportSet: d => { const c = st.sp, i = d.n.indexOf(':'), k = d.n.slice(0, i), v = d.n.slice(i + 1); if (k === 'ex') { c.ex = v; const e = EX.find(x => x.id === v); c.v = e ? e.vars[0] : null; } else if (k === 'min') { c.min = +v; } else c[k] = v; const sc = $('sh-b').scrollTop; sheetSport(); $('sh-b').scrollTop = sc; },
+  sportGo: d => { const c = st.sp, e = EX.find(x => x.id === c.ex); if (!e || !c.v || !(c.min > 0)) return; cfg.sp = {ex: c.ex, v: c.v, min: c.min}; saveT();
+    undo = {kind: 'ses', data: JSON.stringify(ses), open: null};
+    const s = makeSes(c.date, `${e.name} · ${c.v}`, [{ex: e.id, name: e.name, v: c.v, m: 'Cardio', mat: e.mat, s: '1', r: String(c.min), k: ''}], {type: 'norm'});
+    s.sport = true; if (d.n === 'done') { s.items[0].sets[0].d = true; s.acc = c.min * 60; s.fin = Date.now(); }
+    ses.push(s); save(); closeSheet(); toast(d.n === 'done' ? 'Actividad registrada' : 'Actividad programada'); go({tab: 'cal', month: c.date.slice(0, 7), day: c.date, open: null}); },
+  postpone: d => { const s = ses.find(x => x.id === d.id); if (!s) return; undo = {kind: 'ses', data: JSON.stringify(ses), open: null}; const nd = addDays(s.date > today() ? s.date : today(), 1); s.date = nd; save();
+    const n = ses.filter(x => x.date === nd).length; toast(`Pospuesto a mañana${n > 1 ? `: ese día tendrás ${n} entrenos` : ''}`); if (st.tab === 'hoy') render(); else go({tab: 'cal', month: nd.slice(0, 7), day: nd, open: s.id}); },
   custBack: () => { st.cc.kind = null; sheetCust(); },
   custSet: d => { if (d.n === 'kind:car') return A.custCarOwn(); // en el personalizado, cardio va directo a elegir los ejercicios (el material se elige ahí)
     const c = st.cc, i = d.n.indexOf(':'), k = d.n.slice(0, i), v = d.n.slice(i + 1); c[k] = ['lvl', 'min'].includes(k) ? +v : v;
@@ -1956,6 +1981,8 @@ const A = {
   newSes: () => { const s = {id: uid(), date: st.day, name: 'Entrenamiento', items: []}; ses.push(s); save(); go({open: s.id}); },
   setDone: d => {
     const s = cur(), it = s.items[+d.i], x = it.sets[+d.j]; x.d = !x.d;
+    // actividad deportiva: al marcarla cuenta su duración, sin cronómetro
+    if (s.sport) { if (x.d) { s.acc = Math.round((num(x.r) || 0) * 60); s.fin = Date.now(); s.t0 = null; toast('Actividad hecha'); } else { s.fin = null; s.acc = 0; } rest = null; save(); saveT(); render(); return; }
     if (x.d) {
       if (!s.t0 && !s.fin) { ses.forEach(o => { if (o.t0) { o.acc = elapsed(o); o.t0 = null; } }); s.t0 = Date.now(); }
       const lastSet = +d.j === it.sets.length - 1, lastEx = +d.i === s.items.length - 1;
@@ -2110,6 +2137,8 @@ document.addEventListener('change', ev => {
   if (ev.target.id === 'al-time' && ev.target.value) { cfg.al.time = ev.target.value; saveT(); return; }
   if (ev.target.id === 'al-before') { cfg.al.before = +ev.target.value; saveT(); return; }
   if (ev.target.id === 'ss-time' && ev.target.value) { cur().time = ev.target.value; save(); return; }
+  if (ev.target.id === 'sp-date' && st.sp) { st.sp.date = ev.target.value || today(); sheetSport(); return; }
+  if (ev.target.id === 'sp-min' && st.sp) { const n = parseInt(ev.target.value); if (n > 0) { st.sp.min = Math.min(600, n); const sc = $('sh-b').scrollTop; sheetSport(); $('sh-b').scrollTop = sc; } return; }
   if (ev.target.id === 'cs-ex' || ev.target.id === 'cs-rr') { cur().circ[ev.target.id === 'cs-ex' ? 'restEx' : 'restRound'] = +ev.target.value; save(); render(); return; }
   if (ev.target.id === 'rs-set' || ev.target.id === 'rs-ex') { cfg[ev.target.id === 'rs-set' ? 'restSet' : 'restEx'] = +ev.target.value; saveT(); render(); return; }
   if (ev.target.id === 'ss-date' && ev.target.value) { const s = cur(); s.date = ev.target.value; st.day = s.date; st.month = s.date.slice(0, 7); save(); toast('Sesión movida al ' + nice(s.date)); }

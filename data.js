@@ -14,7 +14,8 @@ window.MATERIALES = [
   ['trx', 'TRX / suspensión', 'Cintas de suspensión o anillas bajas'],
   ['ext', 'Al aire libre', 'Calle, montaña, piscina o carretera'],
   ['acc', 'Accesorios de cardio', 'Comba, cuerdas de batida, cajón, saco'],
-  ['pil', 'Accesorios de pilates', 'Aro, pelota pequeña o fitball']
+  ['pil', 'Accesorios de pilates', 'Aro, pelota pequeña o fitball'],
+  ['dep', 'Deportes', 'Pádel, tenis, fútbol, baloncesto, escalada…']
 ];
 
 window.MUSCULOS = [
@@ -329,7 +330,23 @@ window.MUSCULOS = [
 'acc|Step aeróbic|Básico;Coreografía|',
 'acc|Saco de boxeo|Rounds técnicos;Intervalos|',
 'acc|Trineo|Empuje;Arrastre|Sled_Push',
-'maq|SkiErg|Continuo;Intervalos;Doble brazo;Alterno|'
+'maq|SkiErg|Continuo;Intervalos;Doble brazo;Alterno|',
+'dep|Pádel|Partido;Entrenamiento o clase|',
+'dep|Tenis|Partido;Entrenamiento o clase|',
+'dep|Fútbol|Partido;Entrenamiento;Fútbol sala|',
+'dep|Baloncesto|Partido;Entrenamiento;Pachanga|',
+'dep|Voleibol|Partido;Vóley playa|',
+'dep|Bádminton|Partido;Entrenamiento|',
+'dep|Squash|Partido;Entrenamiento|',
+'dep|Balonmano|Partido;Entrenamiento|',
+'dep|Rugby|Partido;Entrenamiento|',
+'dep|Escalada|Rocódromo (bloque);Vías con cuerda;Roca al aire libre|',
+'dep|Esquí|Pista;Fondo;Travesía|',
+'dep|Surf|Sesión de surf;Paddle surf|',
+'dep|Artes marciales|Clase;Sparring|',
+'dep|Baile|Clase;Zumba o baile fitness|',
+'dep|Golf|Recorrido a pie;Prácticas|',
+'dep|Yoga|Clase suave;Clase intensa|'
 ]],
 ['Pilates', 'Core, control, postura y movilidad', [
 'sin|The Hundred (los cien)|Piernas en mesa;Piernas extendidas a 45°;Piernas bajas|',
