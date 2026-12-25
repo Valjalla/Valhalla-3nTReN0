@@ -8,6 +8,11 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v66
+- Descansos más motivadores: la voz viene activada. Dice cuánto descansas, avisa a 10 segundos con frases variadas, cuenta 3, 2, 1 con tics y anima con una frase distinta al acabar.
+- Fanfarria más potente al terminar el descanso y vibración más larga.
+- En iOS 17 o posterior, los avisos bajan un momento la música (Spotify, etc.) en vez de pararla.
+
 ### v65
 - Pantalla de inicio más grande: la frase y Thor ocupan la pantalla y se adaptan al tamaño del móvil.
 

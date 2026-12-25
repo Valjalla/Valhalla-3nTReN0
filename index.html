@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="65">
+<meta name="app-version" content="66">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -528,6 +528,7 @@ let plan = load(K.plan, []), ses = load(K.ses, []), body = load(K.body, []), tpl
 const save = () => { try { localStorage.setItem(K.plan, JSON.stringify(plan)); localStorage.setItem(K.ses, JSON.stringify(ses)); localStorage.setItem(K.body, JSON.stringify(body)); localStorage.setItem(K.tpl, JSON.stringify(tpls)); localStorage.setItem(K.vid, JSON.stringify(vids)); } catch (e) { toast('No se pudo guardar en este dispositivo'); } };
 
 let cfg = load('entreno.ajustes', {restSet: 90, restEx: 120}), rest = load('entreno.descanso', null);
+if (cfg.voice === undefined) cfg.voice = true; // la voz de ánimo viene activada salvo que la hayas apagado
 cfg.al = cfg.al || {time: '18:00', before: 0};
 cfg.pm = cfg.pm || {type: 'norm', rounds: 3, restEx: 15, restRound: 90};
 const saveT = () => { try { localStorage.setItem('entreno.ajustes', JSON.stringify(cfg)); localStorage.setItem('entreno.descanso', JSON.stringify(rest)); } catch (e) {} };
@@ -1396,7 +1397,7 @@ function viewSes(v) {
     <div class="btns" style="margin:0">${s.fin ? '<button class="btn" data-a="sesReopen">Reabrir</button>' : s.t0 ? '<button class="btn" data-a="sesPause">Pausa</button><button class="btn p" data-a="sesFinish">Terminar</button>' : `<button class="btn p" data-a="sesStart">${s.acc ? 'Reanudar' : '▶ Empezar'}</button>${s.acc ? '<button class="btn" data-a="sesFinish">Terminar</button>' : ''}`}${(s.t0 || s.acc || s.fin || setsDone(s)) ? '<button class="btn" data-a="sesReset">↺ Reiniciar</button>' : ''}${undo && undo.reset ? '<button class="btn p" data-a="undo">Deshacer</button>' : ''}</div></div>
   <div class="clock rest ${rest ? 'on' : ''}" id="ses-rest"><div><span class="note">Descanso</span><b id="ses-rt">${rest ? fmtT((rest.end - Date.now()) / 1000) : fmtT(cfg.restSet)}</b></div>
     <div class="btns" style="margin:0">${rest ? '<button class="btn" data-a="restAdd" data-n="-15">−15</button><button class="btn" data-a="restAdd" data-n="15">+15</button><button class="btn" data-a="restSkip">Saltar</button>' : `<button class="btn" data-a="restGo" data-n="${dr}">Descansar ${fmtT(dr)}</button>`}</div></div>
-  <div class="vline"><p class="note" style="margin:0;flex:1">Al marcar una serie como hecha empieza el descanso solo. ${cfg.voice ? 'Al final una voz cuenta 5, 4, 3, 2, 1 y dice “¡Dale caña!”.' : 'Al acabar suena un aviso.'}</p><button class="btn ${cfg.voice ? 'p' : ''}" data-a="voiceTog" aria-pressed="${!!cfg.voice}">🔊 Voz: ${cfg.voice ? 'sí' : 'no'}</button></div>
+  <div class="vline"><p class="note" style="margin:0;flex:1">Al marcar una serie como hecha empieza el descanso solo. ${cfg.voice ? 'Una voz te dice cuánto descansas, te avisa a 10 segundos, cuenta 3, 2, 1 y te anima con una frase distinta cada vez, además de la fanfarria.' : 'Al acabar suena una fanfarria. Activa la voz para que te cuente los segundos y te anime.'}</p><button class="btn ${cfg.voice ? 'p' : ''}" data-a="voiceTog" aria-pressed="${!!cfg.voice}">🔊 Voz: ${cfg.voice ? 'sí' : 'no'}</button></div>
   <details class="det"><summary>Ajustes de la sesión</summary>
   <label class="chkl" style="margin:4px 0 12px"><input type="checkbox" id="ss-wake" ${cfg.wake !== false ? 'checked' : ''}> Mantener la pantalla encendida mientras el entreno está en marcha</label>
   ${s.circ ? `<div class="form"><label class="l">Descanso entre ejercicios<select class="f" id="cs-ex">${RESTC.map(n => `<option value="${n}" ${n === s.circ.restEx ? 'selected' : ''}>${n ? fmtT(n) : 'Sin descanso'}</option>`).join('')}</select></label>
@@ -1660,22 +1661,34 @@ const endDrag = () => {
 document.addEventListener('pointerup', endDrag);
 document.addEventListener('pointercancel', endDrag);
 let ac = null;
-function unlockAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} }
+// avisos cortos: en iOS (Safari 17+) bajan un momento la música de Spotify en vez de pararla
+function unlockAudio() { try { if (navigator.audioSession && navigator.audioSession.type !== 'transient') navigator.audioSession.type = 'transient'; } catch (e) {} try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} }
+function tone(f, at, dur, vol, type) { const g = ac.createGain(), os = ac.createOscillator(); os.type = type || 'square'; os.frequency.value = f; os.connect(g); g.connect(ac.destination);
+  g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + .015); g.gain.exponentialRampToValueAtTime(.0001, at + dur); os.start(at); os.stop(at + dur + .02); }
+// tic corto de la cuenta atrás (el último, más agudo)
+function tick1(last) { try { if (!ac) return; const t = ac.currentTime; tone(last ? 1175 : 880, t, .12, .5); } catch (e) {} }
 function beep() {
+  // fanfarria corta y fuerte: tres notas que suben y un acorde final
   try { if (!ac) return; const t = ac.currentTime;
-    [0, .25, .5].forEach((o, i) => { const g = ac.createGain(), os = ac.createOscillator(); os.frequency.value = i === 2 ? 1320 : 880; os.connect(g); g.connect(ac.destination);
-      g.gain.setValueAtTime(.0001, t + o); g.gain.exponentialRampToValueAtTime(.4, t + o + .02); g.gain.exponentialRampToValueAtTime(.0001, t + o + .18); os.start(t + o); os.stop(t + o + .2); });
+    [[523, 0], [659, .12], [784, .24]].forEach(([f, o]) => tone(f, t + o, .14, .55));
+    [1047, 1319, 1568].forEach(f => tone(f, t + .38, .5, .35, 'sawtooth'));
   } catch (e) {}
   try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
 }
 let sayOk = false;
 function say(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; const v = speechSynthesis.getVoices().find(x => /^es(-|_)ES/i.test(x.lang)) || speechSynthesis.getVoices().find(x => /^es/i.test(x.lang)); if (v) u.voice = v; u.rate = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
 function unlockVoice() { if (sayOk || !cfg.voice || !window.speechSynthesis) return; sayOk = true; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} }
-function startRest(sec) { rest = {end: Date.now() + sec * 1000, total: sec}; saveT(); }
+// frases de la voz: aviso a 10 segundos y ánimo al acabar el descanso (cambian cada vez)
+const V_PREP = ['Diez segundos. Prepárate', 'Quedan diez segundos. Respira hondo', 'Diez segundos. Coloca las manos', 'Diez segundos. Concéntrate', 'Quedan diez. Ponte en posición'];
+const V_GO = ['¡Dale caña!', '¡Vamos, a por ella!', '¡Tú puedes, a darlo todo!', '¡Fuerza, guerrero!', '¡Una más, sin miedo!', '¡Arriba, a por la siguiente!', '¡Que tiemble el Valhalla!', '¡Hoy eres más fuerte que ayer!', '¡Vamos, que no se diga!', '¡A muerte con esta serie!'];
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function startRest(sec) { rest = {end: Date.now() + sec * 1000, total: sec}; saveT(); if (cfg.voice && sec >= 20) say('Descansa ' + (sec >= 60 ? Math.floor(sec / 60) + (sec % 60 ? ' minuto y ' + sec % 60 + ' segundos' : sec >= 120 ? ' minutos' : ' minuto') : sec + ' segundos')); }
 function tick() {
   const run = ses.find(o => o.t0); wakeSync();
-  if (rest && cfg.voice) { const left = Math.ceil((rest.end - Date.now()) / 1000); if (left >= 1 && left <= 5 && rest.said !== left && rest.total > 5) { rest.said = left; say(String(left)); } }
-  if (rest && rest.end <= Date.now()) { rest = null; saveT(); if (cfg.voice) { say('¡Dale caña!'); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {} } else beep(); toast('¡Descanso terminado! A por la siguiente'); if (st.open) render(); }
+  if (rest) { const left = Math.ceil((rest.end - Date.now()) / 1000);
+    if (left >= 1 && left <= 3 && rest.said !== left && rest.total > 5) { rest.said = left; tick1(false); if (cfg.voice) say(String(left)); }
+    else if (cfg.voice && left === 10 && rest.total >= 20 && rest.said !== 10) { rest.said = 10; say(pick(V_PREP)); } }
+  if (rest && rest.end <= Date.now()) { rest = null; saveT(); beep(); if (cfg.voice) setTimeout(() => say(pick(V_GO)), 450); try { navigator.vibrate && navigator.vibrate([300, 120, 300]); } catch (e) {} toast('¡Descanso terminado! A por la siguiente'); if (st.open) render(); }
   const ck = st.tab === 'cal' && st.open && $('ses-rest'), past = ck ? ck.getBoundingClientRect().bottom < 70 : false;
   const showLive = !!(run || rest) && (!(st.tab === 'cal' && st.open) || past);
   $('live').hidden = !showLive;
