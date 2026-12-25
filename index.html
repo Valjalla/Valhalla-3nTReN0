@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="59">
+<meta name="app-version" content="60">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -186,6 +186,7 @@ nav#tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:v
 .gseg button{min-height:48px;font-size:16px;padding:0 16px}.wdseg button{min-width:44px;padding:0 10px}
 .gmode{display:block;width:100%;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:0 0 10px;color:inherit;font:inherit;cursor:pointer}.gmode b{display:block;font-size:17px;margin-bottom:2px}.gmode span{color:var(--mut);font-size:14px}.gmode.on{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
 .gw summary small{color:var(--mut);font-weight:400;margin-left:6px}.gses{margin:10px 0 14px}.gst{margin:0 0 6px;font-size:15px}
+.busy{position:relative;color:transparent!important}.busy::after{content:'';position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border:2.5px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}body.wait{cursor:progress}@keyframes spin{to{transform:rotate(360deg)}}
 .gencta.own{background:linear-gradient(135deg,#1d4f3d,var(--hd));box-shadow:0 4px 12px rgba(11,59,44,.3)}
 .gencta{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:linear-gradient(135deg,var(--acc),#0b5e3f);border-radius:16px;padding:14px 16px;margin:0 0 14px;box-shadow:0 4px 12px rgba(15,122,82,.3);color:#fff;font:inherit;cursor:pointer}.gencta .gt{flex:1}.gencta b{display:block;font-size:18px;color:#fff}.gencta .gt span{display:block;font-size:14px;color:rgba(255,255,255,.85);margin-top:2px}.gencta .ga{flex:none;background:#fff;color:var(--acc);font-weight:700;border-radius:999px;padding:8px 14px;font-size:15px}.gencta:active{transform:scale(.98)}
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
@@ -761,6 +762,7 @@ const estMin = (items, circ, rounds, restEx, restRound) => {
 const srTxt = (it, circ) => { const r = String(it.r || '').trim(), cm = isC(it) && /^[\d,.]+$/.test(r) ? ' min' : ''; const kg = it.k && !isC(it) ? ' · ' + it.k + ' kg' : ''; return circ ? (r ? r + cm + kg : '') : `${it.s || 3}×${r || '?'}${cm}${kg}`; };
 const exList = (items, circ) => items.map(it => `<div class="exl">${thumb(it.ex, it.v) || '<span></span>'}<span>${/^Pilates con /.test(it.name) ? `<b>${esc(it.v)}</b><small>${esc(it.name.replace(/^Pilates /, ''))}</small>` : `<b>${esc(it.name)}</b><small>${esc(it.v)}</small>`}</span><span class="sr">${esc(srTxt(it, circ))}</span></div>`).join('');
 const thumbsOf = items => [...new Set(items.map(i => i.ex))].slice(0, 8).map(thumb).join('');
+const PAGE = 12;
 function viewPlans(v) {
   if (!st.pd) st.pm = null;
   const base = PLANES.filter(p => (!st.pd || p.disc === st.pd) && (!st.pm || p.sub === st.pm));
@@ -779,7 +781,7 @@ function viewPlans(v) {
   ${st.pl ? `<p class="note" style="margin:-6px 0 10px">${['', 'Para empezar o volver tras un parón: ejercicios sencillos y menos volumen.', 'Con 6 meses a 2 años entrenando: más series y variantes más exigentes.', 'Más de 2 años: volumen alto y progresiones difíciles.'][st.pl]}</p>` : ''}
   <details class="det" ${st.pt ? 'open' : ''}><summary>Formato: ${st.pt === 'c' ? 'en circuito' : st.pt === 'f' ? 'fullbody' : 'todos'}</summary><div class="seg" style="margin:0">${[['', 'Todos'], ['c', 'En circuito'], ['f', 'Fullbody']].map(([k, l]) => `<button data-a="pFmt" data-n="${k}" class="${(st.pt || '') === k ? 'on' : ''}">${l}</button>`).join('')}</div>${st.pt ? `<p class="note" style="margin:6px 0 0">${st.pt === 'c' ? 'Ejercicios seguidos con poco descanso, repetidos por vueltas: más intensidad cardiovascular en menos tiempo.' : 'Todo el cuerpo en cada sesión, ideal si entrenas 2 o 3 días por semana.'}</p>` : ''}</details>
   <p class="note">${list.length} ${list.length === 1 ? 'plan' : 'planes'}</p>
-  ${list.map(p => { const pend = ses.filter(s => s.planRun === p.id && s.date >= today() && !s.fin).length;
+  ${list.slice(0, st.pN || PAGE).map(p => { const pend = ses.filter(s => s.planRun === p.id && s.date >= today() && !s.fin).length;
     const S2 = p.ses.map(x => ({x, items: x.items.map(planItem)})), all = S2.flatMap(y => y.items);
     const mins = S2.map(({x, items}) => estMin(items, x.type === 'circ', x.rounds, x.restEx, x.restRound)), avg = Math.round(mins.reduce((a, b) => a + b, 0) / mins.length / 5) * 5;
     return `<div class="tpl pl"><b>${esc(p.name)}</b>
@@ -787,11 +789,17 @@ function viewPlans(v) {
     <div class="stats"><div><b>${p.dias}</b><span>días/sem</span></div><div><b>${p.semanas}</b><span>semanas</span></div><div><b>${p.ses.length}</b><span>${p.ses.length === 1 ? 'sesión' : 'sesiones'}</span></div><div><b>≈${avg}</b><span>min</span></div></div>
     <div class="imgs">${thumbsOf(all)}</div>
     <p class="desc">${esc(p.desc)}</p>
-    <details><summary>Ver sesiones (${p.ses.length})</summary>${S2.map(({x, items}, k) => `<div class="sesh"><b>${esc(x.name)}</b>${x.type === 'circ' ? `<span class="badge">Circuito · ${x.rounds} vueltas</span>` : ''}<span class="note">≈${mins[k]} min</span></div>${exList(items, x.type === 'circ')}`).join('')}</details>
+    <details data-lazy="${p.id}"><summary>Ver sesiones (${p.ses.length})</summary></details>
     <details><summary>Progresión</summary><ul>${p.prog.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>
     <div class="btns"><button class="btn p" data-a="planSched" data-id="${p.id}">Programar plan</button><button class="btn" data-a="planSave" data-id="${p.id}">Guardar en mis entrenos</button>${pend ? `<button class="btn" data-a="planUnsched" data-id="${p.id}">Quitar ${pend} sesiones pendientes</button>` : ''}</div></div>`; }).join('') || '<p class="empty">No hay planes con estos filtros.</p>'}
+  ${list.length > (st.pN || PAGE) ? `<div class="btns more"><button class="btn" data-a="pMore" id="p-more">Mostrar más planes (quedan ${list.length - (st.pN || PAGE)})</button></div>` : ''}
   ${undo && undo.kind === 'ses' ? '<div class="btns"><button class="btn" data-a="undo">Deshacer</button></div>' : ''}`;
+  // al acercarte al final de la lista se cargan más planes solos
+  const mb = $('p-more'); if (mb && 'IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); A.pMore(); } }, {rootMargin: '600px'}); io.observe(mb); }
 }
+// las sesiones de cada plan se dibujan solo al abrir "Ver sesiones"
+const planSesHtml = p => { const S2 = p.ses.map(x => ({x, items: x.items.map(planItem)})); return S2.map(({x, items}) => `<div class="sesh"><b>${esc(x.name)}</b>${x.type === 'circ' ? `<span class="badge">Circuito · ${x.rounds} vueltas</span>` : ''}<span class="note">≈${estMin(items, x.type === 'circ', x.rounds, x.restEx, x.restRound)} min</span></div>${exList(items, x.type === 'circ')}`).join(''); };
+document.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.lazy && d.open && !d.dataset.done) { const p = PLANES.find(x => x.id === d.dataset.lazy); if (p) { d.insertAdjacentHTML('beforeend', planSesHtml(p)); d.dataset.done = '1'; } } }, true);
 function sheetPlanSched() {
   const p = PLANES.find(x => x.id === st.planId);
   const nextMon = (() => { const d = new Date(); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); return ymd(d); })();
@@ -1785,7 +1793,8 @@ const A = {
   goLive: () => { const r = ses.find(o => o.t0) || cur(); if (r) go({tab: 'cal', open: r.id, day: r.date, month: r.date.slice(0, 7)}); },
   assignTpl: () => openSheet('pick'),
   tplTab: d => go({tplView: d.n}),
-  pFmt: d => go({pt: d.n}),
+  pFmt: d => go({pt: d.n, pN: 0}),
+  pMore: () => { const y = scrollY; st.pN = (st.pN || PAGE) + PAGE; render(); scrollTo(0, y); },
   tplShare: d => { st.shareId = d.id; openSheet('share'); },
   shNative: async () => { const t = tpls.find(x => x.id === st.shareId); if (!t) return; try { await navigator.share({title: 'Entreno de Valhalla: ' + t.name, text: shareMsg(t)}); } catch (e) {} },
   shCopy: async () => { const t = tpls.find(x => x.id === st.shareId); if (!t) return; try { await navigator.clipboard.writeText(tplLink(t)); toast('Enlace copiado'); } catch (e) { toast('No se pudo copiar'); } },
@@ -1802,10 +1811,10 @@ const A = {
   pickToday: () => { st.day = today(); st.month = today().slice(0, 7); openSheet('pick'); },
   freeSes: () => { const s = {id: uid(), date: today(), name: 'Entreno libre', items: []}; ses.push(s); save(); go({tab: 'cal', day: s.date, month: s.date.slice(0, 7), open: s.id}); },
   hoyGo: d => { const s = ses.find(x => x.id === d.id); if (!s) return; if (s.date === today() && !s.t0 && !s.fin && !s.acc && !setsDone(s) && s.items.length) { fillLast(s); ses.forEach(o => { if (o.t0) { o.acc = elapsed(o); o.t0 = null; } }); s.t0 = Date.now(); save(); toast('¡Entreno en marcha!'); } go({tab: 'cal', open: s.id, day: s.date, month: s.date.slice(0, 7)}); },
-  pFilt: d => go({pm: d.n || null}),
+  pFilt: d => go({pm: d.n || null, pN: 0}),
   lat: d => { st.lat = d.n || null; render(); },
-  pDisc: d => go({pd: d.n || null, pm: null, pl: 0}),
-  pLvl: d => go({pl: +d.n || 0}),
+  pDisc: d => go({pd: d.n || null, pm: null, pl: 0, pN: 0}),
+  pLvl: d => go({pl: +d.n || 0, pN: 0}),
   planSched: d => { st.planId = d.id; openSheet('pplan'); },
   planSave: d => { const p = PLANES.find(x => x.id === d.id);
     p.ses.forEach(x => tpls.push({id: uid(), name: `${p.name} · ${x.name}`, items: x.items.map(planItem), ...(x.type === 'circ' ? {type: 'circ', rounds: x.rounds, restEx: x.restEx, restRound: x.restRound} : {type: 'norm'})}));
@@ -1863,11 +1872,12 @@ const A = {
   bkLoad: () => { try { const o = JSON.parse($('bk').value); if (o.app !== 'entreno') throw 0; undo = {kind: 'bk', data: JSON.stringify({plan, ses, body, tpls, vids})}; plan = o.plan || []; ses = o.ses || []; body = o.body || []; tpls = o.tpls || []; vids = o.vids || {}; if (o.cfg) { cfg = o.cfg; saveT(); } if (Array.isArray(o.own)) { o.own.forEach(x => { if (!own.some(y => y.id === x.id)) { own.push(x); EX.push(ownEx(x)); } }); saveOwn(); } save(); render(); toast('Datos restaurados'); } catch (e) { toast('El texto no es una copia válida'); } }
 };
 
+const SLOW = new Set(['pDisc', 'pFilt', 'pLvl', 'pFmt', 'tplTab']);
 document.addEventListener('click', ev => {
   unlockAudio(); unlockVoice();
   const b = ev.target.closest('button'); if (!b || b.disabled) return;
   const d = b.dataset;
-  if (d.a && A[d.a]) return A[d.a](d);
+  if (d.a && A[d.a]) { if (SLOW.has(d.a) && !b.classList.contains('on')) { b.parentElement?.querySelectorAll('.on').forEach(x => x.classList.remove('on')); b.classList.add('on', 'busy'); document.body.classList.add('wait'); requestAnimationFrame(() => setTimeout(() => { document.body.classList.remove('wait'); A[d.a](d); }, 0)); return; } return A[d.a](d); }
   if (d.tab) { if (d.tab === st.tab && d.tab === 'cal') st.open = null; if (d.tab === 'ej' && st.tab === 'ej') st.step = 0; undo = null; return go({tab: d.tab}); }
   if (d.m) return go({step: 1, m: d.m, mat: null, ex: null});
   if (d.mat) return go({step: 2, mat: d.mat, ex: null});
