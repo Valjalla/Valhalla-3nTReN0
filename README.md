@@ -8,6 +8,11 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v75
+- Fotos: se han revisado las 312 fotos de ejercicios y se han quitado 55 que no correspondían, entre ellas las de los ejercicios de pilates con aro, pelota, fitball y banda, que repetían la misma foto en todas las variantes. Si no hay una foto que corresponda, el ejercicio se queda sin foto.
+- Los planes que se llamaban igual en distintos niveles llevan ahora el nivel en el nombre, por ejemplo «(principiante)». Ya no hay dos planes con el mismo nombre.
+- El filtro de lateralidad sale solo en el primer paso de Ejercicios (y en la búsqueda). En los pasos siguientes se ve como una etiqueta si está activo.
+
 ### v74
 - Revisión completa. Los planes de cardio generados que estaban repetidos (mismo contenido con otro número) se han rehecho: cada uno tiene ahora su propia actividad o máquina y un nombre que lo describe (remo, marcha nórdica, natación, cuestas, lanzaderas, intervalos en elíptica, SkiErg, air bike, tabata en casa, comba…). Se mantienen los 361 planes y todos los filtros siguen teniendo al menos 5.
 - Ya no hay dos planes con el mismo nombre en el mismo nivel, y los nombres con minutos que no cuadraban se han corregido.

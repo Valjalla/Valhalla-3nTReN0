@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="74">
+<meta name="app-version" content="75">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -586,12 +586,12 @@ function viewEj(v) {
     <div class="grid">${MUSCULOS.map(([m, d]) => { const n = EXf.filter(e => e.m === m).length; return n ? `<button class="opt" data-m="${esc(m)}"><b>${esc(m)}</b><span>${esc(d)}</span><i>${n} ${n === 1 ? 'ejercicio' : 'ejercicios'}</i></button>` : ''; }).join('')}</div>`;
   } else if (st.step === 1) {
     const ex = EX.filter(e => e.m === st.m && exHas(e));
-    v.innerHTML = ban + backIn + (st.m === 'Cardio' ? '' : latSeg()) + `<span class="crumb">${esc(st.m)}</span><h2 class="ask">¿Con qué material?</h2><p class="sub">Solo aparecen los materiales con ejercicios para ${esc(st.m.toLowerCase())}.</p>
+    v.innerHTML = ban + backIn + `<span class="crumb">${esc(st.m)}</span>${st.lat && st.m !== 'Cardio' ? `<span class="crumb">${LATN[st.lat]}</span>` : ''}<h2 class="ask">¿Con qué material?</h2><p class="sub">Solo aparecen los materiales con ejercicios para ${esc(st.m.toLowerCase())}.</p>
     <div class="grid">${MATERIALES.filter(([k]) => ex.some(e => e.mat === k)).map(([k, n, d]) => (st.m === 'Cardio' && k === 'maq' ? ['maq', 'Máquinas de cardio', 'Cinta, bici, elíptica, remo, escaladora…'] : [k, n, d])).map(([k, n, d]) => `<button class="opt" data-mat="${k}"><b>${esc(n)}</b><span>${esc(d)}</span><i>${((n) => n + (n === 1 ? " ejercicio" : " ejercicios"))(ex.filter(e => e.mat === k).length)}</i></button>`).join('')}
     <button class="opt" data-mat="*"><b>Todo el material</b><span>Todos los ejercicios de ${esc(st.m.toLowerCase())}</span><i>${ex.length} ejercicios</i></button></div>`;
   } else if (st.step === 2) {
     const ex = EX.filter(e => e.m === st.m && (st.mat === '*' || e.mat === st.mat) && exHas(e));
-    v.innerHTML = ban + backIn + (st.m === 'Cardio' ? '' : latSeg()) + `<span class="crumb">${esc(st.m)}</span><span class="crumb">${esc(st.mat === '*' ? 'Todo el material' : MAT[st.mat].n)}</span>
+    v.innerHTML = ban + backIn + `<span class="crumb">${esc(st.m)}</span>${st.lat && st.m !== 'Cardio' ? `<span class="crumb">${LATN[st.lat]}</span>` : ''}<span class="crumb">${esc(st.mat === '*' ? 'Todo el material' : MAT[st.mat].n)}</span>
     ${confBtn(st.m)}<h2 class="ask">¿Qué ejercicio?</h2><p class="sub">${ex.length} ${ex.length === 1 ? 'ejercicio' : 'ejercicios'}.</p>
     <div class="list">${ex.map(e => `<button class="row" data-ex="${e.id}">${thumb(e.id)}<span class="t"><b>${esc(e.name)}${e.own ? ' <span class="owntag">Propio</span>' : ''}</b><span>${(n => n + (n === 1 ? ' variante' : ' variantes') + (st.lat ? ' ' + (st.lat === 'u' ? 'unilateral' : 'bilateral') + (n === 1 ? '' : 'es') : ''))(st.lat ? e.lat.filter(x => x === st.lat).length : e.vars.length)}${!st.lat && e.lat.includes('u') && e.lat.includes('b') ? ' · bilateral y unilateral' : !st.lat && e.lat[0] === 'u' ? ' · unilateral' : ''}${st.mat === '*' ? ' · ' + esc(MAT[e.mat].n) : ''}</span></span><span class="go">›</span></button>`).join('')}</div>
     <div class="btns"><button class="btn" data-a="ownNew" data-om="${esc(st.m)}" data-omat="${st.mat === '*' ? '' : st.mat}">+ Crear un ejercicio de ${esc(st.m.toLowerCase())}</button></div>`;
@@ -601,7 +601,6 @@ function viewEj(v) {
     ${e.img || e.foto ? `<div class="media" data-zoom="${e.id}" role="button" aria-label="${esc(e.name)}: ampliar posición inicial y final" style="background-image:url('${imgSrc(e.id)}')"><span class="tag">Inicio y final del movimiento</span><span class="zh">⤢ Ampliar</span></div>` : ''}
     ${e.own ? `<div class="tpl" style="margin:0 0 12px"><b>Ejercicio propio</b>${e.desc ? `<p class="sub" style="white-space:pre-line;margin:6px 0 0">${esc(e.desc)}</p>` : ''}<div class="btns"><button class="btn" data-a="ownEdit" data-id="${e.id}">Editar ejercicio</button></div></div>` : ''}
     <h2 class="ask">Elige la variante</h2><p class="sub">${t ? 'Se añaden a la sesión seleccionada.' : 'Se añaden a tu rutina, que luego programas en el calendario.'}</p>
-    ${e.lat.some(Boolean) && new Set(e.lat).size > 1 ? latSeg() : ''}
     ${new Set(e.dif).size > 1 ? '<p class="note" style="margin:0 0 6px">Ordenadas de más fácil a más difícil: las regresiones simplifican el ejercicio y las progresiones lo complican.</p>' : ''}<div class="list">${e.vars.map((vr, i) => i).filter(i => !(st.lat && e.lat[i] && e.lat[i] !== st.lat && new Set(e.lat).size > 1)).sort((a, b) => e.dif[a] - e.dif[b] || a - b).map((i, k, arr) => { const vr = e.vars[i], on = inList(e.id, vr); if (st.lat && e.lat[i] && e.lat[i] !== st.lat && new Set(e.lat).size > 1) return '';
       const hd = new Set(e.dif).size > 1 && (k === 0 || e.dif[arr[k - 1]] !== e.dif[i]) ? `<p class="difh ${e.dif[i] < 0 ? 'r' : e.dif[i] > 0 ? 'p' : ''}">${DIFH[e.dif[i]]}</p>` : '';
       const ds = (window.VDESC || {})[e.name + '|' + vr] || (e.own && e.vdesc ? e.vdesc[i] : '');
