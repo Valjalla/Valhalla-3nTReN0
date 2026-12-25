@@ -8,6 +8,9 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v58
+- «Crear entreno personalizado» se abre en una ventana, igual que el asistente, con las opciones Por series o En circuito.
+
 ### v57
 - Entrenos: dos partes diferenciadas. Debajo de «Crear con el asistente» hay una tarjeta «Crear entreno personalizado» que pregunta si lo quieres por series o en circuito, cada opción con su explicación.
 
