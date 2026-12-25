@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="55">
+<meta name="app-version" content="56">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Valhalla">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; frame-src https://www.youtube-nocookie.com; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -160,7 +161,7 @@ nav#tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:v
 .exh{display:flex;align-items:flex-start;gap:8px}
 .exh div{flex:1}
 .exh b{display:block;font-weight:600;font-size:17px}
-.exh small{color:var(--mut);font-size:13px}
+.exh small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
 .sets{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 44px 44px;gap:6px;align-items:center;margin-top:10px}
 .sets .hd{font-size:13px;color:var(--mut);font-weight:600}
 .sets input{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);text-align:center;font-size:16px;width:100%}
@@ -534,7 +535,7 @@ function viewEj(v) {
   } else if (st.step === 2) {
     const ex = EX.filter(e => e.m === st.m && (st.mat === '*' || e.mat === st.mat) && exHas(e) && eqOn(e));
     v.innerHTML = ban + backIn + (st.m === 'Cardio' ? '' : latSeg()) + `<span class="crumb">${esc(st.m)}</span><span class="crumb">${esc(st.mat === '*' ? 'Todo el material' : MAT[st.mat].n)}</span>
-    ${confBtn(st.m)}<h2 class="ask">¿Qué ejercicio?</h2><p class="sub">${ex.length} ejercicios.</p>
+    ${confBtn(st.m)}<h2 class="ask">¿Qué ejercicio?</h2><p class="sub">${ex.length} ${ex.length === 1 ? 'ejercicio' : 'ejercicios'}.</p>
     <div class="list">${ex.map(e => `<button class="row" data-ex="${e.id}">${thumb(e.id)}<span class="t"><b>${esc(e.name)}${e.own ? ' <span class="owntag">Propio</span>' : ''}</b><span>${(n => n + (n === 1 ? ' variante' : ' variantes') + (st.lat ? ' ' + (st.lat === 'u' ? 'unilateral' : 'bilateral') + (n === 1 ? '' : 'es') : ''))(st.lat ? e.lat.filter(x => x === st.lat).length : e.vars.length)}${!st.lat && e.lat.includes('u') && e.lat.includes('b') ? ' · bilateral y unilateral' : !st.lat && e.lat[0] === 'u' ? ' · unilateral' : ''}${st.mat === '*' ? ' · ' + esc(MAT[e.mat].n) : ''}</span></span><span class="go">›</span></button>`).join('')}</div>
     <div class="btns"><button class="btn" data-a="ownNew" data-om="${esc(st.m)}" data-omat="${st.mat === '*' ? '' : st.mat}">+ Crear un ejercicio de ${esc(st.m.toLowerCase())}</button></div>`;
   } else {
@@ -1221,13 +1222,13 @@ function viewHoy(v) {
   v.innerHTML = `<p class="hello">${esc(dstr.charAt(0).toUpperCase() + dstr.slice(1))}</p>${hkCard}${hero}
   <h3>Esta semana <span class="note" style="font-family:Inter,sans-serif;font-weight:600;font-size:15px">· ${wDone} de ${wS.length} ${wS.length === 1 ? 'sesión hecha' : 'sesiones hechas'}</span></h3>
   <div class="week">${week.map((d, i) => { const l = byDay[d] || []; const cls = l.length ? (l.every(isDone) ? 'done' : 'plan') : ''; return `<button data-a="hoyDay" data-d="${d}" class="${cls} ${d === t ? 'today' : ''}" aria-label="${esc(nice(d, {weekday: 'long', day: 'numeric'}))}${l.length ? ', ' + l.length + ' sesiones' : ''}"><small>${'LMXJVSD'[i]}</small>${parse(d).getDate()}${l.length ? '<i></i>' : ''}</button>`; }).join('')}</div>
-  <div class="list agenda">${week.map((d, i) => { const l = byDay[d] || [], dl = `<span class="ad ${d === t ? 'hoy' : ''}"><small>${['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'][i]}</small>${parse(d).getDate()}</span>`;
+  ${ses.length ? `<div class="list agenda">${week.map((d, i) => { const l = byDay[d] || [], dl = `<span class="ad ${d === t ? 'hoy' : ''}"><small>${['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'][i]}</small>${parse(d).getDate()}</span>`;
     return l.length ? l.map((x, j) => { const fin = isDone(x), past = d < t && !fin; return `<button class="row ${fin ? 'ok' : past ? 'miss' : ''}" data-a="hoyGo" data-id="${x.id}">${j ? '<span class="ad"></span>' : dl}<span class="t"><b>${esc(x.name)}</b><span>${fin ? '✓ Hecho' : past ? 'No completado · ' + setsDone(x) + '/' + setsAll(x) + ' series' : x.items.length + (x.items.length === 1 ? ' ejercicio' : ' ejercicios') + (x.time ? ' · ' + esc(x.time) : '')}</span></span><span class="go">›</span></button>`; }).join('')
       : `<button class="row free" data-a="hoyDay" data-d="${d}">${dl}<span class="t"><span>Descanso</span></span></button>`; }).join('')}</div>
   <p class="note">Toca un entreno para abrirlo, o un día libre para programar algo en el calendario.</p>
   <h3>Últimos entrenos</h3>
   ${last3.length ? `<div class="list">${last3.map(x => { const r = sesSummary(x), du = elapsed(x), bits = [r.sets + ' series']; if (r.vol) bits.push(fmt(r.vol) + ' kg'); if (r.cmin) bits.push(fmt(r.cmin) + ' min de cardio'); if (r.bw && !r.vol) bits.push(fmt(r.bw) + ' kg con tu peso'); if (du > 60) bits.push(Math.round(du / 60) + ' min');
-    return `<button class="row" data-a="hoyGo" data-id="${x.id}"><span class="t"><b>${esc(x.name)}</b><span>${esc(nice(x.date, {weekday: 'long', day: 'numeric', month: 'short'}))} · ${bits.join(' · ')}</span></span><span class="go">›</span></button>`; }).join('')}</div><p class="note">Los 3 últimos que terminaste, con fecha, series, kg movidos y duración. Toca uno para ver el detalle.</p>` : '<p class="empty">Aún no has terminado ningún entreno. Aquí verás los 3 últimos con su resumen.</p>'}
+    return `<button class="row" data-a="hoyGo" data-id="${x.id}"><span class="t"><b>${esc(x.name)}</b><span>${esc(nice(x.date, {weekday: 'long', day: 'numeric', month: 'short'}))} · ${bits.join(' · ')}</span></span><span class="go">›</span></button>`; }).join('')}</div><p class="note">Los 3 últimos que terminaste, con fecha, series, kg movidos y duración. Toca uno para ver el detalle.</p>` : '<p class="empty">Aún no has terminado ningún entreno. Aquí verás los 3 últimos con su resumen.</p>'}` : ''}
   ${next && todayS.length ? `<h3>Próximo</h3><div class="list"><button class="row" data-a="hoyGo" data-id="${next.id}"><span class="t"><b>${esc(next.name)}</b><span>${esc(nice(next.date, {weekday: 'long', day: 'numeric', month: 'short'}))} · ${next.items.length} ejercicios</span></span><span class="go">›</span></button></div>` : ''}
   <h3>Cuerpo</h3>
   <div class="list"><button class="row" data-a="goBody"><span class="t"><b>${lb ? fmt(num(lb.peso), 1) + ' kg' : 'Sin mediciones'}</b><span>${lb ? 'Última medición: ' + esc(nice(lb.date, {day: 'numeric', month: 'short'})) : 'Apunta tu peso para ver tu evolución'}</span></span><span class="go">›</span></button></div>`;
@@ -1349,7 +1350,7 @@ function viewSes(v) {
   ${s.items.length ? '' : '<p class="note">Añade antes algún ejercicio para que el calentamiento se adapte a la sesión.</p>'}</details>
   <div class="kpis k2" id="ss-sum" style="margin:16px 0">${sumHtml(s)}</div>
   ${s.wu && s.wu.length ? wuHtml(s) : ''}${s.circ && s.items.length ? circHtml(s) : s.items.length ? s.items.map((it, i) => { const lt = last(it, s); return `<div class="ex">
-    <div class="exh">${thumb(it.ex, it.v)}<div><b>${esc(it.name)}</b><small>${esc(it.v)} · ${esc(it.m)} · ${esc(MAT[it.mat]?.n)}</small></div>
+    <div class="exh">${thumb(it.ex, it.v)}<div><b>${esc(it.name)}</b><small>${esc(it.v)}</small><small>${esc(it.m)} · ${esc(MAT[it.mat]?.n)}</small></div>
     <button class="mini" data-a="swapOpen" data-i="${i}" aria-label="Cambiar ejercicio" ${it.sets.every(x => x.d) ? 'disabled' : ''}>⇄</button><button class="mini" data-a="itUp" data-i="${i}" aria-label="Subir" ${i ? '' : 'disabled'}>↑</button><button class="mini" data-a="itDel" data-i="${i}" aria-label="Quitar ejercicio">✕</button></div>
     ${(b => b ? `<p class="note bwn">⚖️ Con tu peso: ${bwAt(s.date) ? `≈${fmt(Math.round(b.p * bwAt(s.date)))} kg por repetición (${Math.round(b.p * 100)} % de ${fmt(bwAt(s.date), 1)} kg${b.est ? ', aproximado' : ''})${b.assist ? '. Apunta en kg la ayuda de la banda y se resta' : '. Si añades lastre, apúntalo en kg y se suma'}.` : `apunta tu peso en Progreso › Cuerpo y contaré los kg que mueves (${Math.round(b.p * 100)} % de tu peso por repetición).`}</p>` : '')(bwPct(it))}
     ${(sg => sg ? `<div class="sug"><span>💡 ${sg.txt}</span><button class="btn" data-a="sugApply" data-i="${i}" data-k="${sg.a}" data-n="${esc(sg.val)}">${esc(sg.btn)}</button></div>` : '')(sugOf(it, s))}
@@ -1385,9 +1386,10 @@ function circHtml(s) {
 }
 
 // series hechas la última vez que se hizo ese ejercicio y variante
+const rk = (r, k) => num(k) ? `${r || '?'}×${k} kg` : `${r || '?'} reps`;
 function last(it, s0) {
   const prev = ses.filter(x => x.id !== s0.id && x.date <= s0.date).sort((a, b) => b.date.localeCompare(a.date));
-  for (const x of prev) { const m = x.items.find(y => y.ex === it.ex && y.v === it.v); if (m) { const d = m.sets.filter(z => z.d); if (d.length) return `${d.map(z => isC(it) ? `${z.r || '?'} min${z.k ? ' · ' + z.k + ' km' : ''}` : `${z.r || '?'}×${z.k || 0}${z.r2 ? ' / ' + z.r2 + '×' + (z.k2 || 0) : ''}`).join(', ')} (${nice(x.date)})`; } }
+  for (const x of prev) { const m = x.items.find(y => y.ex === it.ex && y.v === it.v); if (m) { const d = m.sets.filter(z => z.d); if (d.length) return `${d.map(z => isC(it) ? `${z.r || '?'} min${z.k ? ' · ' + z.k + ' km' : ''}` : `${rk(z.r, z.k)}${z.r2 ? ' / ' + rk(z.r2, z.k2) : ''}`).join(', ')} (${nice(x.date)})`; } }
   return '';
 }
 
@@ -1429,7 +1431,7 @@ function viewProg(v) {
   ${mList.length ? `<div class="bars">${mList.map(([m, n]) => `<div class="bar"><span>${esc(m)}</span><span class="tr"><i style="width:${n / mMax * 100}%"></i></span><span class="v">${n}</span></div>`).join('')}</div>` : '<p class="empty">Aún no hay series marcadas como hechas en este periodo.</p>'}
   <h3>Mejores marcas</h3>
   ${recs.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Ejercicio</th><th>Variante</th><th class="r">Mejor serie</th><th>Fecha</th><th class="r">Series totales</th></tr></thead><tbody>
-  ${recs.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.v)}</td><td class="r"><b>${fmt(r.kg, 1)} kg</b> × ${fmt(r.reps)}</td><td>${esc(nice(r.date))}</td><td class="r">${r.sets}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Las marcas aparecen cuando marcas series como hechas.</p>'}
+  ${recs.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.v)}</td><td class="r">${r.kg ? `<b>${fmt(r.kg, 1)} kg</b> × ${fmt(r.reps)}` : `<b>${fmt(r.reps)} reps</b>`}</td><td>${esc(nice(r.date))}</td><td class="r">${r.sets}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Las marcas aparecen cuando marcas series como hechas.</p>'}
   ${bkHtml()}`;
 }
 
@@ -1501,7 +1503,7 @@ function viewBody(v) {
   const lb = b[b.length - 1];
   const fatKg = has(lb, 'peso') && has(lb, 'grasa') ? num(lb.peso) * num(lb.grasa) / 100 : null;
   const fp = b.filter(x => has(x, 'peso')), f0 = fp[0], f1 = fp[fp.length - 1];
-  v.innerHTML = `<div class="seg main"><button data-a="pv" data-n="train" class="${st.pv !== 'body' ? 'on' : ''}">Entrenamiento</button><button data-a="pv" data-n="body" class="${st.pv === 'body' ? 'on' : ''}">Cuerpo</button></div><div class="kpis" style="margin-top:14px">${METRICS.map(([k, l, u]) => `<div class="kpi"><b>${val(k, u)}</b><span>${l}</span> ${delta(k, u)}</div>`).join('')}
+  v.innerHTML = `<div class="seg main"><button data-a="pv" data-n="train" class="${st.pv !== 'body' ? 'on' : ''}">Entrenamiento</button><button data-a="pv" data-n="body" class="${st.pv === 'body' ? 'on' : ''}">Cuerpo</button></div><div class="kpis k2" style="margin-top:14px">${METRICS.map(([k, l, u]) => `<div class="kpi"><b>${val(k, u)}</b><span>${l}</span> ${delta(k, u)}</div>`).join('')}
   ${fatKg != null ? `<div class="kpi"><b>${fmt(fatKg, 1)} kg</b><span>Masa grasa</span></div><div class="kpi"><b>${fmt(num(lb.peso) - fatKg, 1)} kg</b><span>Masa magra</span></div>` : ''}</div>
   ${lb ? `<p class="sub" style="margin-top:8px">Última medición: ${esc(nice(lb.date, {day: 'numeric', month: 'long', year: 'numeric'}))}${f0 && f1 && f0 !== f1 ? ` · peso desde el ${esc(nice(f0.date, {day: 'numeric', month: 'short', year: 'numeric'}))}: ${num(f1.peso) - num(f0.peso) >= 0 ? '+' : '−'}${fmt(Math.abs(num(f1.peso) - num(f0.peso)), 1)} kg` : ''}</p>` : ''}
   <h3>Metabolismo basal</h3>
@@ -1539,7 +1541,7 @@ function viewBody(v) {
     <li><b>Texto</b>, una línea por dato, insertando cada resultado como variable:<br><code>fecha: (Fecha actual, ISO 8601)</code><br><code>pasos: (Pasos)</code><br><code>kcal: (Energía activa)</code><br><code>peso: (Peso)</code><br><code>grasa: (Grasa corporal)</code><br><code>musculo: (Masa magra)</code></li>
     <li><b>Copiar al portapapeles</b> (el Texto).</li>
     <li><b>Codificar URL</b> (el Texto).</li>
-    <li><b>URL</b>: <code>webapp://valjalla.github.io/Valhalla-3nTReN0/?salud=</code> y justo detrás la variable <i>Texto codificado</i>.</li>
+    <li><b>URL</b>: <code>webapp://valjalla.github.io/Valhalla-3nTReN0/#salud=</code> y justo detrás la variable <i>Texto codificado</i>. Usa <b>#</b> y no <b>?</b>: así tus datos se quedan en el iPhone y no viajan a internet.</li>
     <li><b>Abrir URLs</b>.</li>
   </ol>
   <p class="sub"><b>2. Automatízalo</b>: en Atajos › <b>Automatización</b> › <b>+</b> › <b>Hora del día</b> (por ejemplo 21:30, diariamente) › marca <b>Ejecutar inmediatamente</b> › elige el atajo “Valhalla Salud”.</p>
@@ -1922,6 +1924,8 @@ const start = d => { if (d && d.st) { Object.assign(st, d.st, {sheet: null}); $(
   let hk = null; try { const hm = location.hash.match(/[#&]salud=([^&]+)/); hk = new URLSearchParams(location.search).get('salud') || (hm && decodeURIComponent(hm[1].replace(/\+/g, ' '))); } catch (e) {}
   if (hk) { st.tab = 'prog'; st.pv = 'body'; try { history.replaceState(null, '', location.pathname); } catch (e) {} }
   render(); if (inc) openSheet('imp'); if (hk) importHealth(String(hk).replace(/[;|]/g, '\n')); };
+// si la app ya estaba abierta, el Atajo solo cambia el #salud=... de la dirección
+addEventListener('hashchange', () => { const hm = location.hash.match(/[#&]salud=([^&]+)/); if (!hm) return; let hk = ''; try { hk = decodeURIComponent(hm[1].replace(/\+/g, ' ')); } catch (e) { return; } try { history.replaceState(null, '', location.pathname); } catch (e) {} go({tab: 'prog', pv: 'body', open: null}); importHealth(hk.replace(/[;|]/g, '\n')); });
 // Frase motivadora al abrir la app (3 segundos o toque para saltar)
 {
   const sp = $('splash'), F = window.FRASES || [];

@@ -8,6 +8,11 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v56
+- Seguridad: los datos del Atajo de Salud ya no salen del iPhone. El Atajo usa ahora `#salud=` y, si aún usa `?salud=`, la app pide la página sin los datos. También se importan con la app ya abierta.
+- Seguridad: política de contenido (CSP) que impide que la página envíe datos a webs externas.
+- Revisión completa con capturas de cada pantalla: «Última vez» y «Mejores marcas» muestran «10 reps» en vez de «10×0» sin peso; Cuerpo con 2 cifras por fila; nombre y material más legibles en la sesión; «1 ejercicio» en singular; la agenda de Hoy no sale hasta tener entrenos.
+
 ### v55
 - Hoy: agenda de la semana actual, día a día, con los entrenos previstos (hechos, pendientes o no completados) y los días de descanso.
 - Hoy: resumen de los 3 últimos entrenos terminados, con fecha, series, kg movidos y duración.
