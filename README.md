@@ -8,6 +8,9 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v79
+- Hoy rediseñada: barra de avance del entreno, la semana en una sola tarjeta sin filas de descanso y resúmenes con las cifras destacadas.
+
 ### v78
 - Sesión rediseñada: el ejercicio que toca aparece destacado, los completados se pliegan y hay una barra de avance. El crono ya no se monta con los botones.
 - Textos legibles en modo oscuro y menos texto en Planes.

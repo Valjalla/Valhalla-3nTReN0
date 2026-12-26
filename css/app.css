@@ -225,16 +225,6 @@ td.r,th.r{text-align:right}
 .tpl .imgs{display:flex;gap:6px;margin:10px 0;overflow-x:auto}
 /* hoy */
 .hello{font-size:15px;color:var(--mut);margin:0 0 14px}.hello b{color:var(--ink)}
-.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:0 0 6px}
-.week button{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 0;min-height:60px;font-weight:600}
-.week button small{font-size:12px;color:var(--mut);font-weight:600}
-.week button.today{border:2px solid var(--acc)}
-.week button.plan i{width:7px;height:7px;border-radius:50%;background:var(--acc)}
-.week button.done{background:var(--ok);border-color:var(--ok);color:#fff}.week button.done small{color:rgba(255,255,255,.85)}
-.list.agenda{gap:6px;margin:4px 0 0}.list.agenda .row{min-height:52px;padding:6px 10px}
-.agenda .ad{flex:none;width:40px;display:flex;flex-direction:column;align-items:center;font-weight:700;font-size:18px;line-height:1.1;color:var(--ink)}.agenda .ad small{font-size:12px;color:var(--mut);font-weight:600}.agenda .ad.hoy,.agenda .ad.hoy small{color:var(--acct)}
-.agenda .row.ok .t span{color:var(--ok);font-weight:600}.agenda .row.miss .t span{color:var(--warn)}.agenda .row.free{background:transparent;box-shadow:none}.agenda .row.free .t span{font-size:15px}
-.week button.done i{width:7px;height:7px;border-radius:50%;background:#fff}
 .hero{background:linear-gradient(135deg,#0b3b2c,#0f6b48);color:#fff;border-radius:18px;padding:18px;margin:10px 0 12px}
 .hero h2{font-size:26px;margin:6px 0 2px}.hero .note{color:rgba(255,255,255,.8);font-size:14px}
 .hero .kick{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
@@ -322,3 +312,21 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .chk{color:var(--line)}.chk.nx{border-color:var(--acct);color:var(--acct)}
 .crow.dn b{color:var(--mut)}
 .sets .mini{border-color:transparent;background:none}
+
+/* Hoy: botón principal ancho, semana en una sola tarjeta y resúmenes con cifras */
+.hero h2{font-size:30px;line-height:1.1}.hero .btns .btn{flex:1 1 100%}.hero .btns .btn.g{flex:1 1 40%;min-height:46px;font-size:16px;box-shadow:none}
+.hero .note{color:rgba(255,255,255,.85)}
+.hbar,.wkb{height:8px;border-radius:4px;overflow:hidden;background:rgba(255,255,255,.2);margin:0 0 14px}.hbar i,.wkb i{display:block;height:100%;border-radius:4px;background:#6fe0ad}
+.wk{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:16px;margin:16px 0}
+.wkh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:12px}.wkh h3{margin:0}.wkh span{color:var(--mut);font-size:15px}.wkh span b{color:var(--acct);font-size:20px}
+.wkb{background:var(--line)}.wkb i{background:var(--acct)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.week button{display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid transparent;background:none;border-radius:12px;padding:6px 0;min-height:68px}
+.week small{font-size:13px;color:var(--mut);font-weight:600}.week b{font-size:18px;font-weight:700}
+.week i{font-style:normal;font-size:12px;line-height:1;height:12px}
+.week .today{border-color:var(--acct)}.week .plan{background:color-mix(in srgb,var(--acct) 14%,transparent)}.week .plan i{width:8px;height:8px;border-radius:50%;background:var(--acct)}
+.week .done{background:var(--acc);color:#fff}.week .done small{color:#fff}
+.agenda{margin-top:12px}.agr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 0;min-height:58px}
+.agr .ad{flex:none;width:36px;font-weight:700;color:var(--mut)}.agr .ad.hoy{color:var(--acct)}
+.agr .t{flex:1}.agr .t b{display:block;font-weight:600}.agr .t span{font-size:14px;color:var(--mut)}.agr.ok .t span{color:var(--acct);font-weight:600}.agr.miss .t span{color:light-dark(#8a5200,#f0a73a)}
+.lw .lws{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px}.lw .lws strong{font-family:"Inter Tight",sans-serif;font-size:20px;color:var(--ink)}
