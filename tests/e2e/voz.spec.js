@@ -21,6 +21,23 @@ test('Las frases del descanso suenan con la voz grabada', async ({page}) => {
   expect(await page.evaluate(() => telefono)).toEqual([]);
 });
 
+test('Si el iPhone interrumpe el audio, se reanuda solo antes de hablar', async ({page}) => {
+  await abrir(page); await espiar(page);
+  await page.evaluate(async () => { await ac.suspend(); say('A descansar'); });
+  await expect.poll(() => page.evaluate(() => sonado.length)).toBe(1);
+  expect(await page.evaluate(() => [ac.state, telefono.length])).toEqual(['running', 0]);
+});
+
+test('Si el audio está bloqueado, habla la voz del teléfono y el siguiente toque lo arregla', async ({page}) => {
+  await abrir(page); await espiar(page);
+  await page.evaluate(async () => { window.viejo = ac; await ac.suspend(); ac.resume = () => new Promise(() => {}); say('A descansar'); });
+  await expect.poll(() => page.evaluate(() => telefono)).toEqual(['A descansar']);
+  await page.evaluate(() => unlockAudio());
+  expect(await page.evaluate(() => ac !== viejo)).toBe(true);
+  await page.evaluate(() => { telefono.length = 0; const c = ac.createBufferSource.bind(ac); ac.createBufferSource = () => { sonado.push(1); return c(); }; say('3'); });
+  await expect.poll(() => page.evaluate(() => sonado.length)).toBe(1);
+});
+
 test('Si falta una grabación, la dice la voz del teléfono', async ({page}) => {
   await page.route('**/voz/*.mp3', r => r.fulfill({status: 404}));
   await abrir(page); await espiar(page);

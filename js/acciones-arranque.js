@@ -313,6 +313,7 @@ document.addEventListener('change', ev => {
   if (ev.target.id === 'gen-wu') { st.gen.wu = ev.target.checked; return; }
   if (ev.target.id === 'sw-m') { st.swapM = ev.target.value; sheetSwap(); $('sh-b').scrollTop = 0; return; }
   if (ev.target.id === 'gen-d0') { st.gen.d0 = ev.target.value || st.gen.d0; return; }
+  if (ev.target.id === 'ss-loud') { cfg.loud = ev.target.checked; saveT(); unlockAudio(); if (cfg.loud) say('Voz activada'); return; }
   if (ev.target.id === 'ss-wake') { cfg.wake = ev.target.checked; saveT(); wakeSync(); return; }
   if (ev.target.id === 'pl-wu') { cfg.pm.wu = ev.target.checked; saveT(); return; }
   if (ev.target.id === 'al-time' && ev.target.value) { cfg.al.time = ev.target.value; saveT(); return; }

@@ -26,8 +26,30 @@ const endDrag = () => {
 document.addEventListener('pointerup', endDrag);
 document.addEventListener('pointercancel', endDrag);
 let ac = null;
-// avisos cortos: en iOS (Safari 17+) bajan un momento la música de Spotify en vez de pararla
-function unlockAudio() { try { if (navigator.audioSession && navigator.audioSession.type !== 'transient') navigator.audioSession.type = 'transient'; } catch (e) {} try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} }
+// iOS (Safari 17+): 'transient' baja un momento la música de otras apps, pero calla con el iPhone en silencio;
+// 'playback' suena también en silencio, aunque para esa música. Lo elige la persona (cfg.loud).
+function audioMode() { try { const t = cfg.loud ? 'playback' : 'transient'; if (navigator.audioSession && navigator.audioSession.type !== t) navigator.audioSession.type = t; } catch (e) {} }
+// iOS deja el audio en 'suspended' o 'interrupted' (llamada, Siri, bloqueo, otra app): hay que reanudarlo siempre que no esté en marcha
+let acBad = false;
+function unlockAudio() {
+  audioMode();
+  try {
+    if (ac && (acBad || ac.state === 'closed')) { try { ac.close().catch(() => {}); } catch (e) {} ac = null; }
+    acBad = false; ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state !== 'running') ac.resume().catch(() => {});
+  } catch (e) {}
+}
+const acResume = () => { if (ac && ac.state !== 'running' && document.visibilityState === 'visible') ac.resume().catch(() => {}); };
+document.addEventListener('visibilitychange', acResume); addEventListener('pageshow', acResume); addEventListener('focus', acResume);
+// cualquier toque sirve para tener el audio listo, no solo los botones
+document.addEventListener('touchend', () => { if (cfg.voice || rest || ac) unlockAudio(); }, {passive: true, capture: true});
+// ¿está el audio en marcha de verdad? Lo reanuda si hace falta; en iOS a veces dice 'running' y el reloj interno está parado
+async function acOk() {
+  if (!ac) return false; const a = ac, w = ms => new Promise(r => setTimeout(r, ms));
+  if (a.state !== 'running') { await Promise.race([a.resume().catch(() => {}), w(400)]); if (a.state !== 'running') return false; }
+  const t = a.currentTime; for (let i = 0; i < 6; i++) { await w(40); if (a.currentTime > t) return true; }
+  return false;
+}
 function tone(f, at, dur, vol, type) { const g = ac.createGain(), os = ac.createOscillator(); os.type = type || 'square'; os.frequency.value = f; os.connect(g); g.connect(ac.destination);
   g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + .015); g.gain.exponentialRampToValueAtTime(.0001, at + dur); os.start(at); os.stop(at + dur + .02); }
 // tic corto de la cuenta atrás (el último, más agudo)
@@ -41,7 +63,7 @@ function beep() {
   try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
 }
 let sayOk = false;
-function sayTel(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; const v = speechSynthesis.getVoices().find(x => /^es(-|_)ES/i.test(x.lang)) || speechSynthesis.getVoices().find(x => /^es/i.test(x.lang)); if (v) u.voice = v; u.rate = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+function sayTel(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; const v = speechSynthesis.getVoices().find(x => /^es(-|_)ES/i.test(x.lang)) || speechSynthesis.getVoices().find(x => /^es/i.test(x.lang)); if (v) u.voice = v; u.rate = 1.05; if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); speechSynthesis.resume(); speechSynthesis.speak(u); } catch (e) {} }
 function unlockVoice() { if (sayOk || !cfg.voice || !window.speechSynthesis) return; sayOk = true; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} }
 // frases de la voz: aviso a 10 segundos y ánimo al acabar el descanso (cambian cada vez)
 const V_PREP = ['Diez segundos. Prepárate', 'Quedan diez segundos. Respira hondo', 'Diez segundos. Coloca las manos', 'Diez segundos. Concéntrate', 'Quedan diez. Ponte en posición', 'Diez segundos. Visualiza la serie', 'Quedan diez segundos. Hombros atrás y a por ello', 'Diez segundos. Aprieta el abdomen', 'Diez segundos para volver', 'Quedan diez. Mente fría, cuerpo listo', 'Diez segundos. Céntrate en la técnica', 'Diez segundos. Sacude los brazos y prepárate'];
@@ -58,7 +80,7 @@ function tick() {
   const run = ses.find(o => o.t0); wakeSync();
   if (rest) { const left = Math.ceil((rest.end - Date.now()) / 1000);
     if (left >= 1 && left <= 3 && rest.said !== left && rest.total > 5) { rest.said = left; tick1(false); if (cfg.voice) say(String(left)); }
-    else if (cfg.voice && left === 10 && rest.total >= 20 && rest.said !== 10) { rest.said = 10; say(vozNext.prep || pick(V_PREP)); } }
+    else if (cfg.voice && left <= 10 && left >= 7 && rest.total >= 20 && rest.said !== 10) { rest.said = 10; say(vozNext.prep || pick(V_PREP)); } }
   if (rest && rest.end <= Date.now()) { rest = null; saveT(); beep(); if (cfg.voice) setTimeout(() => say(vozNext.go || pick(V_GO)), 700); try { navigator.vibrate && navigator.vibrate([300, 120, 300]); } catch (e) {} toast('¡Descanso terminado! A por la siguiente'); if (st.open) render(); }
   const ck = st.tab === 'cal' && st.open && $('ses-rest'), past = ck ? ck.getBoundingClientRect().bottom < 70 : false;
   const showLive = !!(run || rest) && (!(st.tab === 'cal' && st.open) || past);

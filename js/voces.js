@@ -16,15 +16,16 @@ function vozLoad(f) {
 }
 let vozSrc = null, vozN = 0;
 function vozStop() { vozN++; if (vozSrc) { try { vozSrc.stop(); } catch (e) {} vozSrc = null; } }
-// dice una frase con la grabación; si no la hay o falla, con la voz del teléfono
-function say(t) {
-  vozStop(); const f = VOZ[t], n = vozN;
+// dice una frase con la grabación; si no la hay, falla o el audio del móvil está parado, con la voz del teléfono
+async function say(t) {
+  vozStop(); const f = VOZ[t], n = vozN, t0 = Date.now(), max = t.length < 2 ? 900 : 4000; // un número tarde confunde; una frase, no
   if (!f || !ac) return sayTel(t);
-  const t0 = Date.now();
-  vozLoad(f).then(b => {
-    if (n !== vozN || Date.now() - t0 > 1500) return; // ya hay otra frase, o llegaría tarde
-    const s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.onended = () => { if (vozSrc === s) vozSrc = null; }; s.start(); vozSrc = s;
-  }).catch(() => { if (n === vozN) sayTel(t); });
+  const [b, ok] = await Promise.all([vozLoad(f).catch(() => null), acOk()]);
+  if (n !== vozN || Date.now() - t0 > max) return; // ya hay otra frase, o llegaría tarde
+  if (!ok) acBad = true; // el próximo toque estrena audio nuevo
+  if (!b || !ok) return sayTel(t);
+  try { const s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.onended = () => { if (vozSrc === s) vozSrc = null; }; s.start(); vozSrc = s; }
+  catch (e) { sayTel(t); }
 }
 // deja preparadas las frases del descanso que empieza, para que suenen a tiempo
 let vozNext = {};

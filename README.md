@@ -8,6 +8,10 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v89
+- Voz más fiable: si el iPhone deja el audio parado (llamada, Siri, otra app), se reanuda solo antes de hablar; si sigue bloqueado, habla la voz del teléfono y el siguiente toque lo arregla.
+- Nueva opción en «Ajustes de la sesión»: «Voz también con el iPhone en silencio».
+
 ### v88
 - 91 ilustraciones propias más (273 de 328): resto de glúteos, gemelos, abdominales, lumbar, aductores y casi todo el cardio.
 

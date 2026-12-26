@@ -68,6 +68,7 @@ function viewSes(v) {
   <details class="det"><summary>Ajustes de la sesión</summary>
   <p class="note" style="margin:0 0 6px">Al marcar una serie empieza el descanso solo. Con la voz activada, te avisa cuando queda poco.</p>
   <label class="chkl" style="margin:4px 0 12px"><input type="checkbox" id="ss-wake" ${cfg.wake !== false ? 'checked' : ''}> Mantener la pantalla encendida mientras el entreno está en marcha</label>
+  ${cfg.voice ? `<label class="chkl" style="margin:4px 0 12px"><input type="checkbox" id="ss-loud" ${cfg.loud ? 'checked' : ''}><span><b>Voz también con el iPhone en silencio</b><small>Si escuchas música de otra app, se parará.</small></span></label>` : ''}
   ${s.circ ? `<div class="form"><label class="l">Descanso entre ejercicios<select class="f" id="cs-ex">${RESTC.map(n => `<option value="${n}" ${n === s.circ.restEx ? 'selected' : ''}>${n ? fmtT(n) : 'Sin descanso'}</option>`).join('')}</select></label>
     <label class="l">Entre vueltas<select class="f" id="cs-rr">${RESTC.map(n => `<option value="${n}" ${n === s.circ.restRound ? 'selected' : ''}>${n ? fmtT(n) : 'Sin descanso'}</option>`).join('')}</select></label></div>` : `<div class="form"><label class="l">Descanso entre series<select class="f" id="rs-set">${RESTS.map(n => `<option value="${n}" ${n === cfg.restSet ? 'selected' : ''}>${fmtT(n)}</option>`).join('')}</select></label>
     <label class="l">Entre ejercicios<select class="f" id="rs-ex">${RESTS.map(n => `<option value="${n}" ${n === cfg.restEx ? 'selected' : ''}>${fmtT(n)}</option>`).join('')}</select></label></div>`}
