@@ -8,6 +8,9 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v82
+- Mi rutina, entreno a medida y actividad deportiva rediseñados: cada ejercicio en su tarjeta con series, reps y kilos en grande, y los deportes con su icono.
+
 ### v81
 - Asistente rediseñado: cada opción se explica antes de elegirla, tiempo y semanas en números grandes, y la propuesta enseña antes los ejercicios.
 

@@ -82,29 +82,31 @@ function sheetImp() {
 }
 function sheetCust() {
   const c = st.cc;
-  $('sh-t').textContent = 'Entreno personalizado';
-  const seqRows = `<div class="list"><button class="row" data-a="tplNew"><span class="t"><b>Por series</b><span>Haces todas las series de un ejercicio, con su descanso, y pasas al siguiente. Lo clásico para ganar fuerza y músculo.</span></span><span class="go">›</span></button>
-  <button class="row" data-a="tplNewC"><span class="t"><b>En circuito</b><span>Haces todos los ejercicios seguidos, con poco descanso, y repites la ronda las vueltas que elijas. Más intenso y rápido.</span></span><span class="go">›</span></button></div>`;
+  $('sh-t').textContent = 'Entreno a medida';
+  const pick = L => `<div class="gopts nav">${L.map(([a, n, t, d]) => `<button class="gmode" data-a="${a}" ${n ? `data-n="${n}"` : ''}><b>${t}</b><span>${d}</span></button>`).join('')}</div>`;
   let b, f = `<button class="btn" data-a="${c.kind ? 'custBack' : 'closeSheet'}">${c.kind ? 'Atrás' : 'Cancelar'}</button>`;
-  if (!c.kind) b = `<h2 class="ask" style="margin-top:4px">¿De qué quieres el entreno?</h2><p class="sub">Luego eliges tú cada ejercicio, su variante, series, repeticiones y kilos.</p>`
-    + Object.entries(GEN_KIND).map(([k, x]) => `<button class="gmode" data-a="custSet" data-n="kind:${k}"><b>${x[0]}</b><span>${({mus: 'Solo fuerza. Después eliges si lo haces por series o en circuito.', car: 'Solo cardio. Te llevo directo a los ejercicios de cardio para que elijas el material y los ejercicios.', mix: 'Fuerza y cardio en el mismo entreno. Después eliges si lo haces por series o en circuito.'})[k]}</span></button>`).join('');
-  else b = `<h2 class="ask" style="margin-top:4px">¿Cómo lo quieres hacer?</h2><p class="sub">${c.kind === 'mix' ? 'Elige los ejercicios de fuerza y añade el cardio desde el grupo Cardio de Ejercicios. En series, pon el cardio al final; en circuito, intercálalo entre los ejercicios.' : 'Luego eliges tú cada ejercicio, su variante, series, repeticiones y kilos.'}</p>` + seqRows;
+  if (!c.kind) b = `<h3 class="gq">¿De qué quieres el entreno?</h3><p class="sub">Después eliges tú cada ejercicio, con sus series, repeticiones y kilos.</p>`
+    + pick([['custSet', 'kind:mus', GEN_KIND.mus[0], 'Solo fuerza, con pesas, máquinas o tu propio peso.'], ['custSet', 'kind:car', GEN_KIND.car[0], 'Vas directo a los ejercicios de cardio.'], ['custSet', 'kind:mix', GEN_KIND.mix[0], 'Fuerza y cardio en el mismo entreno.']]);
+  else b = `<h3 class="gq">¿Cómo lo quieres hacer?</h3>${c.kind === 'mix' ? '<p class="sub">El cardio lo añades desde el grupo Cardio. Por series, ponlo al final; en circuito, intercálalo.</p>' : ''}`
+    + pick([['tplNew', '', 'Por series', 'Todas las series de un ejercicio, con su descanso, y luego el siguiente. Lo clásico para ganar fuerza y músculo.'], ['tplNewC', '', 'En circuito', 'Todos los ejercicios seguidos, con poco descanso, y se repite por vueltas. Más intenso y rápido.']]);
   $('sh-b').innerHTML = b; $('sh-f').innerHTML = f;
 }
 const SPORTS = () => EX.filter(e => !e.hide && e.m === 'Cardio' && (e.mat === 'dep' || ['Senderismo', 'Ciclismo', 'Natación', 'Running', 'Patinaje'].includes(e.name)));
+const SP_ICO = [[/bádminton/i, '🏸'], [/pádel|tenis|squash|pickleball|frontón/i, '🎾'], [/fútbol/i, '⚽'], [/baloncesto/i, '🏀'], [/vole/i, '🏐'], [/balonmano/i, '🤾'], [/rugby/i, '🏉'], [/escalada|rocódromo/i, '🧗'], [/golf/i, '⛳'], [/esquí|snow/i, '⛷️'], [/surf|paddle/i, '🏄'], [/artes|boxeo|judo|karate/i, '🥋'], [/baile|danza/i, '💃'], [/yoga/i, '🧘'], [/senderismo/i, '🥾'], [/cicl/i, '🚴'], [/nata/i, '🏊'], [/running/i, '🏃'], [/patin/i, '🛼']];
+const spIco = n => (SP_ICO.find(([r]) => r.test(n)) || [0, '🏅'])[1];
 const SP_MIN = [30, 45, 60, 75, 90, 120, 180];
 function sheetSport() {
   const c = st.sp, e = c.ex && EX.find(x => x.id === c.ex), t = today(), past = c.date < t, fut = c.date > t;
   $('sh-t').textContent = 'Actividad deportiva';
-  $('sh-b').innerHTML = `<p class="sub" style="margin-top:0">Se guarda en tu calendario con su duración y cuenta en Progreso como tiempo entrenado y minutos de cardio.</p>
-  <p class="flabel" style="margin:10px 0 6px">¿Qué actividad?</p><div class="seg gseg">${SPORTS().map(x => `<button data-a="sportSet" data-n="ex:${x.id}" class="${c.ex === x.id ? 'on' : ''}">${esc(x.name)}</button>`).join('')}</div>
-  ${e ? `<p class="note">${esc((window.VDESC || {})[e.name + '|' + e.vars[0]] || '')}</p><p class="flabel" style="margin:12px 0 6px">¿Qué tipo?</p><div class="seg gseg">${e.vars.map(v => `<button data-a="sportSet" data-n="v:${esc(v)}" class="${c.v === v ? 'on' : ''}">${esc(v)}</button>`).join('')}</div>` : ''}
-  <p class="flabel" style="margin:12px 0 6px">¿Cuánto dura?</p><div class="seg gseg">${SP_MIN.map(n => `<button data-a="sportSet" data-n="min:${n}" class="${c.min === n ? 'on' : ''}">${n < 60 ? n + ' min' : (n / 60 | 0) + ' h' + (n % 60 ? ' ' + n % 60 : '')}</button>`).join('')}</div>
-  <label class="l" style="margin-top:8px">Otra duración (minutos)<input class="f" type="number" inputmode="numeric" min="5" max="600" id="sp-min" value="${SP_MIN.includes(c.min) ? '' : c.min || ''}" placeholder="Ej.: 50"></label>
-  <label class="l" style="margin-top:12px">¿Cuándo?<input class="f" type="date" id="sp-date" value="${esc(c.date)}"></label>
-  <p class="note">${past ? 'Es un día pasado: se guardará como hecha.' : fut ? 'Es un día futuro: se programará y la marcarás como hecha ese día.' : 'Hoy: puedes registrarla como hecha o dejarla programada para más tarde.'}</p>`;
+  const lb = t => `<h3 class="spq">${t}</h3>`;
+  $('sh-b').innerHTML = `${lb('¿Qué actividad?')}<div class="spg">${SPORTS().map(x => `<button data-a="sportSet" data-n="ex:${x.id}" class="${c.ex === x.id ? 'on' : ''}" aria-pressed="${c.ex === x.id}"><i aria-hidden="true">${spIco(x.name)}</i><b>${esc(x.name)}</b></button>`).join('')}</div>
+  ${e ? `${lb('¿De qué tipo?')}<div class="seg gseg">${e.vars.map(v => `<button data-a="sportSet" data-n="v:${esc(v)}" class="${c.v === v ? 'on' : ''}" aria-pressed="${c.v === v}">${esc(v)}</button>`).join('')}</div>` : ''}
+  ${lb('¿Cuánto dura?')}<div class="gnums sp">${SP_MIN.map(n => `<button data-a="sportSet" data-n="min:${n}" class="${c.min === n ? 'on' : ''}" aria-pressed="${c.min === n}"><b>${n < 60 ? n : (n / 60 | 0) + (n % 60 ? ':' + n % 60 : '')}</b><span>${n < 60 ? 'min' : n % 60 ? 'h' : n === 60 ? 'hora' : 'horas'}</span></button>`).join('')}</div>
+  <label class="l">Otra duración, en minutos<input class="f" type="number" inputmode="numeric" min="5" max="600" id="sp-min" value="${SP_MIN.includes(c.min) ? '' : c.min || ''}" placeholder="Ej.: 50"></label>
+  ${lb('¿Cuándo?')}<input class="f" type="date" id="sp-date" value="${esc(c.date)}" aria-label="Día de la actividad">
+  <p class="note">${past ? 'Es un día pasado: se guardará como hecha.' : fut ? 'Es un día futuro: se programará y la marcarás como hecha ese día.' : 'Hoy puedes registrarla como hecha o dejarla programada.'} Cuenta en Progreso como tiempo entrenado y minutos de cardio.</p>`;
   const ok = !!e && !!c.v && c.min > 0;
-  $('sh-f').innerHTML = `<button class="btn" data-a="closeSheet">Cancelar</button>${fut ? '' : `<button class="btn ${past ? 'p' : ''}" data-a="sportGo" data-n="done" ${ok ? '' : 'disabled'}>✓ Registrar como hecha</button>`}${past ? '' : `<button class="btn ${fut ? 'p' : 'p'}" data-a="sportGo" data-n="plan" ${ok ? '' : 'disabled'}>Programar</button>`}`;
+  $('sh-f').innerHTML = `<button class="btn" data-a="closeSheet">Cancelar</button>${fut ? '' : `<button class="btn ${past ? 'p' : ''}" data-a="sportGo" data-n="done" ${ok ? '' : 'disabled'}>✓ Ya la he hecho</button>`}${past ? '' : `<button class="btn ${fut ? 'p' : 'p'}" data-a="sportGo" data-n="plan" ${ok ? '' : 'disabled'}>Programar</button>`}`;
 }
 function sheetImpText() {
   $('sh-t').textContent = 'Importar entreno';

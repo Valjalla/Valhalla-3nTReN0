@@ -36,7 +36,7 @@ const A = {
   },
   custTog: () => { st.cc = {kind: null}; st.crKeep = false; openSheet('cust'); },
   sportOpen: () => { const p = cfg.sp || {}; st.sp = {ex: p.ex || null, v: p.v || null, min: p.min || 60, date: today()}; openSheet('sport'); },
-  sportSet: d => { const c = st.sp, i = d.n.indexOf(':'), k = d.n.slice(0, i), v = d.n.slice(i + 1); if (k === 'ex') { c.ex = v; const e = EX.find(x => x.id === v); c.v = e ? e.vars[0] : null; } else if (k === 'min') { c.min = +v; } else c[k] = v; const sc = $('sh-b').scrollTop; sheetSport(); $('sh-b').scrollTop = sc; },
+  sportSet: d => { const c = st.sp, i = d.n.indexOf(':'), k = d.n.slice(0, i), v = d.n.slice(i + 1); if (k === 'ex') { c.ex = v; const e = EX.find(x => x.id === v); c.v = e ? e.vars[0] : null; } else if (k === 'min') { c.min = +v; } else c[k] = v; const sc = $('sh-b').scrollTop; sheetSport(); $('sh-b').scrollTop = sc; if (k === 'ex') document.querySelectorAll('.spq')[1]?.scrollIntoView({block: 'center'}); },
   sportGo: d => { const c = st.sp, e = EX.find(x => x.id === c.ex); if (!e || !c.v || !(c.min > 0)) return; cfg.sp = {ex: c.ex, v: c.v, min: c.min}; saveT();
     undo = {kind: 'ses', data: JSON.stringify(ses), open: null};
     const s = makeSes(c.date, `${e.name} · ${c.v}`, [{ex: e.id, name: e.name, v: c.v, m: 'Cardio', mat: e.mat, s: '1', r: String(c.min), k: ''}], {type: 'norm'});
