@@ -11,6 +11,7 @@ const inList = (exId, v) => {
 function viewEj(v) {
   const vals = [st.m, st.mat ? (st.mat === '*' ? 'Todo' : MAT[st.mat].n) : null, st.ex ? exById(st.ex).name : null, null];
   $('steps').innerHTML = STEPS.map((s, i) => `<button data-step="${i}" class="${i === st.step ? 'on' : i < st.step ? 'done' : ''}" ${i > st.step ? 'disabled' : ''}>${esc(i < st.step && vals[i] ? vals[i] : (i + 1) + '. ' + s)}</button>`).join('');
+  { const n = $('steps'), on = n.querySelector('.on'); if (on) n.scrollLeft = on.offsetLeft - n.offsetLeft - (n.clientWidth - on.offsetWidth) / 2; } // el paso actual siempre a la vista
   const crBack = !st.q && !st.target && st.crFrom && (st.step === 0 || (st.crFrom === 'car' && st.step === 1 && st.m === 'Cardio'));
   $('back').hidden = st.step === 0 && !st.q && !crBack;
   const backIn = crBack ? `<button class="btn bk" data-a="goBack">‹ Volver a ${st.crFrom === 'car' ? 'elegir el tipo de entreno' : 'elegir series o circuito'}</button>` : st.step === 3 && st.fromQ ? `<button class="btn bk" data-a="goBack">‹ Volver a los resultados de “${esc(st.fromQ)}”</button>` : st.step > 0 ? `<button class="btn bk" data-a="goBack">‹ Volver a ${STEPS[st.step - 1].toLowerCase()}</button>` : '';

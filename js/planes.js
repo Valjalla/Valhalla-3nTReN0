@@ -24,7 +24,8 @@ function viewPlans(v) {
   const cnt = f => PLANES.filter(f).length;
   const subs = st.pd ? PLAN_SUBS[st.pd].filter(s => cnt(p => p.disc === st.pd && p.sub === s)) : [];
   v.innerHTML = `<div class="seg"><button data-a="tplTab" data-n="mine">Mis entrenos</button><button data-a="tplTab" data-n="plans" class="on">Planes predeterminados</button></div>
-  <p class="sub">Planes genéricos para personas sin lesiones. Principiante: menos de 6 meses entrenando; intermedio: de 6 meses a 2 años; avanzado: más. Si notas dolor articular, para y consulta a un profesional.</p>
+  <p class="sub">Para personas sin lesiones. Si notas dolor articular, para y consulta a un profesional.</p>
+  <details class="det"><summary>¿Cuál es mi nivel?</summary><p class="sub">Principiante: menos de 6 meses entrenando. Intermedio: de 6 meses a 2 años. Avanzado: más de 2 años.</p></details>
   <p class="flabel">1. Tipo de entreno</p>
   <div class="seg"><button data-a="pDisc" data-n="" class="${!st.pd ? 'on' : ''}">Todos</button>${PLAN_DISC.map(d => `<button data-a="pDisc" data-n="${esc(d)}" class="${st.pd === d ? 'on' : ''}">${esc(discN(d))}<small>${cnt(p => p.disc === d)}</small></button>`).join('')}</div>
   ${st.pd ? `<p class="note" style="margin:-6px 0 10px">${({'Musculación': 'Planes de fuerza para ganar músculo y fuerza, por series o en circuito.', 'Musculación + cardio': 'Fuerza primero y después un bloque de cardio, en la misma sesión.', 'Cardio': 'Resistencia y corazón: carrera, bici, máquinas o sin material.', 'Pilates': 'Control del core, postura y movilidad, en suelo o con accesorios.'})[st.pd] || ''}</p>` : ''}
