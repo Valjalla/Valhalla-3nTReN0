@@ -166,6 +166,7 @@ const A = {
   goLive: () => { const r = ses.find(o => o.t0) || cur(); if (r) go({tab: 'cal', open: r.id, day: r.date, month: r.date.slice(0, 7)}); },
   assignTpl: () => openSheet('pick'),
   tplTab: d => go({tplView: d.n}),
+  mkGo: () => $('crear').scrollIntoView({block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}),
   pFmt: d => go({pt: d.n, pN: 0}),
   pMore: () => { const y = scrollY; st.pN = (st.pN || PAGE) + PAGE; render(); scrollTo(0, y); },
   tplShare: d => { st.shareId = d.id; openSheet('share'); },

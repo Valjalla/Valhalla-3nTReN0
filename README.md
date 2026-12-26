@@ -8,6 +8,9 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v80
+- Mis entrenos y Planes rediseñados: tarjetas con un botón principal, cifras a la vista, filtros en un solo bloque con el nivel explicado y las opciones menos usadas recogidas.
+
 ### v79
 - Hoy rediseñada: barra de avance del entreno, la semana en una sola tarjeta sin filas de descanso y resúmenes con las cifras destacadas.
 

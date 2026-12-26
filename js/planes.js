@@ -17,38 +17,43 @@ const srTxt = (it, circ) => { const r = String(it.r || '').trim(), cm = isC(it) 
 const exList = (items, circ) => items.map(it => `<div class="exl">${thumb(it.ex, it.v) || '<span></span>'}<span>${/^Pilates con /.test(it.name) ? `<b>${esc(it.v)}</b><small>${esc(it.name.replace(/^Pilates /, ''))}</small>` : `<b>${esc(it.name)}</b><small>${esc(it.v)}</small>`}</span><span class="sr">${esc(srTxt(it, circ))}</span></div>`).join('');
 const thumbsOf = items => [...new Set(items.map(i => i.ex))].slice(0, 8).map(thumb).join('');
 const PAGE = 12;
+// pestañas de la sección, línea de datos de una tarjeta y nombres de los músculos que trabaja
+const tplTabs = on => `<div class="seg main">${[['mine', 'Mis entrenos'], ['plans', 'Planes']].map(([k, l]) => `<button data-a="tplTab" data-n="${k}" class="${on === k ? 'on' : ''}" aria-pressed="${on === k}">${l}</button>`).join('')}</div>`;
+const factsOf = l => `<div class="facts">${l.map(([n, u]) => `<span><strong>${esc(n)}</strong> ${u}</span>`).join('')}</div>`;
 function viewPlans(v) {
   if (!st.pd) st.pm = null;
   const base = PLANES.filter(p => (!st.pd || p.disc === st.pd) && (!st.pm || p.sub === st.pm));
   const list = base.filter(p => (!st.pl || p.lvl === st.pl) && (!st.pt || (st.pt === 'c' ? p.circ : p.fb)));
   const cnt = f => PLANES.filter(f).length;
   const subs = st.pd ? PLAN_SUBS[st.pd].filter(s => cnt(p => p.disc === st.pd && p.sub === s)) : [];
-  v.innerHTML = `<div class="seg"><button data-a="tplTab" data-n="mine">Mis entrenos</button><button data-a="tplTab" data-n="plans" class="on">Planes predeterminados</button></div>
-  <p class="sub">Para personas sin lesiones. Si notas dolor articular, para y consulta a un profesional.</p>
-  <details class="det"><summary>¿Cuál es mi nivel?</summary><p class="sub">Principiante: menos de 6 meses entrenando. Intermedio: de 6 meses a 2 años. Avanzado: más de 2 años.</p></details>
-  <p class="flabel">1. Tipo de entreno</p>
-  <div class="seg"><button data-a="pDisc" data-n="" class="${!st.pd ? 'on' : ''}">Todos</button>${PLAN_DISC.map(d => `<button data-a="pDisc" data-n="${esc(d)}" class="${st.pd === d ? 'on' : ''}">${esc(discN(d))}<small>${cnt(p => p.disc === d)}</small></button>`).join('')}</div>
-  ${st.pd ? `<p class="note" style="margin:-6px 0 10px">${({'Musculación': 'Planes de fuerza para ganar músculo y fuerza, por series o en circuito.', 'Musculación + cardio': 'Fuerza primero y después un bloque de cardio, en la misma sesión.', 'Cardio': 'Resistencia y corazón: carrera, bici, máquinas o sin material.', 'Pilates': 'Control del core, postura y movilidad, en suelo o con accesorios.'})[st.pd] || ''}</p>` : ''}
-  ${st.pd ? `<p class="flabel">2. Material</p>
-  <div class="seg"><button data-a="pFilt" data-n="" class="${!st.pm ? 'on' : ''}">Todo</button>${subs.map(s => `<button data-a="pFilt" data-n="${esc(s)}" class="${st.pm === s ? 'on' : ''}">${esc(s)}<small>${cnt(p => p.disc === st.pd && p.sub === s)}</small></button>`).join('')}</div>` : ''}
-  <p class="flabel">${st.pd ? '3' : '2'}. Nivel</p>
-  <div class="seg">${[0, 1, 2, 3].map(l => { const n = l ? base.filter(p => p.lvl === l).length : base.length; return `<button data-a="pLvl" data-n="${l}" class="${(st.pl || 0) === l ? 'on' : ''}" ${n ? '' : 'disabled'}>${l ? LVL[l] : 'Todos'}<small>${n}</small></button>`; }).join('')}</div>
-  ${st.pl ? `<p class="note" style="margin:-6px 0 10px">${['', 'Para empezar o volver tras un parón: ejercicios sencillos y menos volumen.', 'Con 6 meses a 2 años entrenando: más series y variantes más exigentes.', 'Más de 2 años: volumen alto y progresiones difíciles.'][st.pl]}</p>` : ''}
-  <details class="det" ${st.pt ? 'open' : ''}><summary>Formato: ${st.pt === 'c' ? 'en circuito' : st.pt === 'f' ? 'fullbody' : 'todos'}</summary><div class="seg" style="margin:0">${[['', 'Todos'], ['c', 'En circuito'], ['f', 'Fullbody']].map(([k, l]) => `<button data-a="pFmt" data-n="${k}" class="${(st.pt || '') === k ? 'on' : ''}">${l}</button>`).join('')}</div>${st.pt ? `<p class="note" style="margin:6px 0 0">${st.pt === 'c' ? 'Ejercicios seguidos con poco descanso, repetidos por vueltas: más intensidad cardiovascular en menos tiempo.' : 'Todo el cuerpo en cada sesión, ideal si entrenas 2 o 3 días por semana.'}</p>` : ''}</details>
-  <p class="note">${list.length} ${list.length === 1 ? 'plan' : 'planes'}</p>
+  const pill = (a, k, on, l, n, off) => `<button data-a="${a}" data-n="${esc(k)}" class="${on ? 'on' : ''}" aria-pressed="${!!on}" ${off ? 'disabled' : ''}>${esc(l)}${n == null ? '' : `<small>${n}</small>`}</button>`;
+  const about = [({'Musculación': 'Planes para ganar músculo y fuerza, por series o en circuito.', 'Musculación + cardio': 'Fuerza primero y después un bloque de cardio, en la misma sesión.', 'Cardio': 'Resistencia y corazón: carrera, bici, máquinas o sin material.', 'Pilates': 'Control del core, postura y movilidad, en suelo o con accesorios.'})[st.pd], ({c: 'En circuito: ejercicios seguidos con poco descanso, repetidos por vueltas.', f: 'Fullbody: todo el cuerpo en cada sesión, ideal para 2 o 3 días por semana.'})[st.pt]].filter(Boolean);
+  v.innerHTML = `${tplTabs('plans')}
+  <section class="filt"><p class="flabel">Tipo de entreno</p>
+  <div class="seg">${pill('pDisc', '', !st.pd, 'Todos')}${PLAN_DISC.map(d => pill('pDisc', d, st.pd === d, discN(d), cnt(p => p.disc === d))).join('')}</div>
+  ${subs.length > 1 ? `<p class="flabel">Material</p><div class="seg">${pill('pFilt', '', !st.pm, 'Todo')}${subs.map(s => pill('pFilt', s, st.pm === s, s, cnt(p => p.disc === st.pd && p.sub === s))).join('')}</div>` : ''}
+  <p class="flabel">Tu nivel</p>
+  <div class="lvls">${[['Todos', ''], ['Principiante', 'Menos de 6 meses'], ['Intermedio', '6 meses a 2 años'], ['Avanzado', 'Más de 2 años']].map(([l, d], i) => `<button data-a="pLvl" data-n="${i}" class="${(st.pl || 0) === i ? 'on' : ''}" aria-pressed="${(st.pl || 0) === i}" ${!i || base.some(p => p.lvl === i) ? '' : 'disabled'}><b>${l}</b>${d ? `<span>${d}</span>` : '<span>Cualquier nivel</span>'}</button>`).join('')}</div>
+  <p class="flabel">Formato</p>
+  <div class="seg">${[['', 'Todos'], ['c', 'En circuito'], ['f', 'Fullbody']].map(([k, l]) => pill('pFmt', k, (st.pt || '') === k, l)).join('')}</div>
+  ${about.map(x => `<p class="note">${x}</p>`).join('')}</section>
+  ${undo && undo.kind === 'ses' ? '<div class="btns"><button class="btn" data-a="undo">Deshacer</button></div>' : ''}
+  <div class="wkh plh" style="margin-bottom:4px"><h3>${list.length} ${list.length === 1 ? 'plan' : 'planes'}</h3></div>
+  <p class="note" style="margin:0 0 12px">Para personas sin lesiones. Si notas dolor articular, para y consulta a un profesional.</p>
   ${list.slice(0, st.pN || PAGE).map(p => { const pend = ses.filter(s => s.planRun === p.id && s.date >= today() && !s.fin).length;
     const S2 = p.ses.map(x => ({x, items: x.items.map(planItem)})), all = S2.flatMap(y => y.items);
     const mins = S2.map(({x, items}) => estMin(items, x.type === 'circ', x.rounds, x.restEx, x.restRound)), avg = Math.round(mins.reduce((a, b) => a + b, 0) / mins.length / 5) * 5;
-    return `<div class="tpl pl"><b>${esc(p.name)}</b>
-    <div class="tags"><span class="lv${p.lvl}">${LVL[p.lvl]}</span><span>${esc(p.disc === 'Musculación' ? p.sub : discN(p.disc) + ' · ' + p.sub)}</span>${p.circ ? '<span>Circuito</span>' : ''}${p.fb ? '<span>Fullbody</span>' : ''}${(n => n.length ? `<span class="need">Necesita: ${esc(n.join(', '))}</span>` : '')([...new Set(p.ses.flatMap(x => x.items).map(s => { const [mt, nm] = String(s).split('|'); const e = EX.find(x => x.mat === mt && x.name === nm); return e && !eqOn(e) ? e.name : null; }).filter(Boolean))])}</div>
-    <div class="stats"><div><b>${p.dias}</b><span>días/sem</span></div><div><b>${p.semanas}</b><span>semanas</span></div><div><b>${p.ses.length}</b><span>${p.ses.length === 1 ? 'sesión' : 'sesiones'}</span></div><div><b>≈${avg}</b><span>min</span></div></div>
+    const need = [...new Set(p.ses.flatMap(x => x.items).map(s => { const [mt, nm] = String(s).split('|'); const e = EX.find(x => x.mat === mt && x.name === nm); return e && !eqOn(e) ? e.name : null; }).filter(Boolean))];
+    return `<article class="tpl pl big"><div class="tags"><span class="lv${p.lvl}">${LVL[p.lvl]}</span><span>${esc(p.disc === 'Musculación' ? p.sub : discN(p.disc) + ' · ' + p.sub)}</span>${p.circ ? '<span>Circuito</span>' : ''}${p.fb ? '<span>Fullbody</span>' : ''}</div>
+    <h2>${esc(p.name)}</h2>
+    ${factsOf([[p.dias, p.dias === 1 ? 'día por semana' : 'días por semana'], [p.semanas, 'semanas'], ['≈' + avg, 'min']])}
     <div class="imgs">${thumbsOf(all)}</div>
     <p class="desc">${esc(p.desc)}</p>
-    <details data-lazy="${p.id}"><summary>Ver sesiones (${p.ses.length})</summary></details>
-    <details><summary>Progresión</summary><ul>${p.prog.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>
-    <div class="btns"><button class="btn p" data-a="planSched" data-id="${p.id}">Programar plan</button><button class="btn" data-a="planSave" data-id="${p.id}">Guardar en mis entrenos</button>${pend ? `<button class="btn" data-a="planUnsched" data-id="${p.id}">Quitar ${pend} sesiones pendientes</button>` : ''}</div></div>`; }).join('') || '<p class="empty">No hay planes con estos filtros.</p>'}
-  ${list.length > (st.pN || PAGE) ? `<div class="btns more"><button class="btn" data-a="pMore" id="p-more">Mostrar más planes (quedan ${list.length - (st.pN || PAGE)})</button></div>` : ''}
-  ${undo && undo.kind === 'ses' ? '<div class="btns"><button class="btn" data-a="undo">Deshacer</button></div>' : ''}`;
+    ${need.length ? `<p class="need">Necesitas: ${esc(need.join(', '))}</p>` : ''}
+    <div class="btns"><button class="btn p" data-a="planSched" data-id="${p.id}">Programar plan</button><button class="btn" data-a="planSave" data-id="${p.id}">Guardar en mis entrenos</button>${pend ? `<button class="btn" data-a="planUnsched" data-id="${p.id}">${pend === 1 ? 'Quitar 1 sesión pendiente' : `Quitar ${pend} sesiones pendientes`}</button>` : ''}</div>
+    <details data-lazy="${p.id}"><summary>Ver ${p.ses.length === 1 ? 'la sesión' : `las ${p.ses.length} sesiones`}</summary></details>
+    <details><summary>Cómo progresar</summary><ul>${p.prog.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details></article>`; }).join('') || '<p class="empty">No hay planes con estos filtros. Prueba con otro nivel o formato.</p>'}
+  ${list.length > (st.pN || PAGE) ? `<div class="btns more"><button class="btn" data-a="pMore" id="p-more">Mostrar más planes (quedan ${list.length - (st.pN || PAGE)})</button></div>` : ''}`;
   // al acercarte al final de la lista se cargan más planes solos
   const mb = $('p-more'); if (mb && 'IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); A.pMore(); } }, {rootMargin: '600px'}); io.observe(mb); }
 }
@@ -69,20 +74,26 @@ function sheetPlanSched() {
 }
 
 function viewTpl(v) {
-  $('title').textContent = st.tplView === 'plans' ? 'Planes predeterminados' : 'Mis entrenos'; $('back').hidden = true;
+  $('title').textContent = 'Entrenos'; $('back').hidden = true;
   if (st.tplView === 'plans') return viewPlans(v);
-  v.innerHTML = `<div class="seg"><button data-a="tplTab" data-n="mine" class="on">Mis entrenos</button><button data-a="tplTab" data-n="plans">Planes predeterminados</button></div><p class="sub">Monta un entreno una vez y repítelo cuando quieras: empiézalo hoy o prográmalo en el calendario.</p>
-  <button class="gencta" data-a="genOpen"><span class="gt"><b>✨ Crear con el asistente</b><span>Responde unas preguntas y te propone un entreno suelto o un programa de varias semanas (full body, torso / pierna, PPL, Hyrox…).</span></span><span class="ga">Empezar ›</span></button>
-  <button class="gencta own" data-a="custTog"><span class="gt"><b>🛠️ Crear entreno personalizado</b><span>Eliges tú cada ejercicio, su variante, series, repeticiones y kilos.</span></span><span class="ga">Empezar ›</span></button><button class="gencta own sport" data-a="sportOpen"><span class="gt"><b>⚽ Actividad deportiva</b><span>Pádel, fútbol, tenis, senderismo… Regístrala hoy o prográmala, con su duración.</span></span><span class="ga">Elegir ›</span></button>
-  <div class="btns" style="margin-bottom:14px"><button class="btn" data-a="impOpen">Importar un entreno compartido</button>${undo && undo.kind === 'tpl' ? '<button class="btn" data-a="undo">Deshacer borrado</button>' : ''}</div>
-  ${tpls.length ? tpls.map(t => { const c = t.type === 'circ', mus = [...new Set(t.items.map(p => p.m))];
-    return `<div class="tpl"><b>${esc(t.name)}</b>
-    <div class="pl"><div class="tags">${c ? `<span>Circuito · ${esc(t.rounds)} vueltas</span>` : '<span>Por series</span>'}${mus.slice(0, 4).map(m => `<span>${esc(m)}</span>`).join('')}${mus.length > 4 ? `<span>+${mus.length - 4}</span>` : ''}</div></div>
-    <div class="stats"><div><b>${t.items.length}</b><span>ejercicios</span></div><div><b>${c ? esc(t.rounds) : t.items.reduce((a, p) => a + (parseInt(p.s) || 3), 0)}</b><span>${c ? 'vueltas' : 'series'}</span></div><div><b>≈${estMin(t.items, c, t.rounds, t.restEx, t.restRound)}</b><span>min</span></div><div><b>${mus.length}</b><span>${mus.length === 1 ? 'grupo' : 'grupos'}</span></div></div>
+  const make = `<h3 id="crear">${tpls.length ? 'Crear otro' : 'Crea tu primer entreno'}</h3><div class="mk">
+    <button class="mkb main" data-a="genOpen"><i aria-hidden="true">✨</i><span><b>Con el asistente</b><span>Responde unas preguntas y te propone un entreno o un programa de varias semanas.</span></span></button>
+    <button class="mkb" data-a="custTog"><i aria-hidden="true">🛠️</i><span><b>A mi medida</b><span>Tú eliges ejercicios, series y kilos.</span></span></button>
+    <button class="mkb" data-a="sportOpen"><i aria-hidden="true">⚽</i><span><b>Actividad deportiva</b><span>Pádel, fútbol, senderismo…</span></span></button></div>
+    <div class="btns"><button class="btn" data-a="impOpen">Importar un entreno compartido</button></div>`;
+  v.innerHTML = `${tplTabs('mine')}
+  ${undo && undo.kind === 'tpl' ? '<div class="btns" style="margin:0 0 14px"><button class="btn" data-a="undo">Deshacer borrado</button></div>' : ''}
+  ${tpls.length ? '<div class="btns" style="margin:0 0 14px"><button class="btn" data-a="mkGo">＋ Crear otro entreno</button></div>' : ''}
+  ${tpls.length ? tpls.map(t => { const c = t.type === 'circ', mus = [...new Set(t.items.map(p => p.m))], nS = c ? t.rounds : t.items.reduce((a, p) => a + (parseInt(p.s) || 3), 0);
+    return `<article class="tpl pl big"><div class="tags"><span>${c ? 'En circuito' : 'Por series'}</span>${mus.slice(0, 3).map(m => `<span>${esc(m)}</span>`).join('')}${mus.length > 3 ? `<span>+${mus.length - 3}</span>` : ''}</div>
+    <h2>${esc(t.name)}</h2>
+    ${factsOf([[t.items.length, t.items.length === 1 ? 'ejercicio' : 'ejercicios'], [nS, c ? (+nS === 1 ? 'vuelta' : 'vueltas') : (nS === 1 ? 'serie' : 'series')], ['≈' + estMin(t.items, c, t.rounds, t.restEx, t.restRound), 'min']])}
     <div class="imgs">${thumbsOf(t.items)}</div>
-    <details class="pl"><summary>Ver ejercicios (${t.items.length})</summary>${exList(t.items, c)}</details>
-    <div class="btns"><button class="btn p" data-a="tplStart" data-id="${t.id}">▶ Empezar hoy</button><button class="btn" data-a="tplSched" data-id="${t.id}">Programar</button><button class="btn" data-a="tplShare" data-id="${t.id}">Compartir</button><button class="btn" data-a="tplEdit" data-id="${t.id}">Editar</button><button class="btn" data-a="tplDup" data-id="${t.id}">Duplicar</button><button class="btn" data-a="tplDel" data-id="${t.id}">Borrar</button></div></div>`; }).join('')
-  : '<p class="empty">Aún no tienes entrenos guardados. Crea uno con los botones de arriba, guarda uno de los Planes predeterminados o importa uno que te compartan.</p>'}`;
+    <div class="btns"><button class="btn p" data-a="tplStart" data-id="${t.id}">▶ Empezar hoy</button><button class="btn" data-a="tplSched" data-id="${t.id}">Programar</button><button class="btn" data-a="tplEdit" data-id="${t.id}">Editar</button></div>
+    <details><summary>Ver ejercicios</summary>${exList(t.items, c)}</details>
+    <details><summary>Más opciones</summary><div class="btns"><button class="btn" data-a="tplShare" data-id="${t.id}">Compartir</button><button class="btn" data-a="tplDup" data-id="${t.id}">Duplicar</button><button class="btn" data-a="tplDel" data-id="${t.id}">Borrar</button></div></details></article>`; }).join('') : ''}
+  ${make}
+  ${tpls.length ? '' : '<p class="note" style="margin-top:14px">También puedes guardar uno de los planes ya hechos: están en la pestaña «Planes».</p>'}`;
 }
 
 
