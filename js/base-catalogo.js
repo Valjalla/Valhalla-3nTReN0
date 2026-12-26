@@ -1,3 +1,7 @@
+// La versión nueva (carpeta /Valhalla-2/) comparte dirección con la app actual: guarda sus datos con otro prefijo
+// para no leer ni cambiar los entrenos de la otra. En cualquier otra dirección las claves son las de siempre.
+const LS_PRE = location.pathname.startsWith('/Valhalla-2/') ? 'valhalla2:' : '';
+const LS = {getItem: k => localStorage.getItem(LS_PRE + k), setItem: (k, v) => localStorage.setItem(LS_PRE + k, v)};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MAT = Object.fromEntries(MATERIALES.map(([k,n,d]) => [k,{n,d}]));
@@ -37,10 +41,10 @@ EX.forEach(e => { const f = DIF_FIX[e.name]; if (f) e.dif = e.vars.map((v, i) =>
 // ejercicios creados por el usuario: se suman a la base y funcionan como los demás
 // lee un dato guardado; si está dañado, aparta una copia en «<clave>.danado» antes de seguir, para no perderlo al volver a guardar
 const load = (k, def) => {
-  let raw = null; try { raw = localStorage.getItem(k); } catch (e) { return def; }
+  let raw = null; try { raw = LS.getItem(k); } catch (e) { return def; }
   if (raw === null) return def;
   try { const o = JSON.parse(raw); if (o === null) return def; if (def === null || (typeof o === 'object' && Array.isArray(o) === Array.isArray(def))) return o; } catch (e) {}
-  try { localStorage.setItem(k + '.danado', raw); } catch (e) {}
+  try { LS.setItem(k + '.danado', raw); } catch (e) {}
   return def;
 };
 const ownOk = o => !!o && typeof o === 'object' && typeof o.id === 'string' && typeof o.name === 'string' && Array.isArray(o.vars) && o.vars.every(v => v && typeof v.n === 'string');
@@ -48,7 +52,7 @@ let own = load('entreno.propios', []).filter(ownOk);
 const ownEx = o => ({id: o.id, m: o.m, mat: o.mat, name: o.name, vars: o.vars.map(v => v.n), lat: o.m === 'Cardio' ? o.vars.map(() => '') : o.vars.map(v => v.l || 'b'), dif: o.vars.map(v => +v.d || 0), foto: o.foto || '', desc: o.desc || '', own: true, hide: !!o.hide});
 EX.forEach(e => { e.vimg = e.vars.map(v => (window.VIMG || {})[e.name + '|' + v] || ''); });
 own.forEach(o => EX.push(ownEx(o)));
-const saveOwn = () => { try { localStorage.setItem('entreno.propios', JSON.stringify(own)); return true; } catch (e) { toast('No queda espacio en el móvil para guardar las fotos. Prueba sin foto.'); return false; } };
+const saveOwn = () => { try { LS.setItem('entreno.propios', JSON.stringify(own)); return true; } catch (e) { toast('No queda espacio en el móvil para guardar las fotos. Prueba sin foto.'); return false; } };
 const DIFN = {'-1': 'Regresión', 0: 'Base', 1: 'Progresión'}, DIFH = {'-1': '↓ Regresiones · más fácil', 0: 'Base', 1: '↑ Progresiones · más difícil'};
 const difTag = d => d ? `<span class="dif ${d < 0 ? 'r' : 'p'}">${d < 0 ? '↓' : '↑'} ${DIFN[d]}</span> ` : '';
 const exHas = e => !e.hide && (!st.lat || e.lat.includes(st.lat));

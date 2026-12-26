@@ -335,9 +335,9 @@ addEventListener('hashchange', () => { const hm = location.hash.match(/[#&]salud
 // Frase motivadora al abrir la app (3 segundos o toque para saltar)
 {
   const sp = $('splash'), F = window.FRASES || [];
-  let last = -1; try { last = +localStorage.getItem('entreno.frase'); } catch (e) {}
+  let last = -1; try { last = +LS.getItem('entreno.frase'); } catch (e) {}
   let i = Math.floor(Math.random() * F.length); if (F.length > 1 && i === last) i = (i + 1) % F.length;
-  try { localStorage.setItem('entreno.frase', i); } catch (e) {}
+  try { LS.setItem('entreno.frase', i); } catch (e) {}
   $('sp-q').textContent = F[i] || '¡A entrenar!';
   const hide = () => { if (sp.classList.contains('out')) return; sp.classList.add('out'); setTimeout(() => sp.remove(), 500); };
   const tmr = setTimeout(hide, 3000);

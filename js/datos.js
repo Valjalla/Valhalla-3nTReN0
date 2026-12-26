@@ -1,7 +1,7 @@
 // datos guardados en el móvil
 const K = {plan: 'entreno.v1', ses: 'entreno.sesiones', body: 'entreno.cuerpo', tpl: 'entreno.plantillas', vid: 'entreno.videos'};
 let plan = load(K.plan, []), ses = load(K.ses, []), body = load(K.body, []), tpls = load(K.tpl, []), vids = load(K.vid, {});
-const save = () => { try { localStorage.setItem(K.plan, JSON.stringify(plan)); localStorage.setItem(K.ses, JSON.stringify(ses)); localStorage.setItem(K.body, JSON.stringify(body)); localStorage.setItem(K.tpl, JSON.stringify(tpls)); localStorage.setItem(K.vid, JSON.stringify(vids)); } catch (e) { toast('No se pudo guardar en este dispositivo'); } };
+const save = () => { try { LS.setItem(K.plan, JSON.stringify(plan)); LS.setItem(K.ses, JSON.stringify(ses)); LS.setItem(K.body, JSON.stringify(body)); LS.setItem(K.tpl, JSON.stringify(tpls)); LS.setItem(K.vid, JSON.stringify(vids)); } catch (e) { toast('No se pudo guardar en este dispositivo'); } };
 
 let cfg = load('entreno.ajustes', {restSet: 90, restEx: 120}), rest = load('entreno.descanso', null);
 const cfgFix = c => {
@@ -25,7 +25,7 @@ const bkCheck = o => {
   if (!r.body.every(x => /^\d{4}-\d\d-\d\d$/.test(x.date)) || !r.own.every(ownOk)) return null;
   return r;
 };
-const saveT = () => { try { localStorage.setItem('entreno.ajustes', JSON.stringify(cfg)); localStorage.setItem('entreno.descanso', JSON.stringify(rest)); } catch (e) {} };
+const saveT = () => { try { LS.setItem('entreno.ajustes', JSON.stringify(cfg)); LS.setItem('entreno.descanso', JSON.stringify(rest)); } catch (e) {} };
 let st = {tab: 'hoy', pv: 'train', step: 0, m: null, mat: null, ex: null, q: '', target: null, month: today().slice(0, 7), day: today(), open: null, range: 30, metric: 'peso', sheet: null, editTpl: null, planName: '', src: null};
 let undo = null;
 // sesiones programadas que aún no has empezado: todo su cardio en máquina (calentamiento incluido) pasa a la primera máquina de la sesión

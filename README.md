@@ -8,6 +8,12 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v78
+- Sesión rediseñada: el ejercicio que toca aparece destacado, los completados se pliegan y hay una barra de avance. El crono ya no se monta con los botones.
+- Textos legibles en modo oscuro y menos texto en Planes.
+- Copias de seguridad más seguras: una copia dañada no cambia ningún dato y «Deshacer» recupera también ajustes y ejercicios propios.
+- Cada ejercicio tiene un identificador permanente, el código está dividido en archivos y hay tests automáticos.
+
 ### v77
 - Volver atrás en los creadores: desde la selección de ejercicios del entreno personalizado puedes volver a «Por series / En circuito» (o al tipo de entreno, si elegiste cardio) sin perder los ejercicios que ya habías añadido. El gesto o botón Atrás también retrocede dentro de la hoja del personalizado.
 - Lateralidad dentro del ejercicio: el filtro Bilateral / Unilateral ya no aparece antes de elegir el músculo ni en la búsqueda. Ahora está en «Elige la variante» de cada ejercicio que tiene variantes de los dos tipos, con su número y una leyenda.
