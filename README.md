@@ -8,6 +8,9 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v88
+- 91 ilustraciones propias más (273 de 328): resto de glúteos, gemelos, abdominales, lumbar, aductores y casi todo el cardio.
+
 ### v87
 - Al crear o editar un entreno «solo cardio» solo se ofrece cardio, y en uno «solo fuerza» solo fuerza: lista, buscador, cambiar ejercicio, vueltas, crear ejercicio propio y la sesión ya empezada. El botón «Pasar a mixta» quita el límite.
 - Asistente: los tipos y niveles que no se pueden montar con el material elegido salen desactivados, y los programas no empiezan en días pasados.
