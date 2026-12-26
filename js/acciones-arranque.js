@@ -282,7 +282,7 @@ document.addEventListener('input', ev => {
   else if (d.rv) { const [i, f] = d.rv.split('-'), p = plan[+i], j = st.pr || 0; if (!p || !j) return; p.rv = {...(p.rv || {})}; if (f === 'ex') p.rv[j] = {...(p.rv[j] || {}), ex: t.value === p.ex ? '' : t.value, v: ''}; else { const oe = p.rv[j] && p.rv[j].ex; p.rv[j] = {...(p.rv[j] || {}), [f]: f === 'v' && !oe && t.value === p.v ? '' : t.value}; } save(); if (f === 'v' || f === 'ex') sheetPlan(); }
   else if (t.id === 'pl-name') st.planName = t.value;
   else if (d.pm) { cfg.pm[d.pm] = +t.value; saveT(); if (d.pm === 'rounds' && st.sheet === 'plan') { const sb = $('sh-b'), y = sb.scrollTop; openSheet('plan'); $('sh-b').scrollTop = y; } }
-  else if (d.set) { const [i, j, f] = d.set.split('-'); cur().items[+i].sets[+j][f] = t.value; save(); $('ss-sum').innerHTML = sumHtml(cur()); }
+  else if (d.set) { const [i, j, f] = d.set.split('-'); cur().items[+i].sets[+j][f] = t.value; save(); if ($('ss-sum')) $('ss-sum').innerHTML = sumHtml(cur()); }
   else if (t.id === 'ss-name') { cur().name = t.value; save(); }
   else if (t.id === 'q') { $('qx').hidden = !t.value; st.q = t.value; render(); }
 });

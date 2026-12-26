@@ -70,17 +70,6 @@ label.l{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu
 #live b{font-family:"Inter Tight",sans-serif;font-size:24px;font-variant-numeric:tabular-nums;margin-left:4px}
 #lv-rest{display:flex;align-items:center;gap:6px;margin-left:auto;background:var(--acc);border-radius:10px;padding:0 4px 0 12px;font-weight:600}
 #lv-rest button{border:0;background:rgba(0,0,0,.18);color:#fff;border-radius:8px;min-height:40px;min-width:44px;font-weight:600}
-.clock{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--sup);color:#fff;border-radius:14px;padding:12px 14px;margin:16px 0 10px}
-.clock>div:first-child{flex:1}
-.clock .note{color:rgba(255,255,255,.75)}
-.clock b{display:block;font-family:"Inter Tight",sans-serif;font-size:clamp(36px,9vw,52px);line-height:1;font-variant-numeric:tabular-nums}
-.clock.rest{background:var(--card);color:var(--ink)}
-.clock.rest .note{color:var(--mut)}
-.clock.rest.on{background:var(--acc);color:#fff}
-.clock.rest.on .note{color:rgba(255,255,255,.8)}
-.clock .btn{border-color:transparent;background:rgba(127,127,127,.22);color:inherit}
-.clock .btn.p{background:var(--acc);color:#fff}
-.clock.rest.on .btn{background:rgba(0,0,0,.18)}
 .grab{touch-action:none;cursor:grab;font-size:20px}
 .it.drag{opacity:.7;background:var(--card);border-radius:10px;outline:2px dashed var(--acc)}
 .it .mv{display:flex;gap:4px}
@@ -303,3 +292,33 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .exl .sr{font-family:"Inter Tight",sans-serif;font-weight:700;font-size:16px;color:var(--acct);white-space:nowrap}
 .tpl .imgs .thumb{width:52px;height:52px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.media{animation:none}}
+
+/* Sesión: cabecera con crono y avance, descanso compacto y ejercicio actual destacado */
+.seshead{background:linear-gradient(135deg,#0b3b2c,#0f6b48);color:#fff;border-radius:18px;padding:16px;margin:14px 0 10px}
+.seshead .note{color:rgba(255,255,255,.85);display:block}
+.seshead .sh1{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.seshead b,.seshead strong{display:block;font-family:"Inter Tight",sans-serif;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.seshead b{font-size:52px}.seshead strong{font-size:34px}.seshead strong small{font-size:20px;opacity:.85}
+.seshead .shp{text-align:right}
+.seshead .shbar{height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden;margin:14px 0}
+.seshead .shbar i{display:block;height:100%;border-radius:4px;background:#6fe0ad}
+.seshead .shb{display:flex;gap:8px;margin-top:14px}
+.seshead .btn{flex:1;min-height:50px;font-size:17px;border-color:transparent;background:rgba(0,0,0,.25);color:#fff;box-shadow:none}
+.seshead .btn.w{background:#fff;color:#0b3b2c}
+.srest{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 16px;margin:0 0 16px}
+.srest>div{flex:1;display:flex;align-items:baseline;gap:8px}
+.srest b{font-family:"Inter Tight",sans-serif;font-size:24px;font-variant-numeric:tabular-nums}
+.srest .btn{flex:none;padding:0 14px}.srest .vo{padding:0;width:44px;font-size:18px}
+.srest.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.srest.on>div{display:block}.srest.on .note{color:#fff;display:block}.srest.on b{display:block;font-size:40px;line-height:1}
+.srest.on .btn{background:rgba(0,0,0,.25);border-color:transparent;color:#fff;box-shadow:none;min-height:48px}
+.sets .mini{min-width:0}
+.ex.now,.round.now{border:2px solid var(--acct);background:var(--bg);box-shadow:0 6px 20px rgba(15,122,82,.16)}
+.exh .nowt{display:inline-block;background:var(--acc);color:#fff;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:700;margin-bottom:2px}
+.ex .exh{align-items:center}.ex.now .exh .thumb{width:72px;height:72px}.ex.now .exh b{font-size:20px;line-height:1.2}
+.ex .exb{display:flex;gap:8px;margin-top:12px}.ex .exb .btn{flex:1;padding:0 8px;box-shadow:none}
+.ex.full{padding:8px 12px}.ex.full>summary{list-style:none;cursor:pointer;min-height:48px}.ex.full>summary::-webkit-details-marker{display:none}
+.ex.full .thumb{width:44px;height:44px}.okk{flex:none;width:30px;height:30px;border-radius:50%;background:#0f7a52;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+.chk{color:var(--line)}.chk.nx{border-color:var(--acct);color:var(--acct)}
+.crow.dn b{color:var(--mut)}
+.sets .mini{border-color:transparent;background:none}
