@@ -8,6 +8,10 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v85
+- Voz nueva en los descansos: frases grabadas con una voz natural y con energía, también sin conexión. La voz del teléfono queda solo como reserva si falta una grabación. Se quitan las dos frases que decían «Valhalla».
+- Primeras 88 ilustraciones propias (pecho, espalda, hombros, trapecio, casi todo bíceps y otros básicos), que sustituyen a las fotos.
+
 ### v84
 Análisis de usabilidad y mejoras en toda la app:
 - Terminar un entreno con series sin marcar pide confirmación; al acabar se ve el resumen y un botón para volver a Hoy.
@@ -280,3 +284,7 @@ Análisis de usabilidad y mejoras en toda la app:
 ## Créditos
 
 - Fotos de ejercicios: [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (dominio público).
+- Ilustraciones de `img/il/`: propias, generadas para Valhalla.
+- Voz de `voz/`: generada con [Chatterbox](https://github.com/resemble-ai/chatterbox) (licencia MIT).
+- Ilustraciones de ejercicios (img/il/): propias, creadas con IA para Valhalla.
+- Voz de los descansos (voz/): generada con [Chatterbox](https://github.com/resemble-ai/chatterbox) (licencia MIT), sin imitar a ninguna persona.

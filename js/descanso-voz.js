@@ -41,25 +41,25 @@ function beep() {
   try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
 }
 let sayOk = false;
-function say(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; const v = speechSynthesis.getVoices().find(x => /^es(-|_)ES/i.test(x.lang)) || speechSynthesis.getVoices().find(x => /^es/i.test(x.lang)); if (v) u.voice = v; u.rate = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+function sayTel(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; const v = speechSynthesis.getVoices().find(x => /^es(-|_)ES/i.test(x.lang)) || speechSynthesis.getVoices().find(x => /^es/i.test(x.lang)); if (v) u.voice = v; u.rate = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
 function unlockVoice() { if (sayOk || !cfg.voice || !window.speechSynthesis) return; sayOk = true; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} }
 // frases de la voz: aviso a 10 segundos y ánimo al acabar el descanso (cambian cada vez)
 const V_PREP = ['Diez segundos. Prepárate', 'Quedan diez segundos. Respira hondo', 'Diez segundos. Coloca las manos', 'Diez segundos. Concéntrate', 'Quedan diez. Ponte en posición', 'Diez segundos. Visualiza la serie', 'Quedan diez segundos. Hombros atrás y a por ello', 'Diez segundos. Aprieta el abdomen', 'Diez segundos para volver', 'Quedan diez. Mente fría, cuerpo listo', 'Diez segundos. Céntrate en la técnica', 'Diez segundos. Sacude los brazos y prepárate'];
-const V_GO = ['¡Dale caña!', '¡Vamos, a por ella!', '¡Tú puedes, a darlo todo!', '¡Fuerza, guerrero!', '¡Una más, sin miedo!', '¡Arriba, a por la siguiente!', '¡Que tiemble el Valhalla!', '¡Hoy eres más fuerte que ayer!', '¡Vamos, que no se diga!', '¡A muerte con esta serie!',
-  '¡Los dioses te miran, no les falles!', '¡Levanta ese martillo!', '¡Thor estaría orgulloso!', '¡Entrena como un vikingo!', '¡Al Valhalla se llega sudando!', '¡Esta serie es tuya!', '¡Sin excusas, a por ella!', '¡El dolor es pasajero, el orgullo es para siempre!', '¡Concéntrate y rómpela!', '¡Cada repetición cuenta!',
+const V_GO = ['¡Dale caña!', '¡Vamos, a por ella!', '¡Tú puedes, a darlo todo!', '¡Fuerza, guerrero!', '¡Una más, sin miedo!', '¡Arriba, a por la siguiente!', '¡Hoy eres más fuerte que ayer!', '¡Vamos, que no se diga!', '¡A muerte con esta serie!',
+  '¡Los dioses te miran, no les falles!', '¡Levanta ese martillo!', '¡Thor estaría orgulloso!', '¡Entrena como un vikingo!', '¡Esta serie es tuya!', '¡Sin excusas, a por ella!', '¡El dolor es pasajero, el orgullo es para siempre!', '¡Concéntrate y rómpela!', '¡Cada repetición cuenta!',
   '¡Demuestra de qué estás hecho!', '¡Más fuerte, más rápido, mejor!', '¡No pares ahora!', '¡Tu yo del futuro te lo agradecerá!', '¡Venga, que esto lo tienes!', '¡Respira y empuja!', '¡Hoy no se negocia!', '¡Eres una máquina!', '¡Con todo, a por la siguiente!', '¡Aquí se viene a ganar!',
   '¡Un paso más cerca de tu meta!', '¡Fuego en las venas!', '¡Que hable tu esfuerzo!', '¡A romperla!', '¡Nadie lo va a hacer por ti!', '¡Lo difícil te hace fuerte!', '¡Hazlo por ti!', '¡Saca la fiera que llevas dentro!', '¡Ritmo y cabeza, vamos!', '¡Última energía, toda dentro!', '¡Ahora o nunca!', '¡Termina lo que empezaste!'];
 // al azar, pero nunca la misma frase dos veces seguidas
 const lastPick = new Map();
 const pick = a => { let x; do x = a[Math.floor(Math.random() * a.length)]; while (a.length > 1 && x === lastPick.get(a)); lastPick.set(a, x); return x; };
 const durTxt = sec => { const m = Math.floor(sec / 60), r = sec % 60, mt = m ? m + (m === 1 ? ' minuto' : ' minutos') : ''; return m ? (r ? mt + ' y ' + r + ' segundos' : mt) : sec + ' segundos'; };
-function startRest(sec) { rest = {end: Date.now() + sec * 1000, total: sec}; saveT(); if (cfg.voice && sec >= 20) say('Descansa ' + durTxt(sec)); }
+function startRest(sec) { rest = {end: Date.now() + sec * 1000, total: sec}; saveT(); if (cfg.voice) vozReady(); if (cfg.voice && sec >= 20) say(VOZ['Descansa ' + durTxt(sec)] ? 'Descansa ' + durTxt(sec) : 'A descansar'); }
 function tick() {
   const run = ses.find(o => o.t0); wakeSync();
   if (rest) { const left = Math.ceil((rest.end - Date.now()) / 1000);
     if (left >= 1 && left <= 3 && rest.said !== left && rest.total > 5) { rest.said = left; tick1(false); if (cfg.voice) say(String(left)); }
-    else if (cfg.voice && left === 10 && rest.total >= 20 && rest.said !== 10) { rest.said = 10; say(pick(V_PREP)); } }
-  if (rest && rest.end <= Date.now()) { rest = null; saveT(); beep(); if (cfg.voice) setTimeout(() => say(pick(V_GO)), 450); try { navigator.vibrate && navigator.vibrate([300, 120, 300]); } catch (e) {} toast('¡Descanso terminado! A por la siguiente'); if (st.open) render(); }
+    else if (cfg.voice && left === 10 && rest.total >= 20 && rest.said !== 10) { rest.said = 10; say(vozNext.prep || pick(V_PREP)); } }
+  if (rest && rest.end <= Date.now()) { rest = null; saveT(); beep(); if (cfg.voice) setTimeout(() => say(vozNext.go || pick(V_GO)), 700); try { navigator.vibrate && navigator.vibrate([300, 120, 300]); } catch (e) {} toast('¡Descanso terminado! A por la siguiente'); if (st.open) render(); }
   const ck = st.tab === 'cal' && st.open && $('ses-rest'), past = ck ? ck.getBoundingClientRect().bottom < 70 : false;
   const showLive = !!(run || rest) && (!(st.tab === 'cal' && st.open) || past);
   $('live').hidden = !showLive;

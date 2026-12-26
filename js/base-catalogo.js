@@ -100,7 +100,9 @@ const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isF
 const fmt = (n, d = 0) => n.toLocaleString('es-ES', {maximumFractionDigits: d});
 const vIdx = (e, v) => e && v != null ? e.vars.indexOf(v) : -1;
 const vHas = (e, i) => !!(e && (i === 0 || (i >= 0 && e.vimg && e.vimg[i])));
-const imgSrc = (id, v) => { const e = exById(id), i = vIdx(e, v); return e && i > 0 && e.vimg && e.vimg[i] ? `img/${e.vimg[i]}.jpg` : e && e.foto ? e.foto : e && e.img ? `img/${e.img}.jpg` : ''; };
+// las ilustraciones propias (il/) van en webp; las fotos que quedan, en jpg
+const imgFile = n => `img/${n}.${n.startsWith('il/') ? 'webp' : 'jpg'}`;
+const imgSrc = (id, v) => { const e = exById(id), i = vIdx(e, v); return e && i > 0 && e.vimg && e.vimg[i] ? imgFile(e.vimg[i]) : e && e.foto ? e.foto : e && e.img ? imgFile(e.img) : ''; };
 const thumb = (id, v, mark) => { const e = exById(id), i = vIdx(e, v), s = imgSrc(id, v); return s ? `<span class="thumb${mark && i >= 0 && !vHas(e, i) && !e.own ? ' gen' : ''}" data-zoom="${id}${i >= 0 ? '~' + i : ''}" role="button" aria-label="Ampliar foto${i >= 0 ? ' de ' + esc(e.vars[i]) : ''}" style="background-image:url('${s}')"></span>` : ''; };
 function zoomOpen(z0) {
   const [id, vi] = String(z0).split('~'), e = exById(id), v = e && vi != null ? e.vars[+vi] : null, s = imgSrc(id, v); if (!e || !s) return;

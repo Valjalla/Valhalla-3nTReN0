@@ -213,7 +213,7 @@ td.r,th.r{text-align:right}
 .media{position:relative;background:#fff no-repeat 0 0/200% 100%;border-radius:16px;overflow:hidden;aspect-ratio:4/3;max-height:52vh;margin:0 auto 12px;border:1px solid var(--line);animation:flip 2.4s steps(1) infinite}
 @keyframes flip{0%{background-position:0 0}50%{background-position:100% 0}}
 .media .tag{position:absolute;left:10px;bottom:10px;background:rgba(22,24,27,.8);color:#fff;font-size:13px;font-weight:600;padding:3px 8px;border-radius:6px}
-.thumb{flex:none;width:56px;height:56px;border-radius:10px;background:#fff no-repeat 0 50%/auto 100%;border:1px solid var(--line);cursor:zoom-in;position:relative}
+.thumb{flex:none;width:56px;height:56px;border-radius:10px;background:#fff no-repeat 10% 50%/auto 100%;border:1px solid var(--line);cursor:zoom-in;position:relative}
 .media{cursor:zoom-in}.media .zh{position:absolute;right:10px;bottom:10px;background:rgba(22,24,27,.8);color:#fff;font-size:13px;font-weight:600;padding:3px 8px;border-radius:6px}
 #zoom{position:fixed;inset:0;z-index:50;background:rgba(5,12,9,.94);color:#fff;display:flex;flex-direction:column;align-items:center;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
 #zoom .zt{display:flex;align-items:center;gap:12px;width:100%;max-width:560px;margin-bottom:12px}
@@ -390,7 +390,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 #q::-webkit-search-cancel-button{display:none}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .mus{display:flex;flex-direction:column;border:1px solid var(--line);background:var(--card);border-radius:18px;overflow:hidden;padding:0;text-align:left}
-.mus i{display:block;width:100%;aspect-ratio:16/9;background:#fff no-repeat 0 30%/200% auto}.mus>span{padding:10px 14px 12px}.mus b{display:block;font-size:18px;font-weight:700;line-height:1.2}.mus span span{font-size:14px;color:var(--mut)}
+.mus i{display:block;width:100%;aspect-ratio:3/2;background:#fff no-repeat 0 50%/200% auto}.mus>span{padding:10px 14px 12px}.mus b{display:block;font-size:18px;font-weight:700;line-height:1.2}.mus span span{font-size:14px;color:var(--mut)}
 .mus:active{transform:scale(.97)}
 .mats{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.mats .opt{border-radius:16px}
 .wkh .ask{margin:0}

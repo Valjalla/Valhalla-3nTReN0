@@ -48,7 +48,7 @@ test('Cada imagen indicada existe y se guarda para usarla sin conexión', () => 
   const imagenes = new Set([...ejercicios.map(e => e.imagen), ...Object.values(window.VIMG || {})]);
   for (const imagen of imagenes) {
     if (!imagen) continue; // Hay ejercicios sin foto.
-    const archivo = './img/' + imagen + '.jpg';
+    const archivo = './img/' + imagen + (imagen.startsWith('il/') ? '.webp' : '.jpg');
     assert.ok(fs.statSync(ruta(archivo)).isFile(), archivo);
     assert.ok(IMGS.includes(archivo), 'Falta en IMGS ' + archivo);
   }
