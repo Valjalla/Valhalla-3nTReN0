@@ -4,12 +4,12 @@ function sheetPlan() {
   $('sh-t').textContent = ed ? 'Editando entreno' : 'Mi rutina';
   const pm = cfg.pm, circ = pm.type === 'circ', nR = Math.max(1, Math.min(30, parseInt(pm.rounds) || 3)), pr = circ && pm.dv && (st.pr || 0) < nR ? (st.pr || 0) : 0;
   const rvRow = (p, i) => { const o = (p.rv || {})[pr] || {}, ox = o.ex && o.ex !== p.ex ? exById(o.ex) : null, e = ox || exById(p.ex), ov = !!ox || (o.v && o.v !== p.v);
-    const exOpts = MUSCULOS.map(([mm]) => { const L = EX.filter(x => x.m === mm && (exHas(x) || x.id === p.ex || (ox && x.id === ox.id))); return L.length ? `<optgroup label="${esc(mm)}">${L.map(x => `<option value="${x.id}" ${x.id === (ox ? ox.id : p.ex) ? 'selected' : ''}>${esc(x.name)}${x.id === p.ex ? ' (vuelta 1)' : ' · ' + esc(MAT[x.mat]?.n || '')}</option>`).join('')}</optgroup>` : ''; }).join('');
+    const exOpts = MUSCULOS.filter(([m]) => cabe({m}, kindOf(null))).map(([mm]) => { const L = EX.filter(x => x.m === mm && (exHas(x) || x.id === p.ex || (ox && x.id === ox.id))); return L.length ? `<optgroup label="${esc(mm)}">${L.map(x => `<option value="${x.id}" ${x.id === (ox ? ox.id : p.ex) ? 'selected' : ''}>${esc(x.name)}${x.id === p.ex ? ' (vuelta 1)' : ' · ' + esc(MAT[x.mat]?.n || '')}</option>`).join('')}</optgroup>` : ''; }).join('');
     return `<div class="it rv" data-idx="${i}"><span class="n">${i + 1}</span><span style="display:flex;gap:10px;align-items:center">${thumb(e ? e.id : p.ex, o.v || (ox ? e.vars[0] : p.v))}<span><b>${esc(e ? e.name : p.name)}</b><small>Vuelta ${pr + 1} · ${ox ? 'ejercicio cambiado' : ov ? 'variante cambiada' : o.r || o.k ? 'reps o kilos cambiados' : 'como en la vuelta 1'}</small></span></span><span></span>
     <div class="ctl"><label style="flex:1 1 100%">Ejercicio <select class="f" data-rv="${i}-ex">${exOpts}</select></label>
       <label style="flex:1 1 100%">Variante <select class="f" data-rv="${i}-v">${(e ? e.vars : [p.v]).map(v => `<option ${v === (o.v || (ox ? e.vars[0] : p.v)) ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
-      <label>${isC(p) ? 'Min' : 'Reps'} <input inputmode="numeric" data-rv="${i}-r" value="${esc(o.r || '')}" placeholder="${esc(p.r || (isC(p) ? 30 : 10))}"></label>
-      <label>${isC(p) ? 'Km' : 'Kg'} <input inputmode="decimal" data-rv="${i}-k" value="${esc(o.k || '')}" placeholder="${esc(p.k || '–')}"></label></div></div>`; };
+      <label>${isC(e || p) ? 'Min' : 'Reps'} <input inputmode="numeric" data-rv="${i}-r" value="${esc(o.r || '')}" placeholder="${esc(isC(e || p) === isC(p) && p.r || (isC(e || p) ? 30 : 10))}"></label>
+      <label>${isC(e || p) ? 'Km' : 'Kg'} <input inputmode="decimal" data-rv="${i}-k" value="${esc(o.k || '')}" placeholder="${esc(p.k || '–')}"></label></div></div>`; };
   $('sh-b').innerHTML = (plan.length ? `<label class="l" style="margin-bottom:8px">Nombre del entreno<input class="f" id="pl-name" value="${esc(st.planName || (ed ? ed.name : ''))}" placeholder="Pierna A, Torso, Full body…"></label>
     <div class="seg main" style="margin:12px 0 8px"><button data-a="pType" data-n="norm" aria-pressed="${!circ}" class="${circ ? '' : 'on'}">Por series</button><button data-a="pType" data-n="circ" aria-pressed="${!!circ}" class="${circ ? 'on' : ''}">En circuito</button></div>
     ${!circ ? '<p class="sub" style="margin:0 0 8px">Todas las series de un ejercicio, con su descanso, y luego el siguiente.</p>' : ''}${circ ? `<p class="sub" style="margin:0 0 8px">Todos los ejercicios seguidos, y se repite por vueltas.</p>
@@ -24,9 +24,9 @@ function sheetPlan() {
     <div class="rin">${circ ? '' : `<label><input id="ps-${i}" inputmode="numeric" data-pf="s" data-i="${i}" value="${esc(p.s)}" placeholder="${isC(p) ? 1 : 3}"><span>${isC(p) ? 'bloques' : 'series'}</span></label>`}
       <label><input id="pr-${i}" inputmode="numeric" data-pf="r" data-i="${i}" value="${esc(p.r)}" placeholder="${isC(p) ? 30 : 10}"><span>${isC(p) ? 'min' : 'reps'}</span></label>
       <label><input id="pk-${i}" inputmode="decimal" data-pf="k" data-i="${i}" value="${esc(p.k)}" placeholder="–"><span>${isC(p) ? 'km' : 'kg'}</span></label></div>
-    <div class="rac"><button data-a="planSwap" data-i="${i}">⇄ Cambiar</button><button data-a="planDel" data-i="${i}">✕ Quitar</button><button class="ar" data-a="planUp" data-i="${i}" aria-label="Subir" ${i ? '' : 'disabled'}>↑</button><button class="ar" data-a="planDown" data-i="${i}" aria-label="Bajar" ${i < plan.length - 1 ? '' : 'disabled'}>↓</button></div></div>`).join('') : '') + (plan.length ? `<div class="btns" style="margin:12px 0"><button class="btn wide" data-a="planMore">＋ Añadir más ejercicios</button></div>
+    <div class="rac"><button data-a="planSwap" data-i="${i}">⇄ Cambiar</button><button data-a="planDel" data-i="${i}">✕ Quitar</button><button class="ar" data-a="planUp" data-i="${i}" aria-label="Subir" ${i ? '' : 'disabled'}>↑</button><button class="ar" data-a="planDown" data-i="${i}" aria-label="Bajar" ${i < plan.length - 1 ? '' : 'disabled'}>↓</button></div></div>`).join('') : '') + (plan.length ? `<div class="btns" style="margin:12px 0"><button class="btn wide" data-a="planMore">＋ Añadir ${kindOf(null) === 'car' ? 'otra actividad de cardio' : 'más ejercicios'}</button></div>
     <label class="chkl rwu"><input type="checkbox" id="pl-wu" ${pm.wu ? 'checked' : ''}><span><b>Empezar con calentamiento</b><small>Unos 5 minutos adaptados a tus ejercicios. No cuenta en tu progreso.</small></span></label>
-    <button class="linkb" data-a="planClear">Vaciar la rutina</button>` : '<p class="empty">Aún no hay ejercicios. Elige músculo, material, ejercicio y variante, y pulsa “Añadir”.</p>');
+    <button class="linkb" data-a="planClear">Vaciar la rutina</button>` : '<p class="empty">Aún no hay ejercicios. Elige ' + (kindOf(null) === 'car' ? 'una máquina o actividad de cardio' : 'músculo, material, ejercicio y variante') + ', y pulsa “Añadir”.</p>');
   $('sh-f').innerHTML = plan.length ? `${undo ? '<button class="btn" data-a="undo">Deshacer</button>' : ''}<button class="btn" data-a="tplSave">${ed ? 'Guardar cambios' : 'Guardar'}</button><button class="btn" data-a="schedForm">Programar</button><button class="btn p" data-a="planStart">▶ Empezar</button>` : `${undo ? '<button class="btn" data-a="undo">Deshacer</button>' : ''}<button class="btn p" data-a="closeSheet">Elegir ejercicios</button>`;
 }
 
@@ -39,9 +39,9 @@ function sheetSched() {
     <label class="l">Nombre de la sesión<input class="f" id="sc-name" value="${esc(t ? t.name : (st.planName || 'Entrenamiento'))}"></label>
     <label class="l">Primer día<input class="f" id="sc-date" type="date" value="${esc(st.day || today())}"></label>
   </div>
-  <label class="chkl" style="margin-top:12px"><input type="checkbox" id="sc-rep"> Repetir cada semana</label>
-  <label class="l">Durante cuántas semanas<input class="f" id="sc-weeks" inputmode="numeric" value="4" style="max-width:160px"></label>
-  <p class="sub" style="margin-top:12px">${nEj({items: srcItems()})}, con las series, reps y kilos que hayas puesto (3 series si lo dejaste vacío).</p>`;
+  <label class="chkl" style="margin-top:12px"><input type="checkbox" id="sc-rep" onchange="$('sc-wl').hidden = !this.checked"> Repetir cada semana</label>
+  <label class="l" id="sc-wl" hidden>Durante cuántas semanas<input class="f" id="sc-weeks" inputmode="numeric" value="4" style="max-width:160px"></label>
+  <p class="sub" style="margin-top:12px">${nEj({items: srcItems()})}, ${srcConf().type === 'circ' ? 'con las vueltas y los descansos que hayas puesto' : srcItems().every(isC) ? 'con los minutos que hayas puesto' : 'con las series, reps y kilos que hayas puesto (3 series si lo dejaste vacío)'}.</p>`;
   $('sh-f').innerHTML = `${t ? '<button class="btn" data-a="closeSheet">Cancelar</button>' : '<button class="btn" data-a="openPlan">Volver</button>'}<button class="btn p" data-a="schedule">Programar</button>`;
 }
 
@@ -135,12 +135,12 @@ function sheetSwap() {
   // también sirve para reemplazar un ejercicio de la rutina o de un entreno guardado (st.swapP)
   const pl = st.swapP != null, s = pl ? null : cur(), i = pl ? st.swapP : st.swap, it = pl ? plan[i] : s && s.items[i]; if (!it) return closeSheet();
   const e0 = exById(it.ex), chips = e => `<div class="vchips">${e.vars.map((v, k) => k).sort((a, b) => e.dif[a] - e.dif[b] || a - b).map(k => `<button class="vchip ${e.dif[k] < 0 ? 'r' : e.dif[k] > 0 ? 'p' : ''}" data-a="swapTo" data-ex="${e.id}" data-n="${k}" ${e.id === it.ex && e.vars[k] === it.v ? 'disabled' : ''}>${esc(e.vars[k])}</button>`).join('')}</div>`;
-  const M = st.swapM || it.m;
-  const alt = EX.filter(e => e.m === M && e.id !== it.ex && exHas(e) && eqOn(e)).sort((a, b) => (a.mat === it.mat ? 0 : 1) - (b.mat === it.mat ? 0 : 1) || (MAT[a.mat]?.n || '').localeCompare(MAT[b.mat]?.n || ''));
+  const kd = kindOf(s), car = kd === 'car', M = car ? 'Cardio' : st.swapM || it.m;
+  const alt = EX.filter(e => e.m === M && e.id !== it.ex && exHas(e) && (eqOn(e) || (car && e.mat === 'dep'))).sort((a, b) => (a.mat === it.mat ? 0 : 1) - (b.mat === it.mat ? 0 : 1) || (MAT[a.mat]?.n || '').localeCompare(MAT[b.mat]?.n || ''));
   $('sh-t').textContent = 'Cambiar ejercicio';
-  $('sh-b').innerHTML = `<p class="sub">Cambias <b>${esc(it.name)}</b> (${esc(it.v)}) por otra variante u otro ejercicio. Te sugiero los de ${esc(it.m.toLowerCase())}, pero puedes elegir cualquier músculo.${pl ? ' Se mantienen las series, repeticiones y orden.' : ''} ${!pl && it.sets.some(x => x.d) ? 'Las series que ya hiciste se quedan como están; el cambio se aplica a las que faltan.' : ''}</p>
+  $('sh-b').innerHTML = `<p class="sub">Cambias <b>${esc(it.name)}</b> (${esc(it.v)}) por otra variante u otro ejercicio. ${car ? 'Puedes elegir otra máquina u otra actividad de cardio.' : `Te sugiero los de ${esc(it.m.toLowerCase())}, pero puedes elegir cualquier músculo.`}${pl ? (isC(it) ? ' Se mantienen los minutos y el orden.' : ' Se mantienen las series, repeticiones y orden.') : ''} ${!pl && it.sets.some(x => x.d) ? 'Las series que ya hiciste se quedan como están; el cambio se aplica a las que faltan.' : ''}</p>
     ${e0 && e0.vars.length > 1 ? `<h3 style="margin-top:6px">Otra variante</h3><div class="tpl" style="margin:0 0 12px">${chips(e0)}</div>` : ''}
-    <label class="l" style="margin:4px 0 10px">Músculo<select class="f" id="sw-m">${MUSCULOS.map(([n]) => `<option value="${esc(n)}" ${n === M ? 'selected' : ''}>${esc(n)}${n === it.m ? ' (el mismo, sugerido)' : ''}</option>`).join('')}</select></label>
+    ${car ? '' : `<label class="l" style="margin:4px 0 10px">Músculo<select class="f" id="sw-m">${MUSCULOS.filter(([m]) => cabe({m}, kd)).map(([n]) => `<option value="${esc(n)}" ${n === M ? 'selected' : ''}>${esc(n)}${n === it.m ? ' (el mismo, sugerido)' : ''}</option>`).join('')}</select></label>`}
     <h3>${M === it.m ? `Sugeridos: otro ejercicio de ${esc(it.m.toLowerCase())}` : `Ejercicios de ${esc(M.toLowerCase())}`}</h3><div class="list">${alt.map(e => `<div class="tpl" style="margin:0"><div class="row" style="border:0;padding:0;background:none;min-height:0">${thumb(e.id)}<span class="t"><b>${esc(e.name)}</b><span>${esc(MAT[e.mat]?.n || '')}</span></span></div>${chips(e)}</div>`).join('') || '<p class="empty">No hay alternativas con tu material.</p>'}</div>`;
   $('sh-f').innerHTML = pl ? '<button class="btn" data-a="swapBack">Volver a la rutina</button>' : '<button class="btn" data-a="closeSheet">Cancelar</button>';
 }
@@ -157,6 +157,7 @@ function makeSes(date, name, items, conf) {
   const s = {id: uid(), date, name, items: items.map(p => ({ex: p.ex, name: p.name, v: p.v, m: p.m, mat: p.mat,
     sets: Array.from({length: circ ? rounds : Math.max(1, Math.min(20, parseInt(p.s) || (isC(p) ? 1 : 3)))}, (_, j) => { const o = (circ && conf.dv && p.rv && p.rv[j]) || {}, r = o.r || p.r || '', k = o.k || p.k || '', x = sideOf(p) ? {r, k, r2: r, k2: k, d: false} : {r, k, d: false}; const oe = o.ex && o.ex !== p.ex && exById(o.ex); if (oe) Object.assign(x, {ex: oe.id, name: oe.name, m: oe.m, mat: oe.mat, v: o.v || oe.vars[0]}); else if (o.v && o.v !== p.v) x.v = o.v; return x; })}))};
   if (circ) s.circ = {rounds, restEx: +conf.restEx || 0, restRound: +conf.restRound || 0, ...(conf.dv ? {dv: true} : {})};
+  if (conf && conf.kind) s.kind = conf.kind;
   if (conf && conf.wu && s.items.length) s.wu = genWU(s.items);
   if (date <= today()) fillLast(s);
   return s;

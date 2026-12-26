@@ -8,6 +8,13 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v87
+- Al crear o editar un entreno «solo cardio» solo se ofrece cardio, y en uno «solo fuerza» solo fuerza: lista, buscador, cambiar ejercicio, vueltas, crear ejercicio propio y la sesión ya empezada. El botón «Pasar a mixta» quita el límite.
+- Asistente: los tipos y niveles que no se pueden montar con el material elegido salen desactivados, y los programas no empiezan en días pasados.
+- Planes: los filtros sin resultados salen desactivados y se limpian al cambiar de tipo.
+- Sesión y Progreso: sin repeticiones ni kilos a cero cuando solo hay cardio; en circuitos mixtos cada vuelta usa sus unidades (min/km o reps/kg); sin descanso si solo hay una serie.
+- Programar: las semanas solo se preguntan si se repite. Borrar sesiones: la lista se actualiza al cambiar la fecha.
+
 ### v86
 - 94 ilustraciones propias más (182 en total): tríceps, antebrazo, cuádriceps, isquiotibiales y parte de glúteos.
 

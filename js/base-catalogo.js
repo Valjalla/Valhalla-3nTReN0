@@ -50,7 +50,7 @@ const load = (k, def) => {
 const ownOk = o => !!o && typeof o === 'object' && typeof o.id === 'string' && typeof o.name === 'string' && Array.isArray(o.vars) && o.vars.every(v => v && typeof v.n === 'string');
 let own = load('entreno.propios', []).filter(ownOk);
 const ownEx = o => ({id: o.id, m: o.m, mat: o.mat, name: o.name, vars: o.vars.map(v => v.n), lat: o.m === 'Cardio' ? o.vars.map(() => '') : o.vars.map(v => v.l || 'b'), dif: o.vars.map(v => +v.d || 0), foto: o.foto || '', desc: o.desc || '', own: true, hide: !!o.hide});
-EX.forEach(e => { e.vimg = e.vars.map(v => (window.VIMG || {})[e.name + '|' + v] || ''); });
+EX.forEach(e => { e.vimg = e.vars.map(v => (window.VIMG || {})[e.id + '|' + v] || ''); });
 own.forEach(o => EX.push(ownEx(o)));
 const saveOwn = () => { try { LS.setItem('entreno.propios', JSON.stringify(own)); return true; } catch (e) { toast('No queda espacio en el móvil para guardar las fotos. Prueba sin foto.'); return false; } };
 const DIFN = {'-1': 'Regresión', 0: 'Base', 1: 'Progresión'}, DIFH = {'-1': '↓ Regresiones · más fácil', 0: 'Base', 1: '↑ Progresiones · más difícil'};
@@ -79,9 +79,9 @@ function searchEx(q) {
   let words = norm(q).replace(/[^a-z0-9ñ ]/g, ' ').split(/\s+/).filter(Boolean), excl = [], matOnly = null;
   for (let k = 0; k < words.length; k++) if (words[k] === 'sin' && words[k + 1]) { if (words[k + 1] === 'material') matOnly = 'sin'; else excl.push(stem(words[k + 1])); words.splice(k, 2); k--; }
   const toks = words.filter(w => !STOP.has(w)).map(stem);
-  const res = [];
+  const res = [], kd = kindOf();
   EX.forEach(e => {
-    if (!exHas(e) || (matOnly && e.mat !== 'sin')) return;
+    if (!exHas(e) || (matOnly && e.mat !== 'sin') || !cabe(e, kd)) return;
     const base = norm(e.name + ' ' + e.m + ' ' + MAT[e.mat].n);
     if (excl.some(x => base.includes(x))) return;
     const vi = [];
@@ -120,6 +120,10 @@ document.addEventListener('click', ev => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') zoomClose(); });
 const ytId = u => { const m = String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/); return m ? m[1] : null; };
 const isC = it => it && it.m === 'Cardio';
+// «solo cardio» ('car') o «solo fuerza» ('mus'): al añadir o cambiar ejercicios solo se ofrece lo que encaja; null = cualquiera.
+// El tipo viaja con el borrador (cfg.pm.kind), el entreno guardado y la sesión (s.kind).
+const kindOf = (s = targetSes()) => { const k = s ? s.kind : cfg.pm.kind, L = s ? s.items : plan; return k === 'car' && L.every(isC) || k === 'mus' && !L.some(isC) ? k : null; };
+const cabe = (e, k = kindOf()) => !k || isC(e) === (k === 'car');
 const fmtT = sec => { sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60; return h ? `${h}:${pad(m)}:${pad(x)}` : `${m}:${pad(x)}`; };
 const elapsed = s => (s.acc || 0) + (s.t0 ? (Date.now() - s.t0) / 1000 : 0);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);

@@ -33,9 +33,9 @@ function viewPlans(v) {
   <div class="seg">${pill('pDisc', '', !st.pd, 'Todos')}${PLAN_DISC.map(d => pill('pDisc', d, st.pd === d, discN(d), cnt(p => p.disc === d))).join('')}</div>
   ${subs.length > 1 ? `<p class="flabel">Material</p><div class="seg">${pill('pFilt', '', !st.pm, 'Todo')}${subs.map(s => pill('pFilt', s, st.pm === s, s, cnt(p => p.disc === st.pd && p.sub === s))).join('')}</div>` : ''}
   <p class="flabel">Tu nivel</p>
-  <div class="lvls">${[['Todos', ''], ['Principiante', 'Menos de 6 meses'], ['Intermedio', '6 meses a 2 años'], ['Avanzado', 'Más de 2 años']].map(([l, d], i) => `<button data-a="pLvl" data-n="${i}" class="${(st.pl || 0) === i ? 'on' : ''}" aria-pressed="${(st.pl || 0) === i}" ${!i || base.some(p => p.lvl === i) ? '' : 'disabled'}><b>${l}</b>${d ? `<span>${d}</span>` : '<span>Cualquier nivel</span>'}</button>`).join('')}</div>
+  <div class="lvls">${[['Todos', ''], ['Principiante', 'Menos de 6 meses'], ['Intermedio', '6 meses a 2 años'], ['Avanzado', 'Más de 2 años']].map(([l, d], i) => `<button data-a="pLvl" data-n="${i}" class="${(st.pl || 0) === i ? 'on' : ''}" aria-pressed="${(st.pl || 0) === i}" ${!i || (st.pl || 0) === i || base.some(p => p.lvl === i && (!st.pt || (st.pt === 'c' ? p.circ : p.fb))) ? '' : 'disabled'}><b>${l}</b>${d ? `<span>${d}</span>` : '<span>Cualquier nivel</span>'}</button>`).join('')}</div>
   <p class="flabel">Formato</p>
-  <div class="seg">${[['', 'Todos'], ['c', 'En circuito'], ['f', 'Fullbody']].map(([k, l]) => pill('pFmt', k, (st.pt || '') === k, l)).join('')}</div>
+  <div class="seg">${[['', 'Todos'], ['c', 'En circuito'], ['f', 'Fullbody']].map(([k, l]) => pill('pFmt', k, (st.pt || '') === k, l, null, k && (st.pt || '') !== k && !base.some(p => (!st.pl || p.lvl === st.pl) && (k === 'c' ? p.circ : p.fb)))).join('')}</div>
   ${about.map(x => `<p class="note">${x}</p>`).join('')}</section>
   ${undo && undo.kind === 'ses' ? '<div class="btns"><button class="btn" data-a="undo">Deshacer</button></div>' : ''}
   <div class="wkh plh" style="margin-bottom:4px"><h3 aria-level="2">${list.length} ${list.length === 1 ? 'plan' : 'planes'}</h3></div>
@@ -65,7 +65,7 @@ function sheetPlanSched() {
   const nextMon = (() => { const d = new Date(); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); return ymd(d); })();
   $('sh-t').textContent = 'Programar plan';
   $('sh-b').innerHTML = `<p class="sub"><b>${esc(p.name)}</b> · ${LVL[p.lvl]} · recomendado ${p.dias} días por semana.</p>
-  <div class="form"><label class="l">Empieza el<input class="f" type="date" id="pp-date" value="${nextMon}"></label><label class="l">Semanas<input class="f" id="pp-weeks" inputmode="numeric" value="${p.semanas}"></label></div>
+  <div class="form"><label class="l">Empieza el<input class="f" type="date" id="pp-date" min="${today()}" value="${nextMon}"></label><label class="l">Semanas<input class="f" id="pp-weeks" inputmode="numeric" value="${p.semanas}"></label></div>
   <p class="l" style="margin:14px 0 6px;color:var(--mut);font-size:14px">Días de entreno</p>
   <div class="wds">${['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((d, i) => `<label><input type="checkbox" id="pp-d${i + 1}" ${p.wd.includes(i + 1) ? 'checked' : ''}>${d}</label>`).join('')}</div>
   ${(L => L.length ? `<label class="l" style="margin-top:14px">Máquina de cardio<select class="f" id="pp-mq"><option value="">${L.length > 1 ? 'Las del plan (' + esc(L.join(', ')) + ')' : esc(L[0]) + ' (la del plan)'}</option>${CMQ().filter(e => !L.includes(e.name) || L.length > 1).map(e => `<option value="${esc(e.name)}">${esc(e.name)}</option>`).join('')}</select></label><p class="note" style="margin:4px 0 0">Cada sesión usa una sola máquina. Elige la tuya y se usará en todo el plan.</p>` : '')(planMq(p))}

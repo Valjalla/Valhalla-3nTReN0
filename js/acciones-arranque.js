@@ -45,17 +45,17 @@ const A = {
     const name = ($('pl-name')?.value || '').trim() || 'Entreno ' + (tpls.length + 1);
     const items = plan.map(p => ({...p}));
     const ed = st.editTpl && tpls.find(t => t.id === st.editTpl);
-    const pm = cfg.pm, meta = {...(pm.type === 'circ' ? {type: 'circ', rounds: Math.max(1, parseInt(pm.rounds) || 3), restEx: +pm.restEx || 0, restRound: +pm.restRound || 0, dv: !!pm.dv} : {type: 'norm'}), wu: !!pm.wu};
+    const pm = cfg.pm, meta = {...(pm.type === 'circ' ? {type: 'circ', rounds: Math.max(1, parseInt(pm.rounds) || 3), restEx: +pm.restEx || 0, restRound: +pm.restRound || 0, dv: !!pm.dv} : {type: 'norm'}), wu: !!pm.wu, kind: kindOf(null)};
     if (pm.type === 'circ' && !parseInt(pm.rounds)) { $('pl-rounds')?.focus(); return toast('Indica cuántas vueltas'); }
     if (ed) { Object.assign(ed, {name, items}, meta); } else tpls.push({id: uid(), name, items, ...meta});
-    st.editTpl = null; st.planName = ''; plan = []; save(); closeSheet(); toast(ed ? 'Entreno actualizado' : 'Entreno guardado'); go({tab: 'tpl'});
+    st.editTpl = null; st.planName = ''; plan = []; cfg.pm.kind = null; Object.assign(st, {step: 0, m: null, mat: null, ex: null}); saveT(); save(); closeSheet(); toast(ed ? 'Entreno actualizado' : 'Entreno guardado'); go({tab: 'tpl'});
   },
   custTog: () => { st.cc = {kind: null}; st.crKeep = false; openSheet('cust'); },
   sportOpen: () => { const p = cfg.sp || {}; st.sp = {ex: p.ex || null, v: p.v || null, min: p.min || 60, date: today()}; openSheet('sport'); },
   sportSet: d => { const c = st.sp, i = d.n.indexOf(':'), k = d.n.slice(0, i), v = d.n.slice(i + 1); if (k === 'ex') { c.ex = v; const e = EX.find(x => x.id === v); c.v = e ? e.vars[0] : null; } else if (k === 'min') { c.min = +v; } else c[k] = v; const sc = $('sh-b').scrollTop; sheetSport(); $('sh-b').scrollTop = sc; if (k === 'ex') document.querySelectorAll('.spq')[1]?.scrollIntoView({block: 'center'}); },
   sportGo: d => { const c = st.sp, e = EX.find(x => x.id === c.ex); if (!e || !c.v || !(c.min > 0)) return; cfg.sp = {ex: c.ex, v: c.v, min: c.min}; saveT();
     undo = {kind: 'ses', data: JSON.stringify(ses), open: null};
-    const s = makeSes(c.date, `${e.name} · ${c.v}`, [{ex: e.id, name: e.name, v: c.v, m: 'Cardio', mat: e.mat, s: '1', r: String(c.min), k: ''}], {type: 'norm'});
+    const s = makeSes(c.date, `${e.name} · ${c.v}`, [{ex: e.id, name: e.name, v: c.v, m: 'Cardio', mat: e.mat, s: '1', r: String(c.min), k: ''}], {type: 'norm', kind: 'car'});
     s.sport = true; if (d.n === 'done') { s.items[0].sets[0].d = true; s.acc = c.min * 60; s.fin = Date.now(); }
     ses.push(s); save(); closeSheet(); toast(d.n === 'done' ? 'Actividad registrada' : 'Actividad programada'); go({tab: 'cal', month: c.date.slice(0, 7), day: c.date, open: null}); },
   postpone: d => { const s = ses.find(x => x.id === d.id); if (!s) return; undo = {kind: 'ses', data: JSON.stringify(ses), open: null}; const nd = addDays(s.date > today() ? s.date : today(), 1); s.date = nd; save();
@@ -64,9 +64,10 @@ const A = {
   custSet: d => { if (d.n === 'kind:car') return A.custCarOwn(); // en el personalizado, cardio va directo a elegir los ejercicios (el material se elige ahí)
     const c = st.cc, i = d.n.indexOf(':'), k = d.n.slice(0, i), v = d.n.slice(i + 1); c[k] = ['lvl', 'min'].includes(k) ? +v : v;
     sheetCust(); $('sh-b').scrollTop = k === 'kind' ? 0 : $('sh-b').scrollTop; },
-  custCarOwn: () => { closeSheet(); if (!st.crKeep) { if (plan.length) undo = {kind: 'plan', data: JSON.stringify(plan)}; plan = []; st.editTpl = null; st.planName = ''; } st.crKeep = false; cfg.pm.type = 'norm'; saveT(); save(); st.crFrom = 'car'; go({tab: 'ej', step: 1, m: 'Cardio', mat: null, ex: null, target: null}); toast('Elige tus ejercicios de cardio y luego pulsa “Ver rutina”'); },
-  tplNew: () => { closeSheet(); if (!st.crKeep) { if (plan.length) undo = {kind: 'plan', data: JSON.stringify(plan)}; plan = []; st.editTpl = null; st.planName = ''; } st.crKeep = false; st.crFrom = st.cc?.kind || 'mus'; cfg.pm.type = 'norm'; saveT(); save(); go({tab: 'ej', step: 0, target: null}); toast('Añade ejercicios y guarda el entreno desde “Ver rutina”'); },
-  tplEdit: d => { st.crFrom = null; const t = tpls.find(x => x.id === d.id); plan = t.items.map(p => ({...p})); st.editTpl = t.id; st.planName = t.name; cfg.pm = t.type === 'circ' ? {type: 'circ', rounds: t.rounds, restEx: t.restEx, restRound: t.restRound, wu: !!t.wu, dv: !!t.dv} : {...cfg.pm, type: 'norm', wu: !!t.wu}; st.pr = 0; saveT(); save(); go({tab: 'ej', step: 0, target: null}); openSheet('plan'); },
+  custCarOwn: () => { crStart('car', 'norm'); go({tab: 'ej', step: 1, m: 'Cardio', mat: null, ex: null, target: null}); toast('Elige tus ejercicios de cardio y luego pulsa “Ver rutina”'); },
+  kindMix: () => { const t = targetSes(); if (t) t.kind = 'mix'; else { cfg.pm.kind = 'mix'; if (st.crFrom) st.crFrom = 'mix'; } saveT(); save(); $('q').value = ''; $('qx').hidden = true; go({step: 0, m: null, mat: null, ex: null, q: '', fromQ: null}); toast('Ahora puedes combinar fuerza y cardio'); },
+  tplNew: () => { crStart(st.cc?.kind || 'mus', 'norm'); go({tab: 'ej', step: 0, target: null}); toast('Añade ejercicios y guarda el entreno desde “Ver rutina”'); },
+  tplEdit: d => { st.crFrom = null; const t = tpls.find(x => x.id === d.id); plan = t.items.map(p => ({...p})); st.editTpl = t.id; st.planName = t.name; cfg.pm = t.type === 'circ' ? {type: 'circ', rounds: t.rounds, restEx: t.restEx, restRound: t.restRound, wu: !!t.wu, dv: !!t.dv} : {...cfg.pm, type: 'norm', wu: !!t.wu}; cfg.pm.kind = t.kind || null; st.pr = 0; saveT(); save(); go({tab: 'ej', step: 0, target: null}); openSheet('plan'); },
   tplDup: d => { const t = tpls.find(x => x.id === d.id); tpls.push({...t, id: uid(), name: t.name + ' (copia)', items: t.items.map(p => ({...p}))}); save(); render(); },
   askYes: () => { $('ask').hidden = true; const f = askFn; askFn = null; if (f) f(); },
   askNo: () => { $('ask').hidden = true; askFn = null; },
@@ -82,13 +83,13 @@ const A = {
   genWd: d => { const a = st.gen.wd, n = +d.n, i = a.indexOf(n); if (i >= 0) a.splice(i, 1); else a.push(n); a.sort(); sheetGen(); },
   genCwd: d => { const a = st.gen.cwd, n = +d.n, i = a.indexOf(n); if (i >= 0) a.splice(i, 1); else a.push(n); a.sort(); sheetGen(); },
   genProgGo: () => { const g = st.gen, P = g.prog, id = 'g' + uid(); undo = {kind: 'ses', data: JSON.stringify(ses), open: null}; let n = 0;
-    P.ses.forEach(x => { if (!x.items.length) return; const wu = !!g.wu && x.t !== 'car', s = makeSes(x.date, `${x.name} · sem. ${x.w}`, x.items, x.circ ? {type: 'circ', ...x.conf, wu} : {type: 'norm', wu}); s.planRun = id; ses.push(s); n++; });
+    P.ses.forEach(x => { if (!x.items.length) return; const wu = !!g.wu && x.t !== 'car', s = makeSes(x.date, `${x.name} · sem. ${x.w}`, x.items, {...(x.circ ? {type: 'circ', ...x.conf} : {type: 'norm'}), wu, kind: x.t === 'car' || g.kind === 'car' ? 'car' : g.kind === 'mus' && !x.items.some(isC) ? 'mus' : null}); s.planRun = id; ses.push(s); n++; });
     save(); closeSheet(); toast(`${n} sesiones programadas`); const d0 = P.ses[0].date; go({tab: 'cal', month: d0.slice(0, 7), day: d0, open: null}); },
-  genNext: () => { const g = st.gen; genFix(g); const S = genSteps(g); if (S[g.step] === 'days') g.d0 = $('gen-d0')?.value || g.d0; g.step++; if (g.step === S.length) { cfg.gen = {mode: g.mode, mats: g.mats, obj: g.obj, tipo: g.tipo, lvl: g.lvl, seq: g.seq, car: g.car, min: g.min, wu: g.wu, met: g.met, wd: g.wd, weeks: g.weeks, cm: g.cm, cwd: g.cwd, mq: g.mq, kind: g.kind, cw: g.cw, ca: g.ca, ctype: g.ctype}; saveT(); genRun(); } sheetGen(); $('sh-b').scrollTop = 0; },
+  genNext: () => { const g = st.gen; genFix(g); const S = genSteps(g); if (S[g.step] === 'days') g.d0 = $('gen-d0')?.value || g.d0; if (g.d0 < today()) g.d0 = today(); g.step++; if (g.step === S.length) { cfg.gen = {mode: g.mode, mats: g.mats, obj: g.obj, tipo: g.tipo, lvl: g.lvl, seq: g.seq, car: g.car, min: g.min, wu: g.wu, met: g.met, wd: g.wd, weeks: g.weeks, cm: g.cm, cwd: g.cwd, mq: g.mq, kind: g.kind, cw: g.cw, ca: g.ca, ctype: g.ctype}; saveT(); genRun(); } sheetGen(); $('sh-b').scrollTop = 0; },
   genBack: () => { const g = st.gen; if (genSteps(g)[g.step] === 'days') g.d0 = $('gen-d0')?.value || g.d0; g.step = Math.min(g.step, genSteps(g).length) - 1; sheetGen(); },
   genAgain: () => { st.gen.seed = (st.gen.seed * 7 + 13) % 1e9; genRun(); sheetGen(); $('sh-b').scrollTop = 0; },
   genSave: d => { const t = genTpl(); tpls.push(t); save(); closeSheet(); if (d.n === 'go') A.tplStart({id: t.id}); else { toast('Entreno guardado'); go({tab: 'tpl', tplView: 'mine'}); } },
-  genEdit: () => { const t = genTpl(); if (plan.length) undo = {kind: 'plan', data: JSON.stringify(plan)}; plan = t.items.map(p => ({...p})); st.editTpl = null; st.planName = t.name; cfg.pm = t.type === 'circ' ? {type: 'circ', rounds: t.rounds, restEx: t.restEx, restRound: t.restRound, wu: t.wu} : {...cfg.pm, type: 'norm', wu: t.wu}; saveT(); save(); closeSheet(); go({tab: 'ej', step: 0, target: null}); openSheet('plan'); },
+  genEdit: () => { const t = genTpl(); if (plan.length) undo = {kind: 'plan', data: JSON.stringify(plan)}; plan = t.items.map(p => ({...p})); st.editTpl = null; st.planName = t.name; cfg.pm = t.type === 'circ' ? {type: 'circ', rounds: t.rounds, restEx: t.restEx, restRound: t.restRound, wu: t.wu} : {...cfg.pm, type: 'norm', wu: t.wu}; cfg.pm.kind = t.kind || null; saveT(); save(); closeSheet(); go({tab: 'ej', step: 0, target: null}); openSheet('plan'); },
   ownNew: d => { st.exf = {id: null, name: '', m: d.om || (st.tab === 'ej' && st.m) || MUSCULOS[0][0], mat: d.omat || (st.tab === 'ej' && st.mat && st.mat !== '*' ? st.mat : 'sin'), vars: [{n: '', d: 0, l: 'b'}], desc: '', pini: '', pfin: '', vid: ''}; openSheet('own'); },
   ownList: () => openSheet('ownl'),
   ownOpen: d => { const e = exById(d.id); closeSheet(); go({tab: 'ej', q: '', step: 3, m: e.m, mat: e.mat, ex: e.id}); },
@@ -113,14 +114,14 @@ const A = {
   goBack: () => { if (navDepth > 0) history.back(); else backAction(); },
   tplStart: d => { const t = tpls.find(x => x.id === d.id); const s = makeSes(today(), t.name, t.items, t); ses.push(s); save(); go({tab: 'cal', day: today(), month: today().slice(0, 7), open: s.id}); toast('Sesión de hoy creada'); },
   tplSched: d => { st.src = d.id; openSheet('sched'); },
-  sesToTpl: () => { const s = cur(); tpls.push({id: uid(), name: s.name, wu: !!(s.wu && s.wu.length), ...(s.circ ? {type: 'circ', ...s.circ, dv: s.items.some(it => it.sets.some(x => x.v || x.ex))} : {type: 'norm'}), items: s.items.map(it => { const rv = {}; if (s.circ) it.sets.forEach((x, j) => { if (j && (x.v || x.ex || x.r !== it.sets[0].r || x.k !== it.sets[0].k)) rv[j] = {ex: x.ex || '', v: x.v || '', r: x.r || '', k: x.k || ''}; }); return {ex: it.ex, name: it.name, v: it.v, m: it.m, mat: it.mat, s: String(it.sets.length), r: it.sets[0]?.r || '', k: it.sets[0]?.k || '', ...(Object.keys(rv).length ? {rv} : {})}; })}); save(); toast('Guardado en Entrenos'); },
+  sesToTpl: () => { const s = cur(); tpls.push({id: uid(), name: s.name, kind: kindOf(s), wu: !!(s.wu && s.wu.length), ...(s.circ ? {type: 'circ', ...s.circ, dv: s.items.some(it => it.sets.some(x => x.v || x.ex))} : {type: 'norm'}), items: s.items.map(it => { const rv = {}; if (s.circ) it.sets.forEach((x, j) => { if (j && (x.v || x.ex || x.r !== it.sets[0].r || x.k !== it.sets[0].k)) rv[j] = {ex: x.ex || '', v: x.v || '', r: x.r || '', k: x.k || ''}; }); return {ex: it.ex, name: it.name, v: it.v, m: it.m, mat: it.mat, s: String(it.sets.length), r: it.sets[0]?.r || '', k: it.sets[0]?.k || '', ...(Object.keys(rv).length ? {rv} : {})}; })}); save(); toast('Guardado en Entrenos'); },
   vidSave: () => { const u = $('vid-url').value.trim(); if (!/^https?:\/\//.test(u)) return toast('Pega un enlace que empiece por https://'); vids[st.ex] = u; save(); render(); toast(ytId(u) ? 'Vídeo integrado' : 'Enlace guardado'); },
   vidDel: () => { delete vids[st.ex]; save(); render(); },
   planDown: d => { const i = +d.i; [plan[i + 1], plan[i]] = [plan[i], plan[i + 1]]; save(); sheetPlan(); },
   pType: d => { cfg.pm.type = d.n; saveT(); sheetPlan(); if (d.n === 'circ') setTimeout(() => $('pl-rounds')?.focus(), 50); },
   roundAdd: () => { cur().items.forEach(it => { const p = it.sets[it.sets.length - 1] || {r: '', k: ''}; it.sets.push({r: p.r, k: p.k, d: false}); }); cur().circ.rounds++; save(); render(); },
   roundDel: () => { const s = cur(); if (Math.max(...s.items.map(it => it.sets.length)) < 2) return; s.items.forEach(it => { if (it.sets.length > 1) it.sets.pop(); }); s.circ.rounds = Math.max(1, s.circ.rounds - 1); save(); render(); },
-  tplNewC: () => { closeSheet(); if (!st.crKeep) { if (plan.length) undo = {kind: 'plan', data: JSON.stringify(plan)}; plan = []; st.editTpl = null; st.planName = ''; } st.crKeep = false; st.crFrom = st.cc?.kind || 'mus'; cfg.pm.type = 'circ'; save(); saveT(); go({tab: 'ej', step: 0, target: null}); toast('Elige los ejercicios del circuito y luego pulsa “Ver rutina”'); },
+  tplNewC: () => { crStart(st.cc?.kind || 'mus', 'circ'); go({tab: 'ej', step: 0, target: null}); toast('Elige los ejercicios del circuito y luego pulsa “Ver rutina”'); },
   planUp: d => { const i = +d.i; [plan[i - 1], plan[i]] = [plan[i], plan[i - 1]]; save(); sheetPlan(); },
   planDel: d => { undo = {kind: 'plan', data: JSON.stringify(plan)}; plan.splice(+d.i, 1); save(); sheetPlan(); render(); },
   planStart: () => { const n = ($('pl-name') && $('pl-name').value.trim()) || st.planName || 'Entrenamiento'; const s = makeSes(today(), n, plan, cfg.pm); ses.push(s); save(); closeSheet(); A.hoyGo({id: s.id}); },
@@ -128,7 +129,7 @@ const A = {
   pDv: d => { cfg.pm.dv = d.n === '1'; st.pr = cfg.pm.dv ? 1 : 0; saveT(); sheetPlan(); },
   pRound: d => { st.pr = +d.n; sheetPlan(); },
   pRvClear: () => { plan.forEach(p => { if (p.rv) delete p.rv[st.pr]; }); save(); sheetPlan(); toast('Vuelta ' + (st.pr + 1) + ' igual que la 1'); },
-  planMore: () => { closeSheet(); go({tab: 'ej', step: 0, m: null, mat: null, ex: null}); toast('Elige más ejercicios y vuelve con “Ver rutina”'); },
+  planMore: () => { closeSheet(); go({tab: 'ej', step: 0, m: null, mat: null, ex: null}); toast(kindOf() === 'car' ? 'Elige otra máquina o actividad de cardio y vuelve con “Ver rutina”' : 'Elige más ejercicios y vuelve con “Ver rutina”'); },
   planClear: () => ask('¿Vaciar la rutina? Se quitan todos los ejercicios que llevas elegidos.', 'Vaciar', () => A.planClearGo()),
   planClearGo: () => { undo = {kind: 'plan', data: JSON.stringify(plan)}; plan = []; save(); sheetPlan(); render(); },
   undo: () => { $('toast').classList.remove('on', 'con'); if (!undo) return; const u = undo; undo = null;
@@ -138,7 +139,7 @@ const A = {
     else if (u.kind === 'tpl') { tpls = JSON.parse(u.data); save(); }
     else if (u.kind === 'bk') { ({plan, ses, body, tpls, vids, cfg, own} = JSON.parse(u.data)); for (let i = EX.length; i--;) if (EX[i].own) EX.splice(i, 1); own.forEach(o => EX.push(ownEx(o))); saveOwn(); saveT(); save(); }
     render(); toast('Deshecho'); },
-  exConfirm: () => { go({step: 0, m: null, mat: null, ex: null}); window.scrollTo(0, 0); toast('Elige otro músculo o termina la selección'); },
+  exConfirm: () => { go({step: 0, m: null, mat: null, ex: null}); window.scrollTo(0, 0); toast(kindOf() === 'car' ? 'Elige otra actividad o termina la selección' : 'Elige otro músculo o termina la selección'); },
   exFinish: () => { if (targetSes()) return A.endTarget(); A.openPlan(); },
   endTarget: () => { const id = st.target; $('q').value = ''; $('qx').hidden = true; go({target: null, tab: 'cal', open: id, q: ''}); },
   mPrev: () => { const [y, m] = st.month.split('-').map(Number); go({month: ymd(new Date(y, m - 2, 1)).slice(0, 7)}); },
@@ -204,9 +205,9 @@ const A = {
   pickToday: () => { st.day = today(); st.month = today().slice(0, 7); openSheet('pick'); },
   freeSes: () => { const s = {id: uid(), date: today(), name: 'Entreno libre', items: []}; ses.push(s); save(); go({tab: 'cal', day: s.date, month: s.date.slice(0, 7), open: s.id}); },
   hoyGo: d => { const s = ses.find(x => x.id === d.id); if (!s) return; if (s.date === today() && !s.t0 && !s.fin && !s.acc && !setsDone(s) && s.items.length) { fillLast(s); ses.forEach(o => { if (o.t0) { o.acc = elapsed(o); o.t0 = null; } }); s.t0 = Date.now(); save(); toast('¡Entreno en marcha!'); } go({tab: 'cal', open: s.id, day: s.date, month: s.date.slice(0, 7)}); },
-  pFilt: d => go({pm: d.n || null, pN: 0}),
+  pFilt: d => go({pm: d.n || null, pl: 0, pt: '', pN: 0}),
   vlat: d => { st.vlat = d.n || null; render(); },
-  pDisc: d => go({pd: d.n || null, pm: null, pl: 0, pN: 0}),
+  pDisc: d => go({pd: d.n || null, pm: null, pl: 0, pt: '', pN: 0}),
   pLvl: d => go({pl: +d.n || 0, pN: 0}),
   planSched: d => { st.planId = d.id; openSheet('pplan'); },
   planSave: d => { const p = PLANES.find(x => x.id === d.id);
@@ -218,7 +219,7 @@ const A = {
   planUnsched: d => ask('¿Quitar las sesiones pendientes de este plan? Las ya hechas se quedan.', 'Quitar', () => A.planUnschedGo(d)),
   planUnschedGo: d => { undo = {kind: 'ses', data: JSON.stringify(ses), open: null}; const t = today(); ses = ses.filter(s => !(s.planRun === d.id && s.date >= t && !s.fin)); save(); render(); toast('Sesiones pendientes quitadas'); },
   planGo: () => {
-    const p = PLANES.find(x => x.id === st.planId), d0 = $('pp-date').value || today();
+    const p = PLANES.find(x => x.id === st.planId), d0 = $('pp-date').value < today() ? today() : $('pp-date').value;
     const weeks = Math.max(1, Math.min(52, parseInt($('pp-weeks').value) || p.semanas));
     const wd = [1, 2, 3, 4, 5, 6, 7].filter(i => $('pp-d' + i).checked), mq = $('pp-mq') ? $('pp-mq').value : '';
     if (!wd.length) return toast('Elige al menos un día');
@@ -277,7 +278,7 @@ document.addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b || b.disabled) return;
   const d = b.dataset;
   if (d.a && A[d.a]) { if (SLOW.has(d.a) && !b.classList.contains('on')) { b.parentElement?.querySelectorAll('.on').forEach(x => x.classList.remove('on')); b.classList.add('on', 'busy'); document.body.classList.add('wait'); requestAnimationFrame(() => setTimeout(() => { document.body.classList.remove('wait'); A[d.a](d); }, 0)); return; } return A[d.a](d); }
-  if (d.tab) { if (d.tab === st.tab && d.tab === 'cal') st.open = null; if (d.tab === 'ej' && st.tab === 'ej') st.step = 0; if (d.tab === 'ej') st.crFrom = null; undo = null; return go({tab: d.tab}); }
+  if (d.tab) { if (d.tab === st.tab && d.tab === 'cal') st.open = null; if (d.tab === 'ej' && st.tab === 'ej') st.step = 0; if (d.tab === 'ej' && !(st.tab === 'ej' && st.crFrom && kindOf())) { st.crFrom = null; if (!plan.length && cfg.pm.kind) { cfg.pm.kind = null; saveT(); } } undo = null; return go({tab: d.tab}); }
   if (d.m) return go({step: 1, m: d.m, mat: null, ex: null});
   if (d.mat) return go({step: 2, mat: d.mat, ex: null});
   if (d.ex) return go({step: 3, ex: d.ex, vlat: null});
@@ -307,7 +308,7 @@ document.addEventListener('input', ev => {
 });
 document.addEventListener('change', ev => {
   if (ev.target.id === 'bk-file' && ev.target.files[0]) { ev.target.files[0].text().then(bkRestore, () => toast('No se pudo leer el archivo')); ev.target.value = ''; return; }
-  if (st.sheet === 'bulk' && ev.target.closest('#sh-b')) { bulkCount(); return; }
+  if (st.sheet === 'bulk' && ev.target.closest('#sh-b')) { if (ev.target.id === 'bk-from') { const p = $('bk-pend').checked; sheetBulk(ev.target.value, $('bk-to').value); $('bk-pend').checked = p; } bulkCount(); return; }
   if (ev.target.dataset && ev.target.dataset.ofp && ev.target.files[0]) { const k = ev.target.dataset.ofp; ofRead(); ofSmall(ev.target.files[0]).then(u => { if (u) { st.exf['p' + k] = u; sheetOwn(); } else toast('No se pudo leer la foto'); }); return; }
   if (ev.target.id === 'gen-wu') { st.gen.wu = ev.target.checked; return; }
   if (ev.target.id === 'sw-m') { st.swapM = ev.target.value; sheetSwap(); $('sh-b').scrollTop = 0; return; }
@@ -324,6 +325,13 @@ document.addEventListener('change', ev => {
   if (ev.target.id === 'ss-date' && ev.target.value) { const s = cur(); s.date = ev.target.value; st.day = s.date; st.month = s.date.slice(0, 7); save(); toast('Sesión movida al ' + nice(s.date)); }
 });
 // volver al paso anterior: botón ‹ Atrás, botones de cada pantalla y el gesto de deslizar desde el borde (historial)
+// empieza una rutina a medida; si se vuelve atrás y se cambia de tipo, se queda solo lo que encaja
+function crStart(kind, type) {
+  closeSheet(); const old = JSON.stringify(plan);
+  if (!st.crKeep) { plan = []; st.editTpl = null; st.planName = ''; } else plan = plan.filter(p => cabe(p, kind === 'mix' ? null : kind));
+  if (JSON.stringify(plan) !== old) undo = {kind: 'plan', data: old};
+  st.crKeep = false; st.crFrom = kind; cfg.pm.type = type; cfg.pm.kind = kind; saveT(); save();
+}
 function backAction() {
   if (!$('ask').hidden) return A.askNo();
   if (!$('sheet').hidden) { if (st.sheet === 'gen' && st.gen && st.gen.step > 0) return A.genBack(); if (st.sheet === 'cust' && st.cc?.kind) return A.custBack(); if (st.sheet === 'sched' && !st.src) return openSheet('plan'); if (st.sheet === 'swap' && st.swapP != null) return A.swapBack(); return closeSheet(); }

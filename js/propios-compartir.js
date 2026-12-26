@@ -4,7 +4,7 @@ function sheetOwn() {
   const f = st.exf, ed = !!f.id, card = f.m === 'Cardio';
   $('sh-t').textContent = ed ? 'Editar ejercicio' : 'Crear ejercicio';
   $('sh-b').innerHTML = `<label class="l" style="margin-bottom:12px">Nombre del ejercicio<input class="f" id="of-name" value="${esc(f.name)}" placeholder="Ej.: Remo con mochila"></label>
-  <div class="form two"><label class="l">Músculo principal<select class="f" id="of-m">${MUSCULOS.map(([m]) => `<option ${m === f.m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></label>
+  <div class="form two"><label class="l">Músculo principal<select class="f" id="of-m">${MUSCULOS.filter(([m]) => ed || cabe({m})).map(([m]) => `<option ${m === f.m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></label>
   <label class="l">Material<select class="f" id="of-mat">${MATERIALES.map(([k, n]) => `<option value="${k}" ${k === f.mat ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label></div>
   <h3 class="spq">Variantes</h3><p class="note" style="margin:0 0 8px">Cada forma de hacerlo. Si solo hay una, déjalo como está.</p>
   <div id="of-vars">${f.vars.map((v, i) => `<div class="ofv"><input class="f" data-ofv="${i}" value="${esc(v.n)}" placeholder="${i ? 'Otra variante' : 'Normal'}" aria-label="Nombre de la variante ${i + 1}">
@@ -123,15 +123,15 @@ function bulkList() {
   return ses.filter(s => s.date >= f && s.date <= t && (!pend || sesPending(s)) && gs.has(sesGroup(s)));
 }
 function bulkCount() { const n = bulkList().length, b = $('bk-go'); if (b) { b.textContent = n ? `Borrar ${n} ${n === 1 ? 'sesión' : 'sesiones'}` : 'Nada que borrar'; b.disabled = !n; } }
-function sheetBulk() {
-  const t = today(), fut = ses.filter(s => s.date >= t), groups = {};
+function sheetBulk(from, to = '') {
+  const t = from || today(), fut = ses.filter(s => s.date >= t), groups = {};
   fut.forEach(s => { const k = sesGroup(s); groups[k] = (groups[k] || 0) + 1; });
   $('sh-t').textContent = 'Borrar sesiones';
   $('sh-b').innerHTML = `<p class="sub">Para deshacer una programación equivocada. Elige el periodo y qué entrenos quitar del calendario. Podrás deshacerlo justo después.</p>
-  <div class="form"><label class="l">Desde<input class="f" type="date" id="bk-from" value="${t}"></label><label class="l">Hasta (vacío = sin límite)<input class="f" type="date" id="bk-to"></label></div>
+  <div class="form"><label class="l">Desde<input class="f" type="date" id="bk-from" value="${t}"></label><label class="l">Hasta (vacío = sin límite)<input class="f" type="date" id="bk-to" value="${esc(to)}"></label></div>
   <label class="chkl"><input type="checkbox" id="bk-pend" checked> Solo las que no has empezado (conserva lo ya entrenado)</label>
   <p class="flabel">Entrenos</p>
-  ${Object.keys(groups).length ? Object.entries(groups).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<label class="chkl"><input type="checkbox" data-bkg="${esc(k)}" checked> ${esc(groupLabel(k))} <span class="note">(${n} desde hoy)</span></label>`).join('') : '<p class="empty">No hay sesiones programadas desde hoy. Cambia la fecha "Desde" para ver otras.</p>'}`;
+  ${Object.keys(groups).length ? Object.entries(groups).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<label class="chkl"><input type="checkbox" data-bkg="${esc(k)}" checked> ${esc(groupLabel(k))} <span class="note">(${n}${t === today() ? ' desde hoy' : ''})</span></label>`).join('') : '<p class="empty">No hay sesiones desde ese día. Cambia la fecha "Desde" para ver otras.</p>'}`;
   $('sh-f').innerHTML = '<button class="btn" data-a="closeSheet">Cancelar</button><button class="btn del" id="bk-go" data-a="bulkGo">Borrar</button>';
   bulkCount();
 }
