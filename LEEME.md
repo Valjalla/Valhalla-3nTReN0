@@ -15,7 +15,10 @@ Tus datos (entrenos, sesiones, medidas) se guardan solo en el móvil. Usa **Prog
 3. A los pocos minutos estará en `https://TU-USUARIO.github.io/NOMBRE-DEL-REPO/`.
 
 ## Archivos
-- `index.html`: la app.
+- `index.html` contiene la estructura de la app y fija el orden de carga.
+- `css/app.css` contiene los estilos.
+- `js/` agrupa el código por áreas. Los scripts clásicos comparten variables y se ejecutan en el orden de `index.html`. Si añades un script o una hoja de estilo local, inclúyelo también en `CORE` de `sw.js`.
+- `desc.js` y `frases.js` contienen las descripciones y las frases de inicio.
 - `data.js`: la batería de ejercicios. Cada línea es `material|Ejercicio|Variante;Variante|imagen`.
 - `plans.js`: los planes predeterminados por material y nivel. Cada ejercicio es `material|Ejercicio|Variante|series|reps`.
 - `img/`: una imagen por ejercicio con la posición inicial y final. Proceden de free-exercise-db (dominio público).
