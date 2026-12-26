@@ -6,7 +6,7 @@ function doneSets(from) {
   return out;
 }
 
-const bkHtml = () => { const f = LS.getItem('entreno.copia'), des = undo && undo.kind === 'bk'; return `<h3>Tus datos</h3><details class="det" ${des ? 'open' : ''}><summary>Copia de seguridad</summary>
+const bkHtml = () => { const f = LS.getItem('entreno.copia'), des = undo && undo.kind === 'bk'; return `<h3 aria-level="2">Tus datos</h3><details class="det" ${des ? 'open' : ''}><summary>Copia de seguridad</summary>
   <p class="sub">Tus datos se guardan solo en este móvil. Haz una copia de vez en cuando para no perderlos.</p>
   <p class="note"><b>${f ? 'Última copia: ' + esc(nice(f, {day: 'numeric', month: 'long', year: 'numeric'})) : 'Aún no has hecho ninguna copia aquí.'}</b></p>
   <div class="btns cbt"><button class="btn p" data-a="bkFile">Guardar una copia</button><label class="btn bkl">Recuperar una copia<input type="file" accept=".json,application/json,text/plain" id="bk-file" class="vh"></label>${des ? '<button class="btn" data-a="undo">Deshacer restauración</button>' : ''}</div>
@@ -38,11 +38,11 @@ function viewProg(v) {
   <section class="phero"><div><b>${sessions}</b><span>${sessions === 1 ? 'sesión' : 'sesiones'}</span></div><div><b>${durT}</b><span>de entreno</span></div></section>
   <div class="kpis k2"><div class="kpi"><b>${fmt(vol)}</b><span>kg levantados</span></div><div class="kpi"><b>${all.filter(x => !x.extra).length}</b><span>series</span></div><div class="kpi"><b>${fmt(reps)}</b><span>repeticiones</span></div>${bwv ? `<div class="kpi"><b>${fmt(Math.round(bwv))}</b><span>kg con tu peso</span></div>` : ''}${cmin ? `<div class="kpi"><b>${fmt(cmin)}</b><span>min de cardio</span></div>` : ''}${ckm ? `<div class="kpi"><b>${fmt(ckm, 1)}</b><span>km de cardio</span></div>` : ''}</div>
   ${bwv ? '<details class="det gwhy" style="margin-top:12px"><summary>Qué es «kg con tu peso»</summary><p class="note" style="margin:0">Suma lo que mueves en los ejercicios de autocarga (dominadas, flexiones, fondos, sentadillas…): un porcentaje de tu peso corporal por repetición, más el lastre o menos la asistencia. Es una cifra aproximada: en dominadas, fondos y flexiones el porcentaje está medido, y en sentadillas, zancadas o remo invertido es una estimación. Va aparte de los kg levantados con pesas.</p></details>' : bwAny ? '<p class="note">Apunta tu peso en Cuerpo y verás también los kg que mueves en los ejercicios de autocarga.</p>' : ''}
-  <h3>Kilos por semana</h3>
+  <h3 aria-level="2">Kilos por semana</h3>
   ${wMax > 1 ? `<div class="cols" role="img" aria-label="Kilos levantados cada semana: ${esc(wk.map(w => nice(w.w, {day: 'numeric', month: 'short'}) + ', ' + fmt(w.vol) + ' kg').join('; '))}">${wk.map((w, i) => `<div class="${i === 7 ? 'now' : ''}"><small>${w.vol ? (w.vol >= 1000 ? fmt(w.vol / 1000, 1) + ' t' : fmt(w.vol)) : ''}</small><i style="height:${Math.max(2, Math.round(w.vol / wMax * 120))}px"></i><span>${i === 7 ? 'Esta<br>sem.' : parse(w.w).getDate() + '<br>' + esc(nice(w.w, {month: 'short'}))}</span></div>`).join('')}</div><p class="note">Las cifras con «t» son toneladas: 1 t son 1000 kg.</p>` : '<p class="empty">Cuando marques series con peso como hechas verás aquí los kilos de cada semana.</p>'}
-  <h3>Series por músculo</h3>
+  <h3 aria-level="2">Series por músculo</h3>
   ${mList.length ? `<div class="bars">${mList.map(([m, n]) => `<div class="bar"><span>${esc(m)}</span><span class="tr"><i style="width:${n / mMax * 100}%"></i></span><span class="v">${n}</span></div>`).join('')}</div>` : '<p class="empty">Aún no hay series marcadas como hechas en este periodo.</p>'}
-  <h3>Mejores marcas</h3>
+  <h3 aria-level="2">Mejores marcas</h3>
   ${recs.length ? `<div class="list">${recs.slice(0, 6).map(recRow).join('')}</div>${recs.length > 6 ? `<details class="det"><summary>Ver las otras ${recs.length - 6} marcas</summary><div class="list">${recs.slice(6).map(recRow).join('')}</div></details>` : ''}` : '<p class="empty">Las marcas aparecen cuando marcas series como hechas.</p>'}
   ${bkHtml()}`;
 }
@@ -130,10 +130,10 @@ function viewBody(v) {
     <label class="l">Notas<input class="f" id="b-nota" placeholder="En ayunas, báscula de casa…"></label>
   </div>
   <div class="btns"><button class="btn p" data-a="bodySave">Guardar medición</button></div></details>
-  ${lb ? `<h3>Evolución</h3>
+  ${lb ? `<h3 aria-level="2">Evolución</h3>
   <div class="seg">${METRICS.filter(([k]) => k === st.metric || lastOf(k)).map(([k, l]) => `<button data-metric="${k}" class="${st.metric === k ? 'on' : ''}">${l}</button>`).join('')}</div>
   <svg id="chart" role="img" aria-label="Gráfica de evolución"></svg>` : ''}
-  <h3>Metabolismo basal</h3>
+  <h3 aria-level="2">Metabolismo basal</h3>
   <div class="tpl" style="margin:0">${(pf => `<div class="seg" style="margin-bottom:8px"><button data-a="pfSet" data-n="sexo:h" class="${pf.sexo === 'h' ? 'on' : ''}">Hombre</button><button data-a="pfSet" data-n="sexo:m" class="${pf.sexo === 'm' ? 'on' : ''}">Mujer</button></div>
     <div class="form"><label class="l">Fecha de nacimiento<input class="f" type="date" id="pf-nac" value="${esc(pf.nac || '')}"></label><label class="l">Altura (cm)<input class="f" id="pf-alt" inputmode="numeric" value="${esc(pf.alt || '')}" placeholder="175"></label></div>
     <p class="flabel" style="margin-top:12px">¿Entrenas fuerza o deporte 3 o más días por semana?</p><div class="seg" style="margin-bottom:0"><button data-a="pfSet" data-n="dep:s" class="${pf.dep === 's' ? 'on' : ''}">Sí</button><button data-a="pfSet" data-n="dep:n" class="${pf.dep === 'n' ? 'on' : ''}">No</button></div>`)(cfg.pf || {})}

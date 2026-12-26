@@ -8,6 +8,15 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v84
+Análisis de usabilidad y mejoras en toda la app:
+- Terminar un entreno con series sin marcar pide confirmación; al acabar se ve el resumen y un botón para volver a Hoy.
+- Los avisos salen abajo, sin tapar el título, y traen el botón «Deshacer» al quitar series, ejercicios, sesiones, etc. Al seguir entrenando deja de ofrecerse, para no perder series nuevas.
+- Al cambiar los kilos de una serie, las siguientes sin hacer que tenían el mismo peso se actualizan solas.
+- La barra del descanso ocupa una sola línea y los pasos para elegir ejercicio caben en la pantalla.
+- Una sesión vacía invita a añadir el primer ejercicio.
+- Todos los botones miden al menos 44 px y los textos 13 px; lector de pantalla, orden de títulos y pantallas de 320 px corregidos.
+
 ### v83
 - Ejercicios con imagen por músculo, calendario con los días hechos marcados, progreso con gráfica de kilos por semana y cuerpo con el peso destacado.
 - Copia de seguridad en un archivo, con la fecha de la última, y formulario más corto para crear ejercicios.

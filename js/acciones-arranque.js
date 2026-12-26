@@ -4,6 +4,8 @@ document.addEventListener('visibilitychange', tick);
 
 /* ---------- render y eventos ---------- */
 const cur = () => ses.find(x => x.id === st.open);
+// al seguir entrenando, deshacer lo anterior borraría las series nuevas: deja de ofrecerse
+function undoFin() { if (undo && undo.kind === 'ses') { undo = null; $('toast').classList.remove('on', 'con'); } }
 function render() {
   $('ejHead').hidden = st.tab !== 'ej';
   $('draft').hidden = st.tab !== 'ej' || !!targetSes() || !plan.length;
@@ -11,7 +13,7 @@ function render() {
   setTimeout(() => { const els = [$('draft'), $('tabs')].filter(x => x && !x.hidden); const top = Math.min(...els.map(x => x.getBoundingClientRect().top)); if (isFinite(top)) document.documentElement.style.setProperty('--botH', Math.max(0, innerHeight - top) + 'px'); });
   $('count').innerHTML = `<b>${plan.length}</b> ${plan.length === 1 ? 'ejercicio' : 'ejercicios'} en tu rutina`;
   const v = $('view');
-  setTimeout(tick);
+  setTimeout(() => { toast.u = undo; tick(); }); // solo el aviso de esa misma acción ofrece Deshacer
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === st.tab));
   if (st.tab === 'hoy') viewHoy(v); else if (st.tab === 'ej') viewEj(v); else if (st.tab === 'tpl') viewTpl(v); else if (st.tab === 'cal') viewCal(v); else if (st.pv === 'body') viewBody(v); else viewProg(v);
 }
@@ -129,7 +131,7 @@ const A = {
   planMore: () => { closeSheet(); go({tab: 'ej', step: 0, m: null, mat: null, ex: null}); toast('Elige más ejercicios y vuelve con “Ver rutina”'); },
   planClear: () => ask('¿Vaciar la rutina? Se quitan todos los ejercicios que llevas elegidos.', 'Vaciar', () => A.planClearGo()),
   planClearGo: () => { undo = {kind: 'plan', data: JSON.stringify(plan)}; plan = []; save(); sheetPlan(); render(); },
-  undo: () => { if (!undo) return; const u = undo; undo = null;
+  undo: () => { $('toast').classList.remove('on', 'con'); if (!undo) return; const u = undo; undo = null;
     if (u.kind === 'plan') { plan = JSON.parse(u.data); save(); sheetPlan(); }
     else if (u.kind === 'ses') { ses = JSON.parse(u.data); st.open = u.open; save(); }
     else if (u.kind === 'body') { body = JSON.parse(u.data); save(); }
@@ -144,7 +146,7 @@ const A = {
   mToday: () => go({month: today().slice(0, 7), day: today()}),
   newSes: () => { const s = {id: uid(), date: st.day, name: 'Entrenamiento', items: []}; ses.push(s); save(); go({open: s.id}); },
   setDone: d => {
-    const s = cur(), it = s.items[+d.i], x = it.sets[+d.j]; x.d = !x.d;
+    const s = cur(), it = s.items[+d.i], x = it.sets[+d.j]; x.d = !x.d; undoFin();
     // actividad deportiva: al marcarla cuenta su duración, sin cronómetro
     if (s.sport) { if (x.d) { s.acc = Math.round((num(x.r) || 0) * 60); s.fin = Date.now(); s.t0 = null; toast('Actividad hecha'); } else { s.fin = null; s.acc = 0; } rest = null; save(); saveT(); render(); return; }
     if (x.d) {
@@ -160,7 +162,8 @@ const A = {
     }
     save(); saveT(); render(); },
   sesStart: () => { const s = cur(); fillLast(s); ses.forEach(o => { if (o.t0 && o !== s) { o.acc = elapsed(o); o.t0 = null; } }); s.t0 = Date.now(); s.fin = false; save(); render(); },
-  sesReset: () => { const s = cur(); if (!confirm('¿Reiniciar el entreno? Se pone el crono a 0 y se desmarcan todas las series. Los pesos y repeticiones apuntados se mantienen.')) return; undo = {kind: 'ses', data: JSON.stringify(ses), open: st.open, reset: true}; s.t0 = null; s.acc = 0; s.fin = false; s.items.forEach(it => it.sets.forEach(x => { x.d = false; })); (s.wu || []).forEach(w => { w.d = false; }); rest = null; save(); saveT(); render(); toast('Entreno reiniciado'); },
+  sesReset: () => ask('¿Reiniciar el entreno? Se pone el crono a 0 y se desmarcan todas las series. Los pesos y repeticiones apuntados se mantienen.', 'Reiniciar', () => A.sesResetGo()),
+  sesResetGo: () => { const s = cur(); undo = {kind: 'ses', data: JSON.stringify(ses), open: st.open, reset: true}; s.t0 = null; s.acc = 0; s.fin = false; s.items.forEach(it => it.sets.forEach(x => { x.d = false; })); (s.wu || []).forEach(w => { w.d = false; }); rest = null; save(); saveT(); render(); toast('Entreno reiniciado'); },
   wuGen: d => { const s = cur(); if (!s.items.length) return; s.wu = genWU(s.items, d.n === '1' && !(s.wuAlt)); s.wuAlt = d.n === '1' ? !s.wuAlt : false; save(); render(); toast('Calentamiento listo'); },
   wuDel: () => { const s = cur(); undo = {kind: 'ses', data: JSON.stringify(ses), open: st.open}; delete s.wu; save(); render(); toast('Calentamiento quitado'); },
   wuDone: d => { const s = cur(); const w = s.wu[+d.i]; w.d = !w.d; if (w.d && !s.t0 && !s.fin) { ses.forEach(o => { if (o.t0) { o.acc = elapsed(o); o.t0 = null; } }); s.t0 = Date.now(); toast('¡Entreno en marcha!'); } save(); render(); },
@@ -172,7 +175,9 @@ const A = {
   swapTo: d => { if (st.swapP != null) { const p = plan[st.swapP], e = exById(d.ex); if (!p || !e) return; undo = {kind: 'plan', data: JSON.stringify(plan)}; const sameMat = p.mat === e.mat; Object.assign(p, {ex: e.id, name: e.name, v: e.vars[+d.n], m: e.m, mat: e.mat}); if (!sameMat) p.k = ''; st.swapP = null; save(); openSheet('plan'); render(); toast('Ejercicio reemplazado'); return; }
     const s = cur(), e = exById(d.ex); if (!s || !e) return; swapItem(s, st.swap, e, e.vars[+d.n]); save(); closeSheet(); render(); toast('Ejercicio cambiado'); },
   sugApply: d => { const s = cur(), it = s.items[+d.i]; if (d.k === 'v') { const e = exById(it.ex); swapItem(s, +d.i, e, e.vars[+d.n]); toast('Progresión aplicada'); } else { it.sets.forEach(x => { if (!x.d) { x[d.k] = d.n; if ('r2' in x) x[d.k + '2'] = d.n; } }); toast('Aplicado a las series que faltan'); } save(); render(); },
-  sesFinish: () => { const s = cur(); s.acc = elapsed(s); s.t0 = null; s.fin = true; rest = null; save(); saveT(); render(); toast('Entreno terminado: ' + fmtT(s.acc)); },
+  sesFinish: () => { const s = cur(), q = setsAll(s) - setsDone(s);
+    if (q) ask(q === 1 ? 'Te queda 1 serie sin marcar. ¿Terminar el entreno?' : `Te quedan ${q} series sin marcar. ¿Terminar el entreno?`, 'Terminar', () => A.sesEnd()); else A.sesEnd(); },
+  sesEnd: () => { const s = cur(); s.acc = elapsed(s); s.t0 = null; s.fin = true; rest = null; save(); saveT(); render(); scrollTo(0, 0); toast((setsAll(s) && setsDone(s) === setsAll(s) ? '¡Buen trabajo! ' : '') + 'Entreno terminado: ' + fmtT(s.acc)); },
   sesReopen: () => { cur().fin = false; save(); render(); },
   restGo: d => { startRest(+d.n); render(); },
   restAdd: d => { if (rest) { rest.end += +d.n * 1000; rest.total += +d.n; saveT(); tick(); } },
@@ -239,11 +244,11 @@ const A = {
   hkImport: () => importHealth($('hk-txt').value),
   pickTpl: d => { st.src = d.id; openSheet('sched'); },
   setAdd: d => { const it = cur().items[+d.i]; const p = it.sets[it.sets.length - 1] || {r: '', k: ''}; it.sets.push(sideOf(it) ? {r: p.r, k: p.k, r2: p.r2 ?? p.r, k2: p.k2 ?? p.k, d: false} : {r: p.r, k: p.k, d: false}); save(); render(); },
-  setDel: d => { const it = cur().items[+d.i]; if (it.sets.length > 1) { it.sets.splice(+d.j, 1); save(); render(); } },
+  setDel: d => { const it = cur().items[+d.i]; if (it.sets.length > 1) { undo = {kind: 'ses', data: JSON.stringify(ses), open: st.open}; it.sets.splice(+d.j, 1); save(); render(); toast('Serie quitada'); } },
   itUp: d => { const s = cur(), i = +d.i; [s.items[i - 1], s.items[i]] = [s.items[i], s.items[i - 1]]; save(); render(); },
   itDel: d => { undo = {kind: 'ses', data: JSON.stringify(ses), open: st.open}; cur().items.splice(+d.i, 1); save(); render(); toast('Ejercicio quitado'); },
   addToSes: () => go({target: st.open, tab: 'ej', step: 0, q: ''}),
-  allDone: () => { cur().items.forEach(it => it.sets.forEach(x => x.d = true)); save(); render(); toast('¡Sesión completada!'); },
+  allDone: () => { undo = {kind: 'ses', data: JSON.stringify(ses), open: st.open}; cur().items.forEach(it => it.sets.forEach(x => x.d = true)); save(); render(); toast('¡Sesión completada!'); },
   dupSes: () => { const s = cur(); const n = JSON.parse(JSON.stringify(s)); n.id = uid(); n.date = addDays(s.date, 7); n.items.forEach(it => it.sets.forEach(x => x.d = false)); (n.wu || []).forEach(w => w.d = false); n.t0 = null; n.acc = 0; n.fin = false; ses.push(n); save(); toast('Copiada al ' + nice(n.date)); },
   delSes: () => { const s0 = cur(); ask(`¿Borrar la sesión «${s0.name}» del ${nice(s0.date, {weekday: 'long', day: 'numeric', month: 'long'})}?${s0.items.some(it => it.sets.some(x => x.d)) ? ' Tiene series hechas: también se borran de tu progreso.' : ''}`, 'Borrar sesión', () => A.delSesGo()); },
   delSesGo: () => { const s = cur(); undo = {kind: 'ses', data: JSON.stringify(ses), open: st.open}; ses = ses.filter(x => x.id !== s.id); st.day = s.date; st.month = s.date.slice(0, 7); st.open = null; save(); render(); toast('Sesión borrada'); },
@@ -293,7 +298,10 @@ document.addEventListener('input', ev => {
   else if (d.rv) { const [i, f] = d.rv.split('-'), p = plan[+i], j = st.pr || 0; if (!p || !j) return; p.rv = {...(p.rv || {})}; if (f === 'ex') p.rv[j] = {...(p.rv[j] || {}), ex: t.value === p.ex ? '' : t.value, v: ''}; else { const oe = p.rv[j] && p.rv[j].ex; p.rv[j] = {...(p.rv[j] || {}), [f]: f === 'v' && !oe && t.value === p.v ? '' : t.value}; } save(); if (f === 'v' || f === 'ex') sheetPlan(); }
   else if (t.id === 'pl-name') st.planName = t.value;
   else if (d.pm) { cfg.pm[d.pm] = +t.value; saveT(); if (d.pm === 'rounds' && st.sheet === 'plan') { const sb = $('sh-b'), y = sb.scrollTop; openSheet('plan'); $('sh-b').scrollTop = y; } }
-  else if (d.set) { const [i, j, f] = d.set.split('-'); cur().items[+i].sets[+j][f] = t.value; save(); if ($('ss-sum')) $('ss-sum').innerHTML = sumHtml(cur()); }
+  else if (d.set) { const [i, j, f] = d.set.split('-'); undoFin(); const L = cur().items[+i].sets, old = L[+j][f]; L[+j][f] = t.value;
+    // el peso nuevo pasa a las series siguientes que aún no están hechas y tenían el mismo
+    if (f === 'k') { L.forEach((x, n) => { if (n > +j && !x.d && x.k === old) { x.k = t.value; const c = $(`k-${i}-${n}`); if (c) c.value = t.value; } }); }
+    save(); if ($('ss-sum')) $('ss-sum').innerHTML = sumHtml(cur()); }
   else if (t.id === 'ss-name') { cur().name = t.value; save(); }
   else if (t.id === 'q') { $('qx').hidden = !t.value; st.q = t.value; render(); }
 });
@@ -326,6 +334,8 @@ function backAction() {
   if (st.tab === 'ej' && st.step > 0) return go({step: st.step - 1, fromQ: null});
 }
 let navDepth = 0;
+// el aviso (toast) se coloca encima de la barra de abajo, que crece con el crono en marcha
+if ('ResizeObserver' in window) new ResizeObserver(() => document.documentElement.style.setProperty('--dockH', $('dock').offsetHeight + 'px')).observe($('dock'));
 const navPush = () => { try { history.pushState({v: ++navDepth}, ''); } catch (e) {} };
 addEventListener('popstate', () => { navDepth = Math.max(0, navDepth - 1); backAction(); });
 $('back').onclick = () => { if (navDepth > 0) history.back(); else backAction(); };

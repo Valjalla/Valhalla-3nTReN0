@@ -38,7 +38,7 @@ function viewPlans(v) {
   <div class="seg">${[['', 'Todos'], ['c', 'En circuito'], ['f', 'Fullbody']].map(([k, l]) => pill('pFmt', k, (st.pt || '') === k, l)).join('')}</div>
   ${about.map(x => `<p class="note">${x}</p>`).join('')}</section>
   ${undo && undo.kind === 'ses' ? '<div class="btns"><button class="btn" data-a="undo">Deshacer</button></div>' : ''}
-  <div class="wkh plh" style="margin-bottom:4px"><h3>${list.length} ${list.length === 1 ? 'plan' : 'planes'}</h3></div>
+  <div class="wkh plh" style="margin-bottom:4px"><h3 aria-level="2">${list.length} ${list.length === 1 ? 'plan' : 'planes'}</h3></div>
   <p class="note" style="margin:0 0 12px">Para personas sin lesiones. Si notas dolor articular, para y consulta a un profesional.</p>
   ${list.slice(0, st.pN || PAGE).map(p => { const pend = ses.filter(s => s.planRun === p.id && s.date >= today() && !s.fin).length;
     const S2 = p.ses.map(x => ({x, items: x.items.map(planItem)})), all = S2.flatMap(y => y.items);

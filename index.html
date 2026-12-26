@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Valhalla</title>
 <meta name="claude:search" content="Valhalla: app de entrenamiento con planes predeterminados por material y nivel (principiante, intermedio, avanzado), avisos en el calendario, datos de Salud (pasos, kcal, peso) y más de 270 ejercicios ilustrados, incluido cardio, pilates y entrenos en circuito, que se pueden compartir por WhatsApp o email por vueltas, y más de 700 variantes, elegidos por músculo, material, ejercicio y variante, con vídeo integrado. Permite guardar entrenos para repetirlos y asignarlos en el calendario, con cronómetro de duración y de descansos, y tiene calendario para programar sesiones, registro de series, repeticiones y kilos, recuento de volumen y récords, y seguimiento de la composición corporal (peso, porcentaje de grasa, masa muscular, cintura) con gráfica. Parecido a un diario de gimnasio o cuaderno de entrenamiento.">
-<meta name="app-version" content="83">
+<meta name="app-version" content="84">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3b2c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -59,7 +59,7 @@
 </div>
 <header class="pad"><div class="wrap">
   <div class="top">
-    <button id="back" aria-label="Volver al paso anterior" hidden><span style="font-size:24px;line-height:1">‹</span> Atrás</button>
+    <button id="back" aria-label="Atrás: volver a la pantalla anterior" hidden><span aria-hidden="true" style="font-size:24px;line-height:1">‹</span> Atrás</button>
     <h1 id="title">Elige tu ejercicio</h1>
   </div>
   <div id="ejHead">
@@ -75,10 +75,10 @@
 
 <div id="dock">
   <div id="live" class="pad" hidden><div class="wrap">
-    <button class="lv" id="lv-ses" data-a="goLive">Entreno <b id="lv-clock">0:00</b></button>
-    <span id="lv-rest" hidden>Descanso <b id="lv-rt">0:00</b><button data-a="restAdd" data-n="-15" aria-label="Quitar 15 segundos">−15</button><button data-a="restAdd" data-n="15" aria-label="Añadir 15 segundos">+15</button><button data-a="restSkip">Saltar</button></span>
+    <button class="lv" id="lv-ses" data-a="goLive"><span class="lvt">Entreno</span> <b id="lv-clock">0:00</b></button>
+    <span id="lv-rest" hidden><span class="lvt">Descanso</span> <b id="lv-rt">0:00</b><button data-a="restAdd" data-n="-15" aria-label="Quitar 15 segundos">−15</button><button data-a="restAdd" data-n="15" aria-label="Añadir 15 segundos">+15</button><button data-a="restSkip">Saltar</button></span>
   </div></div>
-  <div id="draft" class="pad"><div class="wrap">
+  <div id="draft" class="pad" role="region" aria-label="Tu rutina"><div class="wrap">
     <p id="count"><b>0</b> ejercicios en tu rutina</p>
     <button class="btn p" data-a="openPlan">Ver rutina</button>
   </div></div>

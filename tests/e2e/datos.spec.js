@@ -28,7 +28,7 @@ async function copiar(page) {
 async function restaurar(page, copia) {
   await page.locator('#bk').fill(JSON.stringify(copia));
   await accion(page, 'bkLoad').click();
-  await expect(page.locator('#toast')).toHaveText('Datos restaurados');
+  await expect(page.locator('#toast')).toContainText('Datos restaurados');
   await abrirCopia(page);
 }
 
@@ -79,7 +79,7 @@ test('Guardar la copia en un archivo y recuperarla desde él', async ({page}) =>
   await page.evaluate(() => { ses = []; save(); render(); });
   expect(await leer(page, clave)).toEqual([]);
   await page.locator('#bk-file').setInputFiles(archivo);
-  await expect(page.locator('#toast')).toHaveText('Datos restaurados');
+  await expect(page.locator('#toast')).toContainText('Datos restaurados');
   expect(await leer(page, clave)).toEqual([sesion]);
   await expect(page.locator('details.det:has(#bk) [data-a="undo"]')).toBeVisible();
 });

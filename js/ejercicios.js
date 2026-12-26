@@ -10,7 +10,7 @@ const inList = (exId, v) => {
 
 function viewEj(v) {
   const vals = [st.m, st.mat ? (st.mat === '*' ? 'Todo' : MAT[st.mat].n) : null, st.ex ? exById(st.ex).name : null, null];
-  $('steps').innerHTML = STEPS.map((s, i) => `<button data-step="${i}" class="${i === st.step ? 'on' : i < st.step ? 'done' : ''}" ${i > st.step ? 'disabled' : ''}>${esc(i < st.step && vals[i] ? vals[i] : (i + 1) + '. ' + s)}</button>`).join('');
+  $('steps').innerHTML = STEPS.map((s, i) => `<button data-step="${i}" ${i === st.step ? 'aria-current="step"' : ''} class="${i === st.step ? 'on' : i < st.step ? 'done' : ''}" ${i > st.step ? 'disabled' : ''}>${esc(i < st.step && vals[i] ? vals[i] : s)}</button>`).join('');
   { const n = $('steps'), on = n.querySelector('.on'); if (on) n.scrollLeft = on.offsetLeft - n.offsetLeft - (n.clientWidth - on.offsetWidth) / 2; } // el paso actual siempre a la vista
   const crBack = !st.q && !st.target && st.crFrom && (st.step === 0 || (st.crFrom === 'car' && st.step === 1 && st.m === 'Cardio'));
   $('back').hidden = st.step === 0 && !st.q && !crBack;
@@ -45,7 +45,7 @@ function viewEj(v) {
     <div class="btns"><button class="btn" data-a="ownNew" data-om="${esc(st.m)}" data-omat="${st.mat === '*' ? '' : st.mat}">+ Crear un ejercicio de ${esc(st.m.toLowerCase())}</button></div>`;
   } else {
     const e = exById(st.ex);
-    v.innerHTML = ban + `${e.img || e.foto ? `<div class="media" data-zoom="${e.id}" role="button" aria-label="${esc(e.name)}: ampliar posición inicial y final" style="background-image:url('${imgSrc(e.id)}')"><span class="tag">Inicio y final del movimiento</span><span class="zh">⤢ Ampliar</span></div>` : ''}
+    v.innerHTML = ban + `${e.img || e.foto ? `<div class="media" data-zoom="${e.id}" role="button" aria-label="Inicio y final del movimiento de ${esc(e.name)}. ⤢ Ampliar" style="background-image:url('${imgSrc(e.id)}')"><span class="tag">Inicio y final del movimiento</span><span class="zh">⤢ Ampliar</span></div>` : ''}
     ${e.own ? `<div class="tpl" style="margin:0 0 12px"><b>Ejercicio propio</b>${e.desc ? `<p class="sub" style="white-space:pre-line;margin:6px 0 0">${esc(e.desc)}</p>` : ''}<div class="btns"><button class="btn" data-a="ownEdit" data-id="${e.id}">Editar ejercicio</button></div></div>` : ''}
     <h2 class="ask">Elige la variante</h2><p class="sub">${esc(e.m)} · ${esc(MAT[e.mat].n)}. ${t ? 'Se añaden a la sesión seleccionada.' : 'Se añaden a tu rutina, que luego programas en el calendario.'}</p>
     ${vlatSeg(e)}${new Set(e.dif).size > 1 ? '<p class="note" style="margin:0 0 6px">Van de más fácil a más difícil.</p>' : ''}<div class="list">${e.vars.map((vr, i) => i).filter(i => !(st.vlat && e.lat[i] && e.lat[i] !== st.vlat && new Set(e.lat).size > 1)).sort((a, b) => e.dif[a] - e.dif[b] || a - b).map((i, k, arr) => { const vr = e.vars[i], on = inList(e.id, vr); if (st.vlat && e.lat[i] && e.lat[i] !== st.vlat && new Set(e.lat).size > 1) return '';

@@ -279,7 +279,7 @@ function genProg(g) {
 }
 // confirmación propia (en vez de confirm()) para borrar
 let askFn = null;
-function ask(msg, ok, fn) { $('ask-t').textContent = msg; $('ask-y').textContent = ok || 'Borrar'; askFn = fn; $('ask').hidden = false; $('ask-y').focus(); }
+function ask(msg, ok, fn) { $('ask-t').textContent = msg; $('ask-y').textContent = ok || 'Borrar'; $('ask-y').className = 'btn ' + (ok === 'Terminar' ? 'p' : 'dl'); askFn = fn; $('ask').hidden = false; $('ask-y').focus(); }
 const CT_HOW = {aer: 'Mantén un ritmo en el que puedas hablar con frases completas. Si te ahogas, baja.', ana: 'Los tramos rápidos, casi a tope (8-9 de 10). En la recuperación, muy suave hasta que puedas volver a apretar.', umb: 'Los bloques a 7 de 10: exigente pero constante, sin acabar fundido. Las pausas, suaves.', fart: 'Empieza suave, aprieta en cada tramo rápido (cuanto más corto, más fuerte) y recupera suave entre medias.', tab: 'Cada tanda de 20 s, a tope. Los 10 s, quieto respirando. Entre vueltas, 1 minuto para recuperar.'};
 function sheetGen() {
   const g = st.gen, S = genSteps(g), N = S.length, step = g.step, key = S[step], prog = g.mode === 'prog';

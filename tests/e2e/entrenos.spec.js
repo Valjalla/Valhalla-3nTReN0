@@ -24,7 +24,7 @@ test('Un entreno guardado muestra sus cifras y se puede empezar, duplicar y borr
   await accion(page, 'tplDel').first().click();
   await page.getByRole('button', {name: 'Borrar entreno', exact: true}).click();
   await expect(page.locator('.tpl')).toHaveCount(1);
-  await accion(page, 'undo').click();
+  await accion(page, 'undo').first().click();
   await expect(page.locator('.tpl')).toHaveCount(2);
   await accion(page, 'tplStart').first().click();
   await expect(page.locator('.seshead')).toBeVisible();

@@ -33,6 +33,12 @@ let undo = null;
   const fix = it => { if (!it || it.m !== 'Cardio' || it.mat !== 'maq') return; const e0 = CMQ().find(e => e.id === it.ex); if (!e0) return; if (!mq) { mq = e0; return; } if (e0.id === mq.id) return; it.ex = mq.id; it.name = mq.name; it.v = mq.vars.includes(it.v) ? it.v : mqVar(it.v, mq); ch++; };
   (s.items || []).forEach(fix); if (mq) (s.wu || []).forEach(w => { if (w.m === 'Cardio' && w.mat === 'maq' && w.ex !== mq.id) { w.ex = mq.id; w.name = mq.name; w.v = mqVar('Ritmo suave', mq); ch++; } }); }); if (ch) save(); }
 
-function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1800); }
+// aviso breve; si la acción que lo provoca se puede deshacer, lleva su botón y dura más
+function toast(t) {
+  const el = $('toast'), des = undo && undo !== toast.u; toast.u = undo;
+  el.innerHTML = `<span>${esc(t)}</span>${des ? '<button data-a="undo">Deshacer</button>' : ''}`;
+  el.classList.toggle('con', !!des); el.classList.add('on');
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on', 'con'), des ? 6000 : Math.max(2200, t.length * 60));
+}
 function go(p) { if (p.tab && p.tab !== 'ej') st.crFrom = null; const fwd = (p.step !== undefined && p.step > (st.step || 0) && (p.tab || st.tab) === 'ej') || (p.open && p.open !== st.open); Object.assign(st, p); if (fwd) navPush(); render(); window.scrollTo({top: 0}); }
 
