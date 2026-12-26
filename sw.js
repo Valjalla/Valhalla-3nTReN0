@@ -1,6 +1,6 @@
 // Guarda la app en el móvil para que funcione sin conexión.
 // Sube el número de CACHE cada vez que cambies algún archivo.
-const CACHE = 'entreno-v82';
+const CACHE = 'entreno-v83';
 // Dos copias de la app pueden vivir en la misma dirección (usuario.github.io): cada una usa y limpia solo su propia caché.
 const SITE = self.registration ? new URL(self.registration.scope).pathname : '/';
 const STORE = CACHE + '@' + SITE;

@@ -1,21 +1,20 @@
 /* ---------- crear ejercicios propios ---------- */
-const OWN_LAT = [['b', 'Bilateral'], ['u', 'Unilateral']];
+const OWN_LAT = [['b', 'Dos lados'], ['u', 'Un lado']];
 function sheetOwn() {
   const f = st.exf, ed = !!f.id, card = f.m === 'Cardio';
   $('sh-t').textContent = ed ? 'Editar ejercicio' : 'Crear ejercicio';
-  $('sh-b').innerHTML = `<p class="sub" style="margin-top:0">Rellena los datos y quedará como uno más: aparece en los filtros y en la búsqueda, y lo puedes añadir a rutinas, sesiones y entrenos compartidos.</p>
-  <div class="form"><label class="l">Nombre del ejercicio *<input class="f" id="of-name" value="${esc(f.name)}" placeholder="Ej.: Remo con mochila"></label>
-  <label class="l">Músculo principal *<select class="f" id="of-m">${MUSCULOS.map(([m]) => `<option ${m === f.m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></label>
-  <label class="l">Material *<select class="f" id="of-mat">${MATERIALES.map(([k, n]) => `<option value="${k}" ${k === f.mat ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label></div>
-  <p class="flabel" style="margin-top:16px">Variantes *</p><p class="note" style="margin:0 0 8px">Cada forma de hacerlo. Indica si es más fácil (regresión) o más difícil (progresión)${card ? '' : ' y si se trabaja un lado cada vez'}.</p>
+  $('sh-b').innerHTML = `<label class="l" style="margin-bottom:12px">Nombre del ejercicio<input class="f" id="of-name" value="${esc(f.name)}" placeholder="Ej.: Remo con mochila"></label>
+  <div class="form two"><label class="l">Músculo principal<select class="f" id="of-m">${MUSCULOS.map(([m]) => `<option ${m === f.m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></label>
+  <label class="l">Material<select class="f" id="of-mat">${MATERIALES.map(([k, n]) => `<option value="${k}" ${k === f.mat ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label></div>
+  <h3 class="spq">Variantes</h3><p class="note" style="margin:0 0 8px">Cada forma de hacerlo. Si solo hay una, déjalo como está.</p>
   <div id="of-vars">${f.vars.map((v, i) => `<div class="ofv"><input class="f" data-ofv="${i}" value="${esc(v.n)}" placeholder="${i ? 'Otra variante' : 'Normal'}" aria-label="Nombre de la variante ${i + 1}">
-    <select class="f" data-ofd="${i}" aria-label="Dificultad">${[[-1, '↓ Regresión'], [0, 'Base'], [1, '↑ Progresión']].map(([k, n]) => `<option value="${k}" ${k === +v.d ? 'selected' : ''}>${n}</option>`).join('')}</select>
+    <select class="f" data-ofd="${i}" aria-label="Dificultad">${[[-1, '↓ Más fácil'], [0, 'Normal'], [1, '↑ Más difícil']].map(([k, n]) => `<option value="${k}" ${k === +v.d ? 'selected' : ''}>${n}</option>`).join('')}</select>
     ${card ? '' : `<select class="f" data-ofl="${i}" aria-label="Lateralidad">${OWN_LAT.map(([k, n]) => `<option value="${k}" ${k === v.l ? 'selected' : ''}>${n}</option>`).join('')}</select>`}
     <button class="mini" data-a="ofDel" data-i="${i}" aria-label="Quitar variante" ${f.vars.length > 1 ? '' : 'disabled'}>✕</button></div>`).join('')}</div>
   <div class="btns"><button class="btn" data-a="ofAdd">+ Añadir variante</button></div>
-  <label class="l" style="margin-top:12px">Técnica y consejos (opcional)<textarea class="f" id="of-desc" placeholder="Posición inicial, cómo se hace, errores a evitar…">${esc(f.desc)}</textarea></label>
-  <p class="flabel" style="margin-top:16px">Fotos (opcional)</p><p class="note" style="margin:0 0 8px">Una de la posición inicial y otra de la final, como en el resto de ejercicios. Puedes hacerlas con la cámara.</p>
+  <h3 class="spq">Fotos <small>(opcional)</small></h3><p class="note" style="margin:0 0 8px">Una al empezar el movimiento y otra al acabarlo.</p>
   <div class="ofph">${['ini', 'fin'].map((k, j) => `<label class="ofp">${f['p' + k] ? `<span style="background-image:url('${f['p' + k]}')"></span>` : `<span class="e">＋</span>`}<b>${j ? '2 · Final' : '1 · Inicio'}</b><input type="file" accept="image/*" data-ofp="${k}" hidden></label>`).join('')}</div>
+  <label class="l" style="margin-top:12px">Técnica y consejos (opcional)<textarea class="f" id="of-desc" placeholder="Posición inicial, cómo se hace, errores a evitar…">${esc(f.desc)}</textarea></label>
   <label class="l" style="margin-top:12px">Vídeo de YouTube (opcional)<input class="f" id="of-vid" inputmode="url" value="${esc(f.vid)}" placeholder="https://youtu.be/…"></label>`;
   $('sh-f').innerHTML = `${ed ? '<button class="btn dl" data-a="ownDel">Borrar</button>' : ''}<button class="btn" data-a="closeSheet">Cancelar</button><button class="btn p" data-a="ownSave">${ed ? 'Guardar cambios' : 'Crear ejercicio'}</button>`;
 }
@@ -64,7 +63,7 @@ function sheetShare() {
   const t = tpls.find(x => x.id === st.shareId); if (!t) return closeSheet();
   const msg = shareMsg(t);
   $('sh-t').textContent = 'Compartir entreno';
-  $('sh-b').innerHTML = `<p class="sub"><b>${esc(t.name)}</b> · ${t.items.length} ejercicios. Quien lo reciba solo tiene que abrir el enlace para importarlo en su Valhalla.</p>
+  $('sh-b').innerHTML = `<p class="sub"><b>${esc(t.name)}</b> · ${nEj(t)}. Quien lo reciba solo tiene que abrir el enlace para importarlo en su Valhalla.</p>
   <div class="share-list">${navigator.share ? '<button class="btn p" data-a="shNative">Compartir…</button>' : ''}
   <a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a>
   <a class="btn" href="mailto:?subject=${encodeURIComponent('Entreno de Valhalla: ' + t.name)}&body=${encodeURIComponent(msg)}">Email</a>

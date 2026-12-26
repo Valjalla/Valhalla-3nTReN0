@@ -13,7 +13,9 @@ const sesion = {
 const iniciales = {[clave]: JSON.stringify([sesion])};
 
 async function abrirCopia(page) {
-  await page.getByText('Copia de seguridad', {exact: true}).click();
+  const bloque = page.locator('details.det:has(#bk)');
+  if (!await bloque.evaluate(d => d.open)) await page.getByText('Copia de seguridad', {exact: true}).click();
+  await page.locator('.bkt > summary').click();
   await expect(page.locator('#bk')).toBeVisible();
 }
 
@@ -66,6 +68,22 @@ test('Copiar, sustituir y restaurar recupera los datos incluso tras recargar', a
   expect(await copiar(page)).toEqual(original);
 });
 
+test('Guardar la copia en un archivo y recuperarla desde él', async ({page}) => {
+  await abrir(page, iniciales);
+  await pestana(page, 'prog');
+  await page.getByText('Copia de seguridad', {exact: true}).click();
+  const [descarga] = await Promise.all([page.waitForEvent('download'), accion(page, 'bkFile').click()]);
+  expect(descarga.suggestedFilename()).toMatch(/^valhalla-\d{4}-\d\d-\d\d\.json$/);
+  const archivo = await descarga.path();
+  await expect(page.locator('#view')).toContainText('Última copia');
+  await page.evaluate(() => { ses = []; save(); render(); });
+  expect(await leer(page, clave)).toEqual([]);
+  await page.locator('#bk-file').setInputFiles(archivo);
+  await expect(page.locator('#toast')).toHaveText('Datos restaurados');
+  expect(await leer(page, clave)).toEqual([sesion]);
+  await expect(page.locator('details.det:has(#bk) [data-a="undo"]')).toBeVisible();
+});
+
 for (const [caso, texto] of [
   ['JSON roto', '{"app":"entreno",'],
   ['ses no es una lista', JSON.stringify({app: 'entreno', ses: {}})],
@@ -80,7 +98,7 @@ for (const [caso, texto] of [
     const antes = await almacen();
     await page.locator('#bk').fill(texto);
     await accion(page, 'bkLoad').click();
-    await expect(page.locator('#toast')).toHaveText('El texto no es una copia válida');
+    await expect(page.locator('#toast')).toHaveText('No es una copia válida. Tus datos siguen igual');
     expect(await almacen()).toEqual(antes);
     expect(await copiar(page)).toEqual(original);
   });
@@ -99,7 +117,7 @@ for (const [caso, cambios] of [
     const original = await copiar(page);
     await restaurar(page, {...original, ...cambios});
     expect(await copiar(page)).toMatchObject(cambios);
-    await page.locator('details:has(#bk) [data-a="undo"]').click();
+    await page.locator('details.det:has(#bk) [data-a="undo"]').click();
     await expect(page.locator('#toast')).toHaveText('Deshecho');
     await abrirCopia(page);
     expect(await copiar(page)).toEqual(original);

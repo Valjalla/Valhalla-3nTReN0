@@ -34,14 +34,14 @@ const srcItems = () => { const t = st.src && tpls.find(x => x.id === st.src); re
 const srcConf = () => { const t = st.src && tpls.find(x => x.id === st.src); return t ? t : cfg.pm; };
 function sheetSched() {
   const t = st.src && tpls.find(x => x.id === st.src);
-  $('sh-t').textContent = t ? 'Programar ' + t.name : 'Programar rutina';
+  $('sh-t').textContent = 'Programar';
   $('sh-b').innerHTML = `<div class="form">
     <label class="l">Nombre de la sesión<input class="f" id="sc-name" value="${esc(t ? t.name : (st.planName || 'Entrenamiento'))}"></label>
     <label class="l">Primer día<input class="f" id="sc-date" type="date" value="${esc(st.day || today())}"></label>
   </div>
   <label class="chkl" style="margin-top:12px"><input type="checkbox" id="sc-rep"> Repetir cada semana</label>
   <label class="l">Durante cuántas semanas<input class="f" id="sc-weeks" inputmode="numeric" value="4" style="max-width:160px"></label>
-  <p class="sub" style="margin-top:12px">${srcItems().length} ejercicios. Cada uno se crea con las series indicadas en la rutina (3 si no pusiste nada), con sus reps y kilos como objetivo.</p>`;
+  <p class="sub" style="margin-top:12px">${nEj({items: srcItems()})}, con las series, reps y kilos que hayas puesto (3 series si lo dejaste vacío).</p>`;
   $('sh-f').innerHTML = `${t ? '<button class="btn" data-a="closeSheet">Cancelar</button>' : '<button class="btn" data-a="openPlan">Volver</button>'}<button class="btn p" data-a="schedule">Programar</button>`;
 }
 

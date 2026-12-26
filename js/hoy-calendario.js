@@ -37,7 +37,7 @@ function viewHoy(v) {
   <h3>Últimos entrenos</h3>
   ${last3.length ? `<div class="list">${last3.map(x => { const r = sesSummary(x), du = elapsed(x), bits = [[r.sets, r.sets === 1 ? 'serie' : 'series']]; if (r.vol) bits.push([fmt(r.vol), 'kg']); if (r.cmin) bits.push([fmt(r.cmin), 'min de cardio']); if (r.bw && !r.vol) bits.push([fmt(r.bw), 'kg con tu peso']); if (du > 60) bits.push([Math.round(du / 60), 'min']);
     return `<button class="row lw" data-a="hoyGo" data-id="${x.id}"><span class="t"><b>${esc(x.name)}</b><span>${esc(nice(x.date, {weekday: 'long', day: 'numeric', month: 'short'}))}</span><span class="lws">${bits.map(([n, u]) => `<span><strong>${n}</strong> ${u}</span>`).join('')}</span></span><span class="go">›</span></button>`; }).join('')}</div>` : '<p class="empty">Cuando termines un entreno, aquí verás su resumen.</p>'}` : ''}
-  ${next && todayS.length ? `<h3>Próximo</h3><div class="list"><button class="row" data-a="hoyGo" data-id="${next.id}"><span class="t"><b>${esc(next.name)}</b><span>${esc(nice(next.date, {weekday: 'long', day: 'numeric', month: 'short'}))} · ${next.items.length} ejercicios</span></span><span class="go">›</span></button></div>` : ''}
+  ${next && todayS.length ? `<h3>Próximo</h3><div class="list"><button class="row" data-a="hoyGo" data-id="${next.id}"><span class="t"><b>${esc(next.name)}</b><span>${esc(nice(next.date, {weekday: 'long', day: 'numeric', month: 'short'}))} · ${nEj(next)}</span></span><span class="go">›</span></button></div>` : ''}
   <h3>Cuerpo</h3>
   <div class="list"><button class="row" data-a="goBody"><span class="t"><b>${lb ? fmt(num(lb.peso), 1) + ' kg' : 'Sin mediciones'}</b><span>${lb ? 'Última medición: ' + esc(nice(lb.date, {day: 'numeric', month: 'short'})) : 'Apunta tu peso para ver tu evolución'}</span></span><span class="go">›</span></button></div>`;
 }
@@ -46,6 +46,7 @@ function viewHoy(v) {
 const setsDone = s => s.items.reduce((a, it) => a + it.sets.filter(x => x.d).length, 0);
 const setsAll = s => s.items.reduce((a, it) => a + it.sets.length, 0);
 
+const nEj = s => s.items.length + (s.items.length === 1 ? ' ejercicio' : ' ejercicios');
 function viewCal(v) {
   $('title').textContent = 'Calendario';
   if (st.open) return viewSes(v);
@@ -53,25 +54,29 @@ function viewCal(v) {
   const [y, m] = st.month.split('-').map(Number);
   const first = new Date(y, m - 1, 1), start = new Date(y, m - 1, 1 - (first.getDay() + 6) % 7);
   const cells = [];
-  for (let i = 0; i < 42; i++) { const d = new Date(start); d.setDate(start.getDate() + i); cells.push(ymd(d)); }
+  const dias = Math.ceil(((first.getDay() + 6) % 7 + new Date(y, m, 0).getDate()) / 7) * 7;
+  for (let i = 0; i < dias; i++) { const d = new Date(start); d.setDate(start.getDate() + i); cells.push(ymd(d)); }
   const byDay = {}; ses.forEach(s => (byDay[s.date] = byDay[s.date] || []).push(s));
-  const dayS = (byDay[st.day] || []);
-  v.innerHTML = `<div class="mhead"><button class="mini" data-a="mPrev" aria-label="Mes anterior">‹</button><h2>${esc(first.toLocaleDateString('es-ES', {month: 'long'}) + ' ' + y)}</h2><button class="btn" data-a="mToday">Hoy</button><button class="mini" data-a="mNext" aria-label="Mes siguiente">›</button></div>
+  const dayS = (byDay[st.day] || []), full = s => !!s.fin || (setsAll(s) > 0 && setsDone(s) === setsAll(s));
+  const mes = ses.filter(s => s.date.slice(0, 7) === st.month), hechas = mes.filter(full).length;
+  v.innerHTML = `<section class="wk calw"><div class="mhead"><button class="mini" data-a="mPrev" aria-label="Mes anterior">‹</button><h2>${esc(first.toLocaleDateString('es-ES', {month: 'long'}) + ' ' + y)}</h2><button class="btn" data-a="mToday">Hoy</button><button class="mini" data-a="mNext" aria-label="Mes siguiente">›</button></div>
   <div class="cal">${['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(d => `<div class="wd">${d}</div>`).join('')}
   ${cells.map(c => { const list = byDay[c] || [];
-    return `<button data-day="${c}" class="${c.slice(0, 7) !== st.month ? 'out' : ''} ${c === today() ? 'today' : ''} ${c === st.day ? 'sel' : ''}" aria-label="${esc(nice(c, {weekday: 'long', day: 'numeric', month: 'long'}))}${list.length ? ', ' + list.length + ' sesiones' : ''}">${parse(c).getDate()}<span class="dots">${list.map(s => `<i class="${setsAll(s) && setsDone(s) === setsAll(s) ? 'd' : ''}"></i>`).join('')}</span></button>`; }).join('')}</div>
-  <h3>${esc(nice(st.day, {weekday: 'long', day: 'numeric', month: 'long'}))}</h3>
-  ${dayS.length ? `<div class="list">${dayS.map(s => `<button class="row" data-open="${s.id}"><span class="t"><b>${esc(s.name)}</b><span>${s.items.length} ejercicios · ${setsDone(s)}/${setsAll(s)} series hechas</span></span><span class="go">›</span></button>`).join('')}</div>` : '<p class="empty">Sin sesiones este día.</p>'}
-  <div class="btns">${tpls.length ? '<button class="btn p" data-a="assignTpl">Asignar un entreno</button>' : ''}${dayS.length ? '<button class="btn" data-a="icsDay">Aviso de este día</button>' : ''}<button class="btn ${tpls.length ? '' : 'p'}" data-a="newSes">Nueva sesión vacía</button>${plan.length ? `<button class="btn" data-a="schedHere">Programar mi rutina aquí (${plan.length})</button>` : ''}${undo && undo.kind === 'ses' ? '<button class="btn p" data-a="undo">Deshacer borrado</button>' : ''}</div>
+    const cls = list.length ? (list.every(full) ? 'done' : 'plan') : '';
+    return `<button data-day="${c}" class="${cls} ${c.slice(0, 7) !== st.month ? 'out' : ''} ${c === today() ? 'today' : ''} ${c === st.day ? 'sel' : ''}" aria-pressed="${c === st.day}" aria-label="${esc(nice(c, {weekday: 'long', day: 'numeric', month: 'long'}))}${list.length ? ', ' + list.length + (list.length === 1 ? ' sesión' : ' sesiones') + (cls === 'done' ? ', hecho' : '') : ''}"><b>${parse(c).getDate()}</b><span class="dots">${cls === 'done' && list.length === 1 ? '✓' : list.map(() => '<i></i>').join('')}</span></button>`; }).join('')}</div>
+  <p class="note calr">${mes.length ? `Este mes: <b>${hechas}</b> de ${mes.length} ${mes.length === 1 ? 'sesión hecha' : 'sesiones hechas'}` : 'Sin sesiones este mes'}</p></section>
+  <h3 class="cap">${esc(nice(st.day, {weekday: 'long', day: 'numeric', month: 'long'}))}</h3>
+  ${dayS.length ? `<div class="list">${dayS.map(s => `<button class="row" data-open="${s.id}"><span class="t"><b>${esc(s.name)}</b><span>${full(s) ? '<strong class="okt">✓ Hecho</strong> · ' : ''}${nEj(s)} · ${setsDone(s)} de ${setsAll(s)} series</span></span><span class="go">›</span></button>`).join('')}</div>` : '<p class="empty" style="padding:0 0 8px">Día libre. Puedes añadir un entreno.</p>'}
+  <div class="btns cbt">${undo && undo.kind === 'ses' ? '<button class="btn p" data-a="undo">Deshacer borrado</button>' : ''}${tpls.length ? '<button class="btn p" data-a="assignTpl">＋ Añadir uno de mis entrenos</button>' : ''}${plan.length ? `<button class="btn" data-a="schedHere">Programar mi rutina aquí (${plan.length})</button>` : ''}<button class="btn ${tpls.length ? '' : 'p'}" data-a="newSes">＋ Sesión vacía</button>${dayS.length ? '<button class="btn" data-a="icsDay">Crear aviso</button>' : ''}</div>
   ${upcoming()}
-  ${ses.some(s => s.date >= today()) ? '<div class="btns"><button class="btn dl" data-a="bulkOpen">Borrar varias sesiones…</button></div>' : ''}
   <details class="det"><summary>Avisos en el iPhone</summary>
   <p class="sub">Los avisos se crean en el Calendario del iPhone, que te manda la notificación a la hora indicada los días con entreno, aunque esta app esté cerrada.</p>
   <div class="form"><label class="l">Hora del entreno<input class="f" type="time" id="al-time" value="${esc(cfg.al.time)}"></label>
     <label class="l">Avisar<select class="f" id="al-before">${[[0, 'A esa hora'], [10, '10 min antes'], [15, '15 min antes'], [30, '30 min antes'], [60, '1 hora antes'], [120, '2 horas antes']].map(([n, l]) => `<option value="${n}" ${n === +cfg.al.before ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
   <div class="btns"><button class="btn p" data-a="icsAll">Añadir avisos de las próximas sesiones</button></div>
   <div id="ics-out"></div>
-  <p class="note">Cada sesión usa su propia hora si se la pones al abrirla. Si cambias o añades sesiones, vuelve a pulsar el botón: el iPhone actualiza los avisos que ya tenía.</p></details>`;
+  <p class="note">Cada sesión usa su propia hora si se la pones al abrirla. Si cambias o añades sesiones, vuelve a pulsar el botón: el iPhone actualiza los avisos que ya tenía.</p></details>
+  ${ses.some(s => s.date >= today()) ? '<button class="linkb" data-a="bulkOpen">Borrar varias sesiones…</button>' : ''}`;
 }
 
 /* ---------- avisos (.ics para el Calendario del iPhone) ---------- */
@@ -97,8 +102,8 @@ function offerIcs(list) {
 }
 
 function upcoming() {
-  const t = today(), next = ses.filter(s => s.date >= t && setsDone(s) < setsAll(s)).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
+  const t = today(), next = ses.filter(s => s.date > t && s.date !== st.day && setsDone(s) < setsAll(s)).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
   if (!next.length) return '';
-  return `<h3>Próximas sesiones</h3><div class="list">${next.map(s => `<button class="row" data-open="${s.id}"><span class="t"><b>${esc(s.name)}</b><span>${esc(nice(s.date))} · ${s.items.length} ejercicios</span></span><span class="go">›</span></button>`).join('')}</div>`;
+  return `<h3>Próximas sesiones</h3><div class="list">${next.map(s => `<button class="row" data-open="${s.id}"><span class="t"><b>${esc(s.name)}</b><span>${esc(nice(s.date))} · ${nEj(s)}</span></span><span class="go">›</span></button>`).join('')}</div>`;
 }
 

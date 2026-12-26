@@ -32,7 +32,7 @@ test('Guardar una rutina, entrenar hoy y consultar las series tras recargar', as
     items: [{ex: '0-0', v: 'Plano', sets: [{d: true}, {d: true}, {d: true}]}],
   });
   await pestana(page, 'prog');
-  const marca = page.getByRole('row').filter({hasText: 'Press banca'});
+  const marca = page.locator('.rec').filter({hasText: 'Press banca'});
   await expect(marca).toContainText('Plano');
-  await expect(marca.getByRole('cell').last()).toHaveText('3');
+  await expect(marca).toContainText('3 series');
 });

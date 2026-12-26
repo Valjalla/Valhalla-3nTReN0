@@ -8,6 +8,11 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v83
+- Ejercicios con imagen por músculo, calendario con los días hechos marcados, progreso con gráfica de kilos por semana y cuerpo con el peso destacado.
+- Copia de seguridad en un archivo, con la fecha de la última, y formulario más corto para crear ejercicios.
+- El Atajo de Salud indica la dirección de la app desde la que lo lees.
+
 ### v82
 - Mi rutina, entreno a medida y actividad deportiva rediseñados: cada ejercicio en su tarjeta con series, reps y kilos en grande, y los deportes con su icono.
 

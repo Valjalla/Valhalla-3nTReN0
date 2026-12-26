@@ -17,11 +17,25 @@ function render() {
 }
 function sheetPick() {
   $('sh-t').textContent = 'Asignar entreno';
-  $('sh-b').innerHTML = `<p class="sub">Elige el entreno para el ${esc(nice(st.day, {weekday: 'long', day: 'numeric', month: 'long'}))}. En el siguiente paso puedes repetirlo cada semana.</p><div class="list">${tpls.map(t => `<button class="row" data-a="pickTpl" data-id="${t.id}"><span class="t"><b>${esc(t.name)}</b><span>${t.items.length} ejercicios · ${esc([...new Set(t.items.map(p => p.m))].join(', '))}</span></span><span class="go">›</span></button>`).join('')}</div>`;
+  $('sh-b').innerHTML = `<p class="sub">Elige el entreno para el ${esc(nice(st.day, {weekday: 'long', day: 'numeric', month: 'long'}))}. En el siguiente paso puedes repetirlo cada semana.</p><div class="list">${tpls.map(t => `<button class="row" data-a="pickTpl" data-id="${t.id}"><span class="t"><b>${esc(t.name)}</b><span>${nEj(t)} · ${esc([...new Set(t.items.map(p => p.m))].join(', '))}</span></span><span class="go">›</span></button>`).join('')}</div>`;
   $('sh-f').innerHTML = '<button class="btn" data-a="closeSheet">Cancelar</button>';
 }
 function openSheet(kind) { st.sheet = kind; ({swap: sheetSwap, bulk: sheetBulk, sched: sheetSched, pick: sheetPick, pplan: sheetPlanSched, share: sheetShare, imp: sheetImp, cust: sheetCust, sport: sheetSport, impText: sheetImpText, gen: sheetGen, own: sheetOwn, ownl: sheetOwnList}[kind] || sheetPlan)(); $('sheet').hidden = false; }
 
+// copia de seguridad: texto, fecha de la última y restauración
+const bkText = () => JSON.stringify({app: 'entreno', v: 5, plan, ses, body, tpls, vids, cfg, own});
+const bkMark = () => { try { LS.setItem('entreno.copia', today()); } catch (e) {} };
+function bkRestore(txt) {
+  // primero se comprueba toda la copia; si algo no cuadra, no se toca ningún dato
+  let o; try { o = bkCheck(JSON.parse(txt)); } catch (e) { o = null; }
+  if (!o) return toast('No es una copia válida. Tus datos siguen igual');
+  undo = {kind: 'bk', data: JSON.stringify({plan, ses, body, tpls, vids, cfg, own})};
+  plan = o.plan; ses = o.ses; body = o.body; tpls = o.tpls; vids = o.vids;
+  if (o.cfg) { cfg = cfgFix(o.cfg); saveT(); }
+  o.own.forEach(x => { if (!own.some(y => y.id === x.id)) { own.push(x); EX.push(ownEx(x)); } });
+  if (o.own.length) saveOwn();
+  save(); render(); toast('Datos restaurados');
+}
 const A = {
   openPlan: () => { st.src = null; openSheet('plan'); }, closeSheet, schedForm: () => { st.src = null; openSheet('sched'); }, schedule,
   schedHere: () => { st.src = null; openSheet('sched'); },
@@ -242,18 +256,14 @@ const A = {
     save(); render(); toast(old ? 'Medición del día actualizada' : 'Medición guardada');
   },
   bodyDel: d => ask('¿Borrar esta medición?', 'Borrar', () => { undo = {kind: 'body', data: JSON.stringify(body)}; body = body.filter(x => x.id !== d.id); save(); render(); }),
-  bkCopy: async () => { const t = JSON.stringify({app: 'entreno', v: 5, plan, ses, body, tpls, vids, cfg, own}); $('bk').value = t; try { await navigator.clipboard.writeText(t); toast('Copiado. Pégalo en Notas para guardarlo'); } catch (e) { $('bk').select(); toast('Selecciona el texto y cópialo'); } },
-  bkLoad: () => {
-    // primero se comprueba toda la copia; si algo no cuadra, no se toca ningún dato
-    let o; try { o = bkCheck(JSON.parse($('bk').value)); } catch (e) { o = null; }
-    if (!o) return toast('El texto no es una copia válida');
-    undo = {kind: 'bk', data: JSON.stringify({plan, ses, body, tpls, vids, cfg, own})};
-    plan = o.plan; ses = o.ses; body = o.body; tpls = o.tpls; vids = o.vids;
-    if (o.cfg) { cfg = cfgFix(o.cfg); saveT(); }
-    o.own.forEach(x => { if (!own.some(y => y.id === x.id)) { own.push(x); EX.push(ownEx(x)); } });
-    if (o.own.length) saveOwn();
-    save(); render(); toast('Datos restaurados');
-  }
+  bkFile: async () => {
+    const f = new File([bkText()], `valhalla-${today()}.json`, {type: 'application/json'});
+    try { if (navigator.canShare && navigator.canShare({files: [f]})) await navigator.share({files: [f]}); else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); } }
+    catch (e) { if (e.name !== 'AbortError') toast('No se pudo guardar. Prueba con el texto'); return; }
+    bkMark(); render(); toast('Copia guardada');
+  },
+  bkCopy: async () => { const t = bkText(); $('bk').value = t; try { await navigator.clipboard.writeText(t); bkMark(); toast('Copiado. Pégalo en Notas para guardarlo'); } catch (e) { $('bk').select(); toast('Selecciona el texto y cópialo'); } },
+  bkLoad: () => bkRestore($('bk').value)
 };
 
 const SLOW = new Set(['pDisc', 'pFilt', 'pLvl', 'pFmt', 'tplTab']);
@@ -288,6 +298,7 @@ document.addEventListener('input', ev => {
   else if (t.id === 'q') { $('qx').hidden = !t.value; st.q = t.value; render(); }
 });
 document.addEventListener('change', ev => {
+  if (ev.target.id === 'bk-file' && ev.target.files[0]) { ev.target.files[0].text().then(bkRestore, () => toast('No se pudo leer el archivo')); ev.target.value = ''; return; }
   if (st.sheet === 'bulk' && ev.target.closest('#sh-b')) { bulkCount(); return; }
   if (ev.target.dataset && ev.target.dataset.ofp && ev.target.files[0]) { const k = ev.target.dataset.ofp; ofRead(); ofSmall(ev.target.files[0]).then(u => { if (u) { st.exf['p' + k] = u; sheetOwn(); } else toast('No se pudo leer la foto'); }); return; }
   if (ev.target.id === 'gen-wu') { st.gen.wu = ev.target.checked; return; }

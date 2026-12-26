@@ -381,3 +381,35 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .spg{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}.spg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid var(--line);background:var(--card);border-radius:16px;min-height:84px;padding:8px 2px;text-align:center}
 .spg i{font-style:normal;font-size:28px;line-height:1.1}.spg b{font-size:13px;line-height:1.2;font-weight:600}.spg .on{background:var(--acc);border-color:var(--acc);color:#fff}
 .gnums.sp{grid-template-columns:repeat(4,1fr)}.gnums.sp b{font-size:24px}
+
+/* Ejercicios: músculos con imagen, variantes con un botón pequeño */
+#q::-webkit-search-cancel-button{display:none}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mus{display:flex;flex-direction:column;border:1px solid var(--line);background:var(--card);border-radius:18px;overflow:hidden;padding:0;text-align:left}
+.mus i{display:block;width:100%;aspect-ratio:16/9;background:#fff no-repeat 0 30%/200% auto}.mus>span{padding:10px 14px 12px}.mus b{display:block;font-size:18px;font-weight:700;line-height:1.2}.mus span span{font-size:14px;color:var(--mut)}
+.mus:active{transform:scale(.97)}
+.mats{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.mats .opt{border-radius:16px}
+.wkh .ask{margin:0}
+.var{border-radius:16px;padding:12px 12px 12px 16px}.var.sel{border-color:var(--acct);background:color-mix(in srgb,var(--acct) 10%,var(--card))}.var .btn{flex:none;width:48px;height:48px;padding:0;border-radius:50%;font-size:20px}
+/* Calendario */
+.calw{margin-top:0}.cal button{border-color:transparent;background:none;border-radius:12px;justify-content:center;gap:2px}.cal button b{font-weight:600;font-size:17px;line-height:1.1}
+.cal .plan{background:color-mix(in srgb,var(--acct) 14%,transparent)}.cal .done{background:var(--acc);color:#fff}
+.dots{min-height:10px;font-size:11px;line-height:10px}.cal .plan .dots i{background:var(--acct)}.cal .done .dots i{background:#fff}
+.cal button.today{border:2px solid var(--acct)}.cal button.sel{border-color:transparent;background:none;color:inherit;outline:3px solid var(--ink);outline-offset:-1px}.cal button.sel.plan{background:color-mix(in srgb,var(--acct) 14%,transparent)}.cal button.sel.done{background:var(--acc);color:#fff}.cal button.sel.plan .dots i{background:var(--acct)}
+.calr{margin:12px 0 0}.calr b{color:var(--acct)}.cap::first-letter{text-transform:uppercase}.okt{color:var(--acct);font-weight:600}
+.cbt .btn{flex:1 1 40%}.cbt .btn.p{flex:1 1 100%;min-height:52px}
+/* Progreso y cuerpo */
+.rng{display:grid;grid-template-columns:repeat(4,1fr)}.rng button{padding:0;min-height:44px}
+.phero{display:flex;gap:16px;background:linear-gradient(135deg,#0b3b2c,#0f6b48);color:#fff;border-radius:18px;padding:18px 16px;margin:0 0 10px}.phero>div{flex:1}.phero b{display:block;font-family:"Inter Tight",sans-serif;font-size:34px;line-height:1.05}.phero span{font-size:15px;color:rgba(255,255,255,.88)}.phero em{font-style:normal;font-weight:600;color:#fff}
+.kpis.k2 .kpi b{font-size:26px}.kpi{border:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:end;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:14px 10px 10px}
+.cols>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0}.cols i{display:block;width:100%;border-radius:6px;background:color-mix(in srgb,var(--acct) 45%,var(--card))}.cols .now i{background:var(--acct)}
+.cols small{font-size:12px;font-weight:600;white-space:nowrap}.cols span{font-size:11px;line-height:1.15;color:var(--mut);text-align:center}.cols .now span{color:var(--acct);font-weight:700}
+.rec .rk{text-align:right;flex:none}.rec .rk b{display:block;font-family:"Inter Tight",sans-serif;font-size:22px;line-height:1.1}.rec .rk small{color:var(--mut);font-size:13px}
+.nmed>summary{color:var(--acct);font-size:18px}
+.mats{margin-top:12px}.calw .mhead h2{font-size:19px;white-space:normal}.cols span{min-height:2.3em}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.bkl{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative;text-align:center}.bkl:focus-within{outline:3px solid var(--acct);outline-offset:2px}
+.bkt>summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--acct);cursor:pointer}
+.form.two{grid-template-columns:1fr 1fr}.spq small{font-size:14px;font-weight:400;color:var(--mut)}
+.kpi em.up,.kpi em.down{color:var(--acct)}
+@media (min-width:700px){.cal button{aspect-ratio:auto;height:60px}}

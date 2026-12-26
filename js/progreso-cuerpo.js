@@ -6,13 +6,18 @@ function doneSets(from) {
   return out;
 }
 
-const bkHtml = () => `<details class="det"><summary>Copia de seguridad</summary>
-  <p class="sub">Tus datos se guardan solo en este móvil. Copia el texto y guárdalo en Notas para no perderlo, o pégalo aquí para recuperarlo.</p>
-  <textarea class="f" id="bk" aria-label="Datos de la copia de seguridad" placeholder="Pega aquí una copia para restaurarla"></textarea>
-  <div class="btns"><button class="btn p" data-a="bkCopy">Copiar mis datos</button><button class="btn" data-a="bkLoad">Restaurar desde el texto</button>${undo && undo.kind === 'bk' ? '<button class="btn" data-a="undo">Deshacer restauración</button>' : ''}</div></details>`;
+const bkHtml = () => { const f = LS.getItem('entreno.copia'), des = undo && undo.kind === 'bk'; return `<h3>Tus datos</h3><details class="det" ${des ? 'open' : ''}><summary>Copia de seguridad</summary>
+  <p class="sub">Tus datos se guardan solo en este móvil. Haz una copia de vez en cuando para no perderlos.</p>
+  <p class="note"><b>${f ? 'Última copia: ' + esc(nice(f, {day: 'numeric', month: 'long', year: 'numeric'})) : 'Aún no has hecho ninguna copia aquí.'}</b></p>
+  <div class="btns cbt"><button class="btn p" data-a="bkFile">Guardar una copia</button><label class="btn bkl">Recuperar una copia<input type="file" accept=".json,application/json,text/plain" id="bk-file" class="vh"></label>${des ? '<button class="btn" data-a="undo">Deshacer restauración</button>' : ''}</div>
+  <p class="note">En el iPhone, elige «Guardar en Archivos» y tendrás la copia en iCloud.</p>
+  <details class="bkt"><summary>Hacerlo con texto, para Notas</summary>
+  <textarea class="f" id="bk" aria-label="Datos de la copia de seguridad" placeholder="Pega aquí una copia para recuperarla"></textarea>
+  <div class="btns"><button class="btn" data-a="bkCopy">Copiar mis datos</button><button class="btn" data-a="bkLoad">Recuperar desde el texto</button></div></details></details>`; };
+const pvTabs = () => `<div class="seg main">${[['train', 'Entrenamiento'], ['body', 'Cuerpo']].map(([n, l]) => { const on = (st.pv === 'body') === (n === 'body'); return `<button data-a="pv" data-n="${n}" class="${on ? 'on' : ''}" aria-pressed="${on}">${l}</button>`; }).join('')}</div>`;
 function viewProg(v) {
   $('title').textContent = 'Progreso'; $('back').hidden = true;
-  if (!ses.some(s => s.items.some(it => it.sets.some(x => x.d)))) { v.innerHTML = `<div class="seg main"><button data-a="pv" data-n="train" class="${st.pv !== 'body' ? 'on' : ''}">Entrenamiento</button><button data-a="pv" data-n="body" class="${st.pv === 'body' ? 'on' : ''}">Cuerpo</button></div><div class="hero rest" style="margin-top:14px"><span class="kick">Progreso</span><h2>Aún no hay series hechas</h2><div class="note">Cuando marques series como hechas en un entreno verás aquí sesiones, kilos levantados, series por músculo y tus mejores marcas.</div><div class="btns"><button class="btn" data-a="goTab" data-n="hoy">Ir a Hoy</button></div></div>${bkHtml()}`; return; }
+  if (!ses.some(s => s.items.some(it => it.sets.some(x => x.d)))) { v.innerHTML = `${pvTabs()}<div class="hero rest" style="margin-top:14px"><span class="kick">Progreso</span><h2>Aún no hay series hechas</h2><div class="note">Cuando marques series como hechas en un entreno verás aquí sesiones, kilos levantados, series por músculo y tus mejores marcas.</div><div class="btns"><button class="btn" data-a="goTab" data-n="hoy">Ir a Hoy</button></div></div>${bkHtml()}`; return; }
   const from = st.range ? addDays(today(), -(st.range - 1)) : null;
   const all = doneSets(from), d = all.filter(x => !isC(x.it)), dc = all.filter(x => isC(x.it));
   const sessions = new Set(all.map(x => x.sid)).size, reps = d.reduce((a, x) => a + x.r, 0), vol = d.reduce((a, x) => a + x.r * x.k, 0), bwv = d.reduce((a, x) => a + bwKg(x.it, x.r, x.k, bwAt(x.date)), 0), bwAny = d.some(x => bwPct(x.it));
@@ -26,17 +31,19 @@ function viewProg(v) {
   const mList = Object.entries(byM).sort((a, b) => b[1] - a[1]), mMax = Math.max(1, ...mList.map(x => x[1]));
   const rec = {}; doneSets(null).filter(x => !isC(x.it)).forEach(x => { const k = x.it.name + ' · ' + x.it.v; const r = rec[k] = rec[k] || {name: x.it.name, v: x.it.v, kg: -1, date: '', reps: 0, sets: 0};
     r.sets++; if (x.k > r.kg || (x.k === r.kg && x.r > r.reps)) { r.kg = x.k; r.reps = x.r; r.date = x.date; } });
-  const recs = Object.values(rec).sort((a, b) => a.name.localeCompare(b.name));
-  v.innerHTML = `<div class="seg main"><button data-a="pv" data-n="train" class="${st.pv !== 'body' ? 'on' : ''}">Entrenamiento</button><button data-a="pv" data-n="body" class="${st.pv === 'body' ? 'on' : ''}">Cuerpo</button></div><div class="seg">${[[7, '7 días'], [30, '30 días'], [90, '90 días'], [0, 'Todo']].map(([n, l]) => `<button data-range="${n}" class="${st.range === n ? 'on' : ''}">${l}</button>`).join('')}</div>
-  <div class="kpis k2"><div class="kpi"><b>${sessions}</b><span>sesiones</span></div><div class="kpi"><b>${all.filter(x => !x.extra).length}</b><span>series</span></div><div class="kpi"><b>${fmt(reps)}</b><span>repeticiones</span></div><div class="kpi"><b>${fmt(vol)}</b><span>kg levantados</span></div>${bwv ? `<div class="kpi"><b>${fmt(Math.round(bwv))}</b><span>kg con tu peso</span></div>` : ''}<div class="kpi"><b>${tsec >= 3600 ? Math.floor(tsec / 3600) + ' h ' + Math.floor(tsec % 3600 / 60) + ' min' : Math.round(tsec / 60)}</b><span>${tsec >= 3600 ? 'entrenadas' : 'min entrenados'}</span></div><div class="kpi"><b>${fmt(cmin)}</b><span>min de cardio</span></div><div class="kpi"><b>${fmt(ckm, 1)}</b><span>km de cardio</span></div></div>
-  ${bwv ? '<p class="note">«Kg con tu peso» suma lo que mueves en los ejercicios de autocarga (dominadas, flexiones, fondos, sentadillas…): un porcentaje de tu peso corporal por repetición, más el lastre o menos la asistencia. Es una cifra aproximada: en dominadas, fondos y flexiones el porcentaje está medido, y en sentadillas, zancadas o remo invertido es una estimación. Va aparte de los kg levantados con pesas.</p>' : bwAny ? '<p class="note">Apunta tu peso en Cuerpo y verás también los kg que mueves en los ejercicios de autocarga.</p>' : ''}
-  <h3>Volumen por semana</h3>
-  ${wMax > 1 ? `<div class="bars">${wk.map(w => `<div class="bar"><span>Sem. ${esc(nice(w.w, {day: 'numeric', month: 'short'}))}</span><span class="tr"><i style="width:${w.vol / wMax * 100}%"></i></span><span class="v">${fmt(w.vol)} kg</span></div>`).join('')}</div>` : '<p class="empty">Cuando marques series con peso como hechas verás aquí los kilos de cada semana.</p>'}
+  const recs = Object.values(rec).sort((a, b) => b.sets - a.sets || a.name.localeCompare(b.name));
+  const durT = tsec >= 3600 ? Math.floor(tsec / 3600) + ' h' + (Math.floor(tsec % 3600 / 60) ? ' ' + Math.floor(tsec % 3600 / 60) : '') : Math.round(tsec / 60) + ' min';
+  const recRow = r => `<div class="row rec"><span class="t"><b>${esc(r.name)}</b><span>${esc(r.v)} · ${esc(nice(r.date))} · ${r.sets} ${r.sets === 1 ? 'serie' : 'series'}</span></span><span class="rk">${r.kg > 0 ? `<b>${fmt(r.kg, 1)} kg</b><small>× ${fmt(r.reps)} reps</small>` : `<b>${fmt(r.reps)}</b><small>reps</small>`}</span></div>`;
+  v.innerHTML = `${pvTabs()}<div class="seg rng">${[[7, '7 días'], [30, '30 días'], [90, '90 días'], [0, 'Todo']].map(([n, l]) => `<button data-range="${n}" class="${st.range === n ? 'on' : ''}" aria-pressed="${st.range === n}">${l}</button>`).join('')}</div>
+  <section class="phero"><div><b>${sessions}</b><span>${sessions === 1 ? 'sesión' : 'sesiones'}</span></div><div><b>${durT}</b><span>de entreno</span></div></section>
+  <div class="kpis k2"><div class="kpi"><b>${fmt(vol)}</b><span>kg levantados</span></div><div class="kpi"><b>${all.filter(x => !x.extra).length}</b><span>series</span></div><div class="kpi"><b>${fmt(reps)}</b><span>repeticiones</span></div>${bwv ? `<div class="kpi"><b>${fmt(Math.round(bwv))}</b><span>kg con tu peso</span></div>` : ''}${cmin ? `<div class="kpi"><b>${fmt(cmin)}</b><span>min de cardio</span></div>` : ''}${ckm ? `<div class="kpi"><b>${fmt(ckm, 1)}</b><span>km de cardio</span></div>` : ''}</div>
+  ${bwv ? '<details class="det gwhy" style="margin-top:12px"><summary>Qué es «kg con tu peso»</summary><p class="note" style="margin:0">Suma lo que mueves en los ejercicios de autocarga (dominadas, flexiones, fondos, sentadillas…): un porcentaje de tu peso corporal por repetición, más el lastre o menos la asistencia. Es una cifra aproximada: en dominadas, fondos y flexiones el porcentaje está medido, y en sentadillas, zancadas o remo invertido es una estimación. Va aparte de los kg levantados con pesas.</p></details>' : bwAny ? '<p class="note">Apunta tu peso en Cuerpo y verás también los kg que mueves en los ejercicios de autocarga.</p>' : ''}
+  <h3>Kilos por semana</h3>
+  ${wMax > 1 ? `<div class="cols" role="img" aria-label="Kilos levantados cada semana: ${esc(wk.map(w => nice(w.w, {day: 'numeric', month: 'short'}) + ', ' + fmt(w.vol) + ' kg').join('; '))}">${wk.map((w, i) => `<div class="${i === 7 ? 'now' : ''}"><small>${w.vol ? (w.vol >= 1000 ? fmt(w.vol / 1000, 1) + ' t' : fmt(w.vol)) : ''}</small><i style="height:${Math.max(2, Math.round(w.vol / wMax * 120))}px"></i><span>${i === 7 ? 'Esta<br>sem.' : parse(w.w).getDate() + '<br>' + esc(nice(w.w, {month: 'short'}))}</span></div>`).join('')}</div><p class="note">Las cifras con «t» son toneladas: 1 t son 1000 kg.</p>` : '<p class="empty">Cuando marques series con peso como hechas verás aquí los kilos de cada semana.</p>'}
   <h3>Series por músculo</h3>
   ${mList.length ? `<div class="bars">${mList.map(([m, n]) => `<div class="bar"><span>${esc(m)}</span><span class="tr"><i style="width:${n / mMax * 100}%"></i></span><span class="v">${n}</span></div>`).join('')}</div>` : '<p class="empty">Aún no hay series marcadas como hechas en este periodo.</p>'}
   <h3>Mejores marcas</h3>
-  ${recs.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Ejercicio</th><th>Variante</th><th class="r">Mejor serie</th><th>Fecha</th><th class="r">Series totales</th></tr></thead><tbody>
-  ${recs.map(r => `<tr><td>${esc(r.name)}</td><td>${esc(r.v)}</td><td class="r">${r.kg ? `<b>${fmt(r.kg, 1)} kg</b> × ${fmt(r.reps)}` : `<b>${fmt(r.reps)} reps</b>`}</td><td>${esc(nice(r.date))}</td><td class="r">${r.sets}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Las marcas aparecen cuando marcas series como hechas.</p>'}
+  ${recs.length ? `<div class="list">${recs.slice(0, 6).map(recRow).join('')}</div>${recs.length > 6 ? `<details class="det"><summary>Ver las otras ${recs.length - 6} marcas</summary><div class="list">${recs.slice(6).map(recRow).join('')}</div></details>` : ''}` : '<p class="empty">Las marcas aparecen cuando marcas series como hechas.</p>'}
   ${bkHtml()}`;
 }
 
@@ -108,16 +115,11 @@ function viewBody(v) {
   const lb = b[b.length - 1];
   const fatKg = has(lb, 'peso') && has(lb, 'grasa') ? num(lb.peso) * num(lb.grasa) / 100 : null;
   const fp = b.filter(x => has(x, 'peso')), f0 = fp[0], f1 = fp[fp.length - 1];
-  v.innerHTML = `<div class="seg main"><button data-a="pv" data-n="train" class="${st.pv !== 'body' ? 'on' : ''}">Entrenamiento</button><button data-a="pv" data-n="body" class="${st.pv === 'body' ? 'on' : ''}">Cuerpo</button></div><div class="kpis k2" style="margin-top:14px">${METRICS.map(([k, l, u]) => `<div class="kpi"><b>${val(k, u)}</b><span>${l}</span> ${delta(k, u)}</div>`).join('')}
-  ${fatKg != null ? `<div class="kpi"><b>${fmt(fatKg, 1)} kg</b><span>Masa grasa</span></div><div class="kpi"><b>${fmt(num(lb.peso) - fatKg, 1)} kg</b><span>Masa magra</span></div>` : ''}</div>
-  ${lb ? `<p class="sub" style="margin-top:8px">Última medición: ${esc(nice(lb.date, {day: 'numeric', month: 'long', year: 'numeric'}))}${f0 && f1 && f0 !== f1 ? ` · peso desde el ${esc(nice(f0.date, {day: 'numeric', month: 'short', year: 'numeric'}))}: ${num(f1.peso) - num(f0.peso) >= 0 ? '+' : '−'}${fmt(Math.abs(num(f1.peso) - num(f0.peso)), 1)} kg` : ''}</p>` : ''}
-  <h3>Metabolismo basal</h3>
-  <div class="tpl" style="margin:0">${(pf => `<div class="seg" style="margin-bottom:8px"><button data-a="pfSet" data-n="sexo:h" class="${pf.sexo === 'h' ? 'on' : ''}">Hombre</button><button data-a="pfSet" data-n="sexo:m" class="${pf.sexo === 'm' ? 'on' : ''}">Mujer</button></div>
-    <div class="form"><label class="l">Fecha de nacimiento<input class="f" type="date" id="pf-nac" value="${esc(pf.nac || '')}"></label><label class="l">Altura (cm)<input class="f" id="pf-alt" inputmode="numeric" value="${esc(pf.alt || '')}" placeholder="175"></label></div>
-    <p class="flabel" style="margin-top:12px">¿Entrenas fuerza o deporte 3 o más días por semana?</p><div class="seg" style="margin-bottom:0"><button data-a="pfSet" data-n="dep:s" class="${pf.dep === 's' ? 'on' : ''}">Sí</button><button data-a="pfSet" data-n="dep:n" class="${pf.dep === 'n' ? 'on' : ''}">No</button></div>`)(cfg.pf || {})}
-    <div id="bmr-out">${bmrHtml()}</div></div>
-  <h3>Nueva medición</h3>
-  <div class="form">
+  v.innerHTML = `${pvTabs()}${lb ? `<section class="phero body"><div><b>${val('peso', 'kg')}</b><span>${lastOf('peso') ? 'peso' : 'sin peso apuntado'} ${delta('peso', 'kg')}</span></div>${f0 && f1 && f0 !== f1 ? `<div><b>${num(f1.peso) - num(f0.peso) >= 0 ? '+' : '−'}${fmt(Math.abs(num(f1.peso) - num(f0.peso)), 1)} kg</b><span>desde el ${esc(nice(f0.date, {day: 'numeric', month: 'short'}))}</span></div>` : ''}</section>
+  <div class="kpis k2">${METRICS.filter(([k]) => k !== 'peso' && lastOf(k)).map(([k, l, u]) => `<div class="kpi"><b>${val(k, u)}</b><span>${l}</span> ${delta(k, u)}</div>`).join('')}${fatKg != null ? `<div class="kpi"><b>${fmt(fatKg, 1)} kg</b><span>Masa grasa</span></div><div class="kpi"><b>${fmt(num(lb.peso) - fatKg, 1)} kg</b><span>Masa magra</span></div>` : ''}</div>
+  <p class="note">Última medición: ${esc(nice(lb.date, {day: 'numeric', month: 'long', year: 'numeric'}))}</p>` : '<div class="hero rest"><span class="kick">Cuerpo</span><h2>Apunta tu primera medición</h2><div class="note">Con el peso basta. Verás tu evolución en una gráfica y tu gasto en reposo.</div></div>'}
+  ${undo && undo.kind === 'body' ? '<div class="btns"><button class="btn" data-a="undo">Deshacer borrado</button></div>' : ''}
+  <details class="det nmed" ${lb ? '' : 'open'}><summary>＋ Nueva medición</summary>  <div class="form">
     <label class="l">Fecha<input class="f" type="date" id="b-date" value="${today()}"></label>
     <label class="l">Peso (kg)<input class="f" id="b-peso" inputmode="decimal" placeholder="75,0"></label>
     <label class="l">% grasa<input class="f" id="b-grasa" inputmode="decimal" placeholder="18,0"></label>
@@ -127,14 +129,16 @@ function viewBody(v) {
     <label class="l">Kcal activas<input class="f" id="b-kcal" inputmode="numeric" placeholder="450"></label>
     <label class="l">Notas<input class="f" id="b-nota" placeholder="En ayunas, báscula de casa…"></label>
   </div>
-  <div class="btns"><button class="btn p" data-a="bodySave">Guardar medición</button></div>
-  <h3>Evolución</h3>
-  <div class="seg">${METRICS.map(([k, l]) => `<button data-metric="${k}" class="${st.metric === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-  <svg id="chart" role="img" aria-label="Gráfica de evolución"></svg>
-  <h3>Historial</h3>
-  ${b.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th class="r">Peso</th><th class="r">% grasa</th><th class="r">Músculo</th><th class="r">Cintura</th><th class="r">Pasos</th><th class="r">Kcal</th><th>Notas</th><th></th></tr></thead><tbody>
-  ${[...b].reverse().map(x => `<tr><td>${esc(nice(x.date, {day: 'numeric', month: 'short', year: '2-digit'}))}</td><td class="r">${esc(x.peso)}</td><td class="r">${esc(x.grasa)}</td><td class="r">${esc(x.musc)}</td><td class="r">${esc(x.cint)}</td><td class="r">${esc(x.pasos)}</td><td class="r">${esc(x.kcal)}</td><td>${esc(x.nota)}</td><td><button class="mini" data-a="bodyDel" data-id="${esc(x.id)}" aria-label="Borrar medición">✕</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">Aún no hay mediciones. Añade la primera arriba.</p>'}
-  ${undo && undo.kind === 'body' ? '<div class="btns"><button class="btn" data-a="undo">Deshacer borrado</button></div>' : ''}
+  <div class="btns"><button class="btn p" data-a="bodySave">Guardar medición</button></div></details>
+  ${lb ? `<h3>Evolución</h3>
+  <div class="seg">${METRICS.filter(([k]) => k === st.metric || lastOf(k)).map(([k, l]) => `<button data-metric="${k}" class="${st.metric === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+  <svg id="chart" role="img" aria-label="Gráfica de evolución"></svg>` : ''}
+  <h3>Metabolismo basal</h3>
+  <div class="tpl" style="margin:0">${(pf => `<div class="seg" style="margin-bottom:8px"><button data-a="pfSet" data-n="sexo:h" class="${pf.sexo === 'h' ? 'on' : ''}">Hombre</button><button data-a="pfSet" data-n="sexo:m" class="${pf.sexo === 'm' ? 'on' : ''}">Mujer</button></div>
+    <div class="form"><label class="l">Fecha de nacimiento<input class="f" type="date" id="pf-nac" value="${esc(pf.nac || '')}"></label><label class="l">Altura (cm)<input class="f" id="pf-alt" inputmode="numeric" value="${esc(pf.alt || '')}" placeholder="175"></label></div>
+    <p class="flabel" style="margin-top:12px">¿Entrenas fuerza o deporte 3 o más días por semana?</p><div class="seg" style="margin-bottom:0"><button data-a="pfSet" data-n="dep:s" class="${pf.dep === 's' ? 'on' : ''}">Sí</button><button data-a="pfSet" data-n="dep:n" class="${pf.dep === 'n' ? 'on' : ''}">No</button></div>`)(cfg.pf || {})}
+    <div id="bmr-out">${bmrHtml()}</div></div>
+  ${b.length ? `<details class="det"><summary>Historial (${b.length} ${b.length === 1 ? 'medición' : 'mediciones'})</summary><div class="list">${[...b].reverse().map(x => `<div class="row"><span class="t"><b>${esc(nice(x.date, {day: 'numeric', month: 'long', year: 'numeric'}))}</b><span>${METRICS.filter(([k]) => has(x, k)).map(([k, l, u]) => `${l} ${esc(x[k])}${u ? ' ' + u.replace('kcal', '').trim() : ''}`).join(' · ')}${x.nota ? ' · ' + esc(x.nota) : ''}</span></span><button class="mini" data-a="bodyDel" data-id="${esc(x.id)}" aria-label="Borrar medición del ${esc(nice(x.date))}">✕</button></div>`).join('')}</div></details>` : ''}
   <details class="det"><summary>Importar desde Salud (Renpho, Zepp, Garmin…)</summary>
   <p class="sub">Renpho, Zepp Life, Xiaomi, Garmin y la mayoría de básculas y relojes guardan sus datos en la app Salud. Un Atajo de iPhone los lee cada día y los manda a Valhalla.</p>
   <div class="btns"><button class="btn p" data-a="hkPaste">Pegar datos de Salud</button><button class="btn" data-a="hkManual">Pegar a mano</button></div>
@@ -146,7 +150,7 @@ function viewBody(v) {
     <li><b>Texto</b>, una línea por dato, insertando cada resultado como variable:<br><code>fecha: (Fecha actual, ISO 8601)</code><br><code>pasos: (Pasos)</code><br><code>kcal: (Energía activa)</code><br><code>peso: (Peso)</code><br><code>grasa: (Grasa corporal)</code><br><code>musculo: (Masa magra)</code></li>
     <li><b>Copiar al portapapeles</b> (el Texto).</li>
     <li><b>Codificar URL</b> (el Texto).</li>
-    <li><b>URL</b>: <code>webapp://valjalla.github.io/Valhalla-3nTReN0/#salud=</code> y justo detrás la variable <i>Texto codificado</i>. Usa <b>#</b> y no <b>?</b>: así tus datos se quedan en el iPhone y no viajan a internet.</li>
+    <li><b>URL</b>: <code>${APP_URL.replace(/^https/, 'webapp')}#salud=</code> y justo detrás la variable <i>Texto codificado</i>. Usa <b>#</b> y no <b>?</b>: así tus datos se quedan en el iPhone y no viajan a internet.</li>
     <li><b>Abrir URLs</b>.</li>
   </ol>
   <p class="sub"><b>2. Automatízalo</b>: en Atajos › <b>Automatización</b> › <b>+</b> › <b>Hora del día</b> (por ejemplo 21:30, diariamente) › marca <b>Ejecutar inmediatamente</b> › elige el atajo “Valhalla Salud”.</p>
@@ -174,7 +178,7 @@ function drawChart() {
     + pts.map(p => `<circle cx="${X(p.d)}" cy="${Y(p.v)}" r="4" fill="var(--acc)"/>`).join('')
     + `<text x="${P.l}" y="${H - 8}" font-size="12" fill="currentColor" opacity=".65">${esc(nice(pts[0].d, {day: 'numeric', month: 'short'}))}</text>`
     + (pts.length > 1 ? `<text x="${W - P.r}" y="${H - 8}" text-anchor="end" font-size="12" fill="currentColor" opacity=".65">${esc(nice(L.d, {day: 'numeric', month: 'short'}))}</text>` : '')
-    + `<text x="${X(L.d)}" y="${Y(L.v) - 10}" text-anchor="${pts.length > 1 ? 'end' : 'middle'}" font-size="13" font-weight="600" fill="currentColor">${fmt(L.v, 1)} ${u}</text>`;
+    + `<text x="${X(L.d)}" y="${Y(L.v) + (pts.length > 1 && pts[pts.length - 2].v > L.v ? 20 : -10)}" text-anchor="${pts.length > 1 ? 'end' : 'middle'}" font-size="13" font-weight="600" fill="currentColor">${fmt(L.v, 1)} ${u}</text>`;
 }
 const chartObs = new ResizeObserver(() => drawChart());
 chartObs.observe(document.body);
