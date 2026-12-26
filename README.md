@@ -8,6 +8,9 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v86
+- 94 ilustraciones propias más (182 en total): tríceps, antebrazo, cuádriceps, isquiotibiales y parte de glúteos.
+
 ### v85
 - Voz nueva en los descansos: frases grabadas con una voz natural y con energía, también sin conexión. La voz del teléfono queda solo como reserva si falta una grabación. Se quitan las dos frases que decían «Valhalla».
 - Primeras 88 ilustraciones propias (pecho, espalda, hombros, trapecio, casi todo bíceps y otros básicos), que sustituyen a las fotos.
