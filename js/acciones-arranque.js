@@ -169,6 +169,7 @@ const A = {
   wuDel: () => { const s = cur(); undo = {kind: 'ses', data: JSON.stringify(ses), open: st.open}; delete s.wu; save(); render(); toast('Calentamiento quitado'); },
   wuDone: d => { const s = cur(); const w = s.wu[+d.i]; w.d = !w.d; if (w.d && !s.t0 && !s.fin) { ses.forEach(o => { if (o.t0) { o.acc = elapsed(o); o.t0 = null; } }); s.t0 = Date.now(); toast('¡Entreno en marcha!'); } save(); render(); },
   sesPause: () => { const s = cur(); s.acc = elapsed(s); s.t0 = null; save(); render(); },
+  vozTest: async () => { $('voz-out').textContent = 'Probando…'; vozInfo = ''; say(pick(V_GO)); for (let i = 0; i < 60 && !vozInfo; i++) await new Promise(r => setTimeout(r, 100)); await new Promise(r => setTimeout(r, 900)); if ($('voz-out')) $('voz-out').textContent = (vozInfo || 'Sin respuesta') + '.'; },
   voiceTog: () => { cfg.voice = !cfg.voice; saveT(); if (cfg.voice) { sayOk = true; say('Voz activada'); } render(); },
   swapOpen: d => { st.swap = +d.i; st.swapP = null; st.swapM = null; openSheet('swap'); },
   planSwap: d => { st.swapP = +d.i; st.swapM = null; openSheet('swap'); },
@@ -313,6 +314,7 @@ document.addEventListener('change', ev => {
   if (ev.target.id === 'gen-wu') { st.gen.wu = ev.target.checked; return; }
   if (ev.target.id === 'sw-m') { st.swapM = ev.target.value; sheetSwap(); $('sh-b').scrollTop = 0; return; }
   if (ev.target.id === 'gen-d0') { st.gen.d0 = ev.target.value || st.gen.d0; return; }
+  if (ev.target.id === 'ss-voice') { if (cfg.voice !== ev.target.checked) { const op = ev.target.closest('details'); A.voiceTog(); if (op) document.querySelector('#ss-voice')?.closest('details').setAttribute('open', ''); } return; }
   if (ev.target.id === 'ss-loud') { cfg.loud = ev.target.checked; saveT(); unlockAudio(); if (cfg.loud) say('Voz activada'); return; }
   if (ev.target.id === 'ss-wake') { cfg.wake = ev.target.checked; saveT(); wakeSync(); return; }
   if (ev.target.id === 'pl-wu') { cfg.pm.wu = ev.target.checked; saveT(); return; }

@@ -8,6 +8,10 @@ Incluye más de 300 ejercicios ilustrados, unas 1.000 variantes con descripción
 
 Cada versión cambia `app-version` en `index.html` y la caché de `sw.js` (`entreno-vN`).
 
+### v90
+- Voz: las grabaciones se preparan aparte del audio que suena, para que no se queden colgadas en el iPhone, y se espera a que el audio arranque.
+- «Ajustes de la sesión»: activar la voz, y botón «Probar la voz», que dice qué voz ha sonado o por qué no.
+
 ### v89
 - Voz más fiable: si el iPhone deja el audio parado (llamada, Siri, otra app), se reanuda solo antes de hablar; si sigue bloqueado, habla la voz del teléfono y el siguiente toque lo arregla.
 - Nueva opción en «Ajustes de la sesión»: «Voz también con el iPhone en silencio».

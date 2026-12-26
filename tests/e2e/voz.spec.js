@@ -38,6 +38,20 @@ test('Si el audio está bloqueado, habla la voz del teléfono y el siguiente toq
   await expect.poll(() => page.evaluate(() => sonado.length)).toBe(1);
 });
 
+test('La voz grabada suena aunque el audio principal no pueda descodificar', async ({page}) => {
+  await abrir(page); await espiar(page);
+  await page.evaluate(() => { ac.decodeAudioData = () => new Promise(() => {}); say('A descansar'); });
+  await expect.poll(() => page.evaluate(() => sonado.length)).toBe(1);
+  expect(await page.evaluate(() => [telefono.length, vozInfo])).toEqual([0, 'Voz grabada']);
+});
+
+test('Si una grabación no carga nunca, habla la voz del teléfono', async ({page}) => {
+  await abrir(page); await espiar(page);
+  await page.route('**/voz/de0.mp3', () => {});
+  await page.evaluate(() => { say('A descansar'); });
+  await expect.poll(() => page.evaluate(() => telefono)).toEqual(['A descansar']);
+});
+
 test('Si falta una grabación, la dice la voz del teléfono', async ({page}) => {
   await page.route('**/voz/*.mp3', r => r.fulfill({status: 404}));
   await abrir(page); await espiar(page);

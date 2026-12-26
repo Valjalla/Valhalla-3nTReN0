@@ -30,12 +30,13 @@ let ac = null;
 // 'playback' suena también en silencio, aunque para esa música. Lo elige la persona (cfg.loud).
 function audioMode() { try { const t = cfg.loud ? 'playback' : 'transient'; if (navigator.audioSession && navigator.audioSession.type !== t) navigator.audioSession.type = t; } catch (e) {} }
 // iOS deja el audio en 'suspended' o 'interrupted' (llamada, Siri, bloqueo, otra app): hay que reanudarlo siempre que no esté en marcha
-let acBad = false;
+let acBad = 0; // si es mayor que 0, el audio estaba parado en ese instante
 function unlockAudio() {
   audioMode();
   try {
+    if (acBad && ac && ac.state === 'running' && ac.currentTime > acBad) acBad = 0; // se recuperó solo: no hace falta otro
     if (ac && (acBad || ac.state === 'closed')) { try { ac.close().catch(() => {}); } catch (e) {} ac = null; }
-    acBad = false; ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    acBad = 0; ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     if (ac.state !== 'running') ac.resume().catch(() => {});
   } catch (e) {}
 }
@@ -43,12 +44,11 @@ const acResume = () => { if (ac && ac.state !== 'running' && document.visibility
 document.addEventListener('visibilitychange', acResume); addEventListener('pageshow', acResume); addEventListener('focus', acResume);
 // cualquier toque sirve para tener el audio listo, no solo los botones
 document.addEventListener('touchend', () => { if (cfg.voice || rest || ac) unlockAudio(); }, {passive: true, capture: true});
-// ¿está el audio en marcha de verdad? Lo reanuda si hace falta; en iOS a veces dice 'running' y el reloj interno está parado
-async function acOk() {
-  if (!ac) return false; const a = ac, w = ms => new Promise(r => setTimeout(r, ms));
-  if (a.state !== 'running') { await Promise.race([a.resume().catch(() => {}), w(400)]); if (a.state !== 'running') return false; }
-  const t = a.currentTime; for (let i = 0; i < 6; i++) { await w(40); if (a.currentTime > t) return true; }
-  return false;
+// espera (hasta ms) a que el audio esté en marcha; el iPhone puede tardar un poco en arrancarlo
+async function acOk(ms) {
+  const a = ac, t0 = Date.now(); if (!a) return false;
+  while (a.state !== 'running' && Date.now() - t0 < ms) { a.resume().catch(() => {}); await new Promise(r => setTimeout(r, 60)); }
+  return a.state === 'running';
 }
 function tone(f, at, dur, vol, type) { const g = ac.createGain(), os = ac.createOscillator(); os.type = type || 'square'; os.frequency.value = f; os.connect(g); g.connect(ac.destination);
   g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + .015); g.gain.exponentialRampToValueAtTime(.0001, at + dur); os.start(at); os.stop(at + dur + .02); }
