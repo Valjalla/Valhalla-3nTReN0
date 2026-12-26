@@ -1,0 +1,1642 @@
+{
+"0-0": [
+"Pecho",
+"bar",
+"Press banca"
+],
+"0-1": [
+"Pecho",
+"man",
+"Press con mancuernas"
+],
+"0-2": [
+"Pecho",
+"man",
+"Aperturas"
+],
+"0-3": [
+"Pecho",
+"man",
+"Pullover"
+],
+"0-4": [
+"Pecho",
+"maq",
+"Press de pecho en máquina"
+],
+"0-5": [
+"Pecho",
+"maq",
+"Contractor (pec deck)"
+],
+"0-6": [
+"Pecho",
+"maq",
+"Press en multipower"
+],
+"0-7": [
+"Pecho",
+"pol",
+"Cruce de poleas"
+],
+"0-8": [
+"Pecho",
+"pol",
+"Press en polea"
+],
+"0-9": [
+"Pecho",
+"sin",
+"Flexiones"
+],
+"0-10": [
+"Pecho",
+"cal",
+"Fondos en paralelas (pecho)"
+],
+"0-11": [
+"Pecho",
+"cal",
+"Flexiones en anillas"
+],
+"0-12": [
+"Pecho",
+"ban",
+"Press con banda"
+],
+"0-13": [
+"Pecho",
+"ban",
+"Aperturas con banda"
+],
+"0-14": [
+"Pecho",
+"ban",
+"Flexiones con banda"
+],
+"0-15": [
+"Pecho",
+"pes",
+"Floor press con kettlebell"
+],
+"0-16": [
+"Pecho",
+"pes",
+"Press con disco (Svend press)"
+],
+"0-17": [
+"Pecho",
+"trx",
+"Flexiones en TRX"
+],
+"0-18": [
+"Pecho",
+"trx",
+"Aperturas en TRX"
+],
+"1-0": [
+"Espalda",
+"cal",
+"Dominadas"
+],
+"1-1": [
+"Espalda",
+"cal",
+"Remo invertido (australianas)"
+],
+"1-2": [
+"Espalda",
+"cal",
+"Front lever"
+],
+"1-3": [
+"Espalda",
+"bar",
+"Remo con barra"
+],
+"1-4": [
+"Espalda",
+"bar",
+"Remo en T (landmine)"
+],
+"1-5": [
+"Espalda",
+"bar",
+"Peso muerto"
+],
+"1-6": [
+"Espalda",
+"man",
+"Remo con mancuerna"
+],
+"1-7": [
+"Espalda",
+"man",
+"Pullover dorsal"
+],
+"1-8": [
+"Espalda",
+"maq",
+"Remo en máquina"
+],
+"1-9": [
+"Espalda",
+"maq",
+"Jalón en máquina convergente"
+],
+"1-10": [
+"Espalda",
+"maq",
+"Dominadas asistidas"
+],
+"1-11": [
+"Espalda",
+"maq",
+"Remo en T con apoyo"
+],
+"1-12": [
+"Espalda",
+"pol",
+"Jalón al pecho"
+],
+"1-13": [
+"Espalda",
+"pol",
+"Remo en polea baja"
+],
+"1-14": [
+"Espalda",
+"pol",
+"Pullover en polea alta (brazos rígidos)"
+],
+"1-15": [
+"Espalda",
+"ban",
+"Jalón con banda"
+],
+"1-16": [
+"Espalda",
+"ban",
+"Remo con banda"
+],
+"1-17": [
+"Espalda",
+"sin",
+"Remo bajo mesa"
+],
+"1-18": [
+"Espalda",
+"sin",
+"Deslizamientos dorsales con toalla"
+],
+"1-19": [
+"Espalda",
+"pes",
+"Remo con kettlebell"
+],
+"1-20": [
+"Espalda",
+"trx",
+"Remo en TRX"
+],
+"2-0": [
+"Hombros",
+"bar",
+"Press militar"
+],
+"2-1": [
+"Hombros",
+"bar",
+"Remo al mentón"
+],
+"2-2": [
+"Hombros",
+"bar",
+"Landmine press"
+],
+"2-3": [
+"Hombros",
+"man",
+"Press de hombros"
+],
+"2-4": [
+"Hombros",
+"man",
+"Elevaciones laterales"
+],
+"2-5": [
+"Hombros",
+"man",
+"Elevaciones frontales"
+],
+"2-6": [
+"Hombros",
+"man",
+"Pájaros (deltoide posterior)"
+],
+"2-7": [
+"Hombros",
+"maq",
+"Press de hombros en máquina"
+],
+"2-8": [
+"Hombros",
+"maq",
+"Elevaciones laterales en máquina"
+],
+"2-9": [
+"Hombros",
+"maq",
+"Contractor inverso (deltoide posterior)"
+],
+"2-10": [
+"Hombros",
+"maq",
+"Press militar en multipower"
+],
+"2-11": [
+"Hombros",
+"pol",
+"Elevación lateral en polea"
+],
+"2-12": [
+"Hombros",
+"pol",
+"Face pull"
+],
+"2-13": [
+"Hombros",
+"pol",
+"Cruce inverso en polea"
+],
+"2-14": [
+"Hombros",
+"pol",
+"Elevación frontal en polea"
+],
+"2-15": [
+"Hombros",
+"ban",
+"Pull-apart"
+],
+"2-16": [
+"Hombros",
+"ban",
+"Press de hombros con banda"
+],
+"2-17": [
+"Hombros",
+"ban",
+"Elevaciones laterales con banda"
+],
+"2-18": [
+"Hombros",
+"ban",
+"Face pull con banda"
+],
+"2-19": [
+"Hombros",
+"sin",
+"Flexiones pike"
+],
+"2-20": [
+"Hombros",
+"cal",
+"Flexiones en pino"
+],
+"2-21": [
+"Hombros",
+"cal",
+"Pino (handstand)"
+],
+"2-22": [
+"Hombros",
+"pes",
+"Press con kettlebell"
+],
+"2-23": [
+"Hombros",
+"pes",
+"Elevación frontal con disco"
+],
+"2-24": [
+"Hombros",
+"pes",
+"Levantamiento turco (Turkish get-up)"
+],
+"2-25": [
+"Hombros",
+"trx",
+"Y-T-W en TRX"
+],
+"2-26": [
+"Hombros",
+"trx",
+"Face pull en TRX"
+],
+"3-0": [
+"Trapecio",
+"bar",
+"Encogimientos con barra"
+],
+"3-1": [
+"Trapecio",
+"man",
+"Encogimientos con mancuernas"
+],
+"3-2": [
+"Trapecio",
+"maq",
+"Encogimientos en máquina"
+],
+"3-3": [
+"Trapecio",
+"pol",
+"Encogimientos en polea"
+],
+"3-4": [
+"Trapecio",
+"pes",
+"Paseo del granjero"
+],
+"3-5": [
+"Trapecio",
+"ban",
+"Encogimientos con banda"
+],
+"3-6": [
+"Trapecio",
+"cal",
+"Encogimientos escapulares"
+],
+"3-7": [
+"Trapecio",
+"sin",
+"Elevaciones Y en suelo"
+],
+"4-0": [
+"Bíceps",
+"bar",
+"Curl con barra"
+],
+"4-1": [
+"Bíceps",
+"bar",
+"Curl Scott con barra Z"
+],
+"4-2": [
+"Bíceps",
+"man",
+"Curl con mancuernas"
+],
+"4-3": [
+"Bíceps",
+"man",
+"Curl martillo"
+],
+"4-4": [
+"Bíceps",
+"man",
+"Curl inclinado"
+],
+"4-5": [
+"Bíceps",
+"man",
+"Curl concentrado"
+],
+"4-6": [
+"Bíceps",
+"man",
+"Curl araña"
+],
+"4-7": [
+"Bíceps",
+"maq",
+"Curl en máquina Scott"
+],
+"4-8": [
+"Bíceps",
+"pol",
+"Curl en polea baja"
+],
+"4-9": [
+"Bíceps",
+"pol",
+"Curl en polea alta"
+],
+"4-10": [
+"Bíceps",
+"pol",
+"Curl bayesiano"
+],
+"4-11": [
+"Bíceps",
+"ban",
+"Curl con banda"
+],
+"4-12": [
+"Bíceps",
+"cal",
+"Dominadas supinas"
+],
+"4-13": [
+"Bíceps",
+"sin",
+"Curl isométrico con toalla"
+],
+"4-14": [
+"Bíceps",
+"pes",
+"Curl con kettlebell"
+],
+"4-15": [
+"Bíceps",
+"trx",
+"Curl en TRX"
+],
+"5-0": [
+"Tríceps",
+"bar",
+"Press francés"
+],
+"5-1": [
+"Tríceps",
+"bar",
+"Press banca agarre cerrado"
+],
+"5-2": [
+"Tríceps",
+"man",
+"Extensión por encima de la cabeza"
+],
+"5-3": [
+"Tríceps",
+"man",
+"Patada de tríceps"
+],
+"5-4": [
+"Tríceps",
+"man",
+"Press francés con mancuernas"
+],
+"5-5": [
+"Tríceps",
+"maq",
+"Fondos en máquina"
+],
+"5-6": [
+"Tríceps",
+"maq",
+"Extensión de tríceps en máquina"
+],
+"5-7": [
+"Tríceps",
+"pol",
+"Extensión en polea alta"
+],
+"5-8": [
+"Tríceps",
+"pol",
+"Extensión por encima de la cabeza en polea"
+],
+"5-9": [
+"Tríceps",
+"pol",
+"Patada en polea"
+],
+"5-10": [
+"Tríceps",
+"ban",
+"Extensión con banda"
+],
+"5-11": [
+"Tríceps",
+"sin",
+"Fondos en banco o silla"
+],
+"5-12": [
+"Tríceps",
+"sin",
+"Flexiones esfinge"
+],
+"5-13": [
+"Tríceps",
+"sin",
+"Flexiones diamante"
+],
+"5-14": [
+"Tríceps",
+"cal",
+"Fondos en paralelas (tríceps)"
+],
+"5-15": [
+"Tríceps",
+"cal",
+"Extensión en barra baja"
+],
+"5-16": [
+"Tríceps",
+"pes",
+"Extensión con kettlebell o disco"
+],
+"5-17": [
+"Tríceps",
+"trx",
+"Extensión en TRX"
+],
+"6-0": [
+"Antebrazo",
+"bar",
+"Curl de muñeca con barra"
+],
+"6-1": [
+"Antebrazo",
+"bar",
+"Curl inverso"
+],
+"6-2": [
+"Antebrazo",
+"man",
+"Curl de muñeca con mancuerna"
+],
+"6-3": [
+"Antebrazo",
+"man",
+"Pronación y supinación"
+],
+"6-4": [
+"Antebrazo",
+"pol",
+"Curl de muñeca en polea"
+],
+"6-5": [
+"Antebrazo",
+"pol",
+"Curl inverso en polea"
+],
+"6-6": [
+"Antebrazo",
+"ban",
+"Extensión de muñeca con banda"
+],
+"6-7": [
+"Antebrazo",
+"cal",
+"Colgarse en barra (dead hang)"
+],
+"6-8": [
+"Antebrazo",
+"pes",
+"Pinza de discos"
+],
+"6-9": [
+"Antebrazo",
+"pes",
+"Rodillo de muñeca"
+],
+"6-10": [
+"Antebrazo",
+"sin",
+"Flexiones sobre dedos o nudillos"
+],
+"6-11": [
+"Antebrazo",
+"maq",
+"Pinza de agarre (hand gripper)"
+],
+"7-0": [
+"Cuádriceps",
+"bar",
+"Sentadilla"
+],
+"7-1": [
+"Cuádriceps",
+"bar",
+"Zancada con barra"
+],
+"7-2": [
+"Cuádriceps",
+"bar",
+"Sentadilla búlgara con barra"
+],
+"7-3": [
+"Cuádriceps",
+"bar",
+"Hack squat con barra"
+],
+"7-4": [
+"Cuádriceps",
+"man",
+"Sentadilla goblet"
+],
+"7-5": [
+"Cuádriceps",
+"man",
+"Zancadas con mancuernas"
+],
+"7-6": [
+"Cuádriceps",
+"man",
+"Sentadilla búlgara"
+],
+"7-7": [
+"Cuádriceps",
+"man",
+"Step-up"
+],
+"7-8": [
+"Cuádriceps",
+"maq",
+"Prensa de piernas"
+],
+"7-9": [
+"Cuádriceps",
+"maq",
+"Extensión de cuádriceps"
+],
+"7-10": [
+"Cuádriceps",
+"maq",
+"Sentadilla hack"
+],
+"7-11": [
+"Cuádriceps",
+"maq",
+"Sentadilla en multipower"
+],
+"7-12": [
+"Cuádriceps",
+"maq",
+"Péndulo y belt squat"
+],
+"7-13": [
+"Cuádriceps",
+"pol",
+"Sentadilla en polea baja"
+],
+"7-14": [
+"Cuádriceps",
+"pol",
+"Extensión de rodilla en polea"
+],
+"7-15": [
+"Cuádriceps",
+"ban",
+"Sentadilla con banda"
+],
+"7-16": [
+"Cuádriceps",
+"ban",
+"Spanish squat"
+],
+"7-17": [
+"Cuádriceps",
+"ban",
+"Extensión terminal de rodilla (TKE)"
+],
+"7-18": [
+"Cuádriceps",
+"sin",
+"Sentadilla"
+],
+"7-19": [
+"Cuádriceps",
+"sin",
+"Zancadas"
+],
+"7-20": [
+"Cuádriceps",
+"sin",
+"Sentadilla búlgara"
+],
+"7-21": [
+"Cuádriceps",
+"sin",
+"Step-up en escalón"
+],
+"7-22": [
+"Cuádriceps",
+"cal",
+"Pistol squat"
+],
+"7-23": [
+"Cuádriceps",
+"cal",
+"Shrimp squat"
+],
+"7-24": [
+"Cuádriceps",
+"cal",
+"Sissy squat"
+],
+"7-25": [
+"Cuádriceps",
+"cal",
+"Nórdico inverso"
+],
+"7-26": [
+"Cuádriceps",
+"pes",
+"Sentadilla con kettlebell"
+],
+"7-27": [
+"Cuádriceps",
+"pes",
+"Sentadilla con disco"
+],
+"7-28": [
+"Cuádriceps",
+"pes",
+"Empuje de trineo"
+],
+"7-29": [
+"Cuádriceps",
+"trx",
+"Sentadilla en TRX"
+],
+"7-30": [
+"Cuádriceps",
+"man",
+"Sentadilla con mancuernas"
+],
+"7-31": [
+"Cuádriceps",
+"pes",
+"Pistol squat con kettlebell"
+],
+"7-32": [
+"Cuádriceps",
+"pes",
+"Wall ball"
+],
+"8-0": [
+"Isquiotibiales",
+"bar",
+"Peso muerto rumano"
+],
+"8-1": [
+"Isquiotibiales",
+"bar",
+"Buenos días"
+],
+"8-2": [
+"Isquiotibiales",
+"man",
+"Peso muerto rumano con mancuernas"
+],
+"8-3": [
+"Isquiotibiales",
+"man",
+"Curl femoral con mancuerna"
+],
+"8-4": [
+"Isquiotibiales",
+"maq",
+"Curl femoral tumbado"
+],
+"8-5": [
+"Isquiotibiales",
+"maq",
+"Curl femoral sentado"
+],
+"8-6": [
+"Isquiotibiales",
+"maq",
+"Curl femoral de pie"
+],
+"8-7": [
+"Isquiotibiales",
+"maq",
+"Glute-ham raise (GHR)"
+],
+"8-8": [
+"Isquiotibiales",
+"pol",
+"Curl femoral en polea"
+],
+"8-9": [
+"Isquiotibiales",
+"pol",
+"Peso muerto rumano en polea"
+],
+"8-10": [
+"Isquiotibiales",
+"ban",
+"Curl femoral con banda"
+],
+"8-11": [
+"Isquiotibiales",
+"ban",
+"Peso muerto rumano con banda"
+],
+"8-12": [
+"Isquiotibiales",
+"sin",
+"Curl nórdico"
+],
+"8-13": [
+"Isquiotibiales",
+"sin",
+"Puente de isquios"
+],
+"8-14": [
+"Isquiotibiales",
+"sin",
+"Curl femoral deslizante"
+],
+"8-15": [
+"Isquiotibiales",
+"pes",
+"Peso muerto rumano con kettlebell"
+],
+"8-16": [
+"Isquiotibiales",
+"trx",
+"Curl femoral en TRX"
+],
+"8-17": [
+"Isquiotibiales",
+"man",
+"Peso muerto con mancuernas"
+],
+"8-18": [
+"Isquiotibiales",
+"pes",
+"Peso muerto con kettlebell"
+],
+"8-19": [
+"Isquiotibiales",
+"sin",
+"Peso muerto a una pierna"
+],
+"9-0": [
+"Glúteos",
+"bar",
+"Hip thrust"
+],
+"9-1": [
+"Glúteos",
+"bar",
+"Puente de glúteo con barra"
+],
+"9-2": [
+"Glúteos",
+"bar",
+"Peso muerto sumo"
+],
+"9-3": [
+"Glúteos",
+"man",
+"Hip thrust con mancuerna"
+],
+"9-4": [
+"Glúteos",
+"man",
+"Sentadilla búlgara (énfasis glúteo)"
+],
+"9-5": [
+"Glúteos",
+"man",
+"Zancada inversa con déficit"
+],
+"9-6": [
+"Glúteos",
+"maq",
+"Hip thrust en máquina"
+],
+"9-7": [
+"Glúteos",
+"maq",
+"Patada de glúteo en máquina"
+],
+"9-8": [
+"Glúteos",
+"maq",
+"Abductores en máquina"
+],
+"9-9": [
+"Glúteos",
+"maq",
+"Prensa con pies altos"
+],
+"9-10": [
+"Glúteos",
+"pol",
+"Patada de glúteo en polea"
+],
+"9-11": [
+"Glúteos",
+"pol",
+"Pull-through"
+],
+"9-12": [
+"Glúteos",
+"ban",
+"Paseo lateral"
+],
+"9-13": [
+"Glúteos",
+"ban",
+"Clamshell"
+],
+"9-14": [
+"Glúteos",
+"ban",
+"Patada de glúteo con banda"
+],
+"9-15": [
+"Glúteos",
+"ban",
+"Abducción con banda"
+],
+"9-16": [
+"Glúteos",
+"sin",
+"Puente de glúteo"
+],
+"9-17": [
+"Glúteos",
+"sin",
+"Patada en cuadrupedia"
+],
+"9-18": [
+"Glúteos",
+"sin",
+"Hip thrust en sofá o banco"
+],
+"9-19": [
+"Glúteos",
+"pes",
+"Swing con kettlebell"
+],
+"9-20": [
+"Glúteos",
+"pes",
+"Peso muerto sumo con kettlebell"
+],
+"9-21": [
+"Glúteos",
+"pes",
+"Hip thrust con disco"
+],
+"10-0": [
+"Gemelos",
+"bar",
+"Elevación de talones con barra"
+],
+"10-1": [
+"Gemelos",
+"man",
+"Elevación de talones con mancuerna"
+],
+"10-2": [
+"Gemelos",
+"maq",
+"Gemelo de pie en máquina"
+],
+"10-3": [
+"Gemelos",
+"maq",
+"Gemelo sentado (sóleo)"
+],
+"10-4": [
+"Gemelos",
+"maq",
+"Gemelo en prensa"
+],
+"10-5": [
+"Gemelos",
+"pol",
+"Elevación de talones en polea"
+],
+"10-6": [
+"Gemelos",
+"ban",
+"Extensión de tobillo con banda"
+],
+"10-7": [
+"Gemelos",
+"sin",
+"Elevación de talones"
+],
+"10-8": [
+"Gemelos",
+"pes",
+"Elevación de talones con kettlebell"
+],
+"11-0": [
+"Abdominales",
+"sin",
+"Crunch"
+],
+"11-1": [
+"Abdominales",
+"sin",
+"Plancha"
+],
+"11-2": [
+"Abdominales",
+"sin",
+"Elevación de piernas tumbado"
+],
+"11-3": [
+"Abdominales",
+"sin",
+"Hollow body"
+],
+"11-4": [
+"Abdominales",
+"sin",
+"Escaladores (mountain climbers)"
+],
+"11-5": [
+"Abdominales",
+"sin",
+"Dead bug"
+],
+"11-6": [
+"Abdominales",
+"sin",
+"V-ups"
+],
+"11-7": [
+"Abdominales",
+"cal",
+"Elevación de piernas colgado"
+],
+"11-8": [
+"Abdominales",
+"cal",
+"L-sit"
+],
+"11-9": [
+"Abdominales",
+"cal",
+"Dragon flag"
+],
+"11-10": [
+"Abdominales",
+"maq",
+"Crunch en máquina"
+],
+"11-11": [
+"Abdominales",
+"maq",
+"Rotación de tronco en máquina"
+],
+"11-12": [
+"Abdominales",
+"maq",
+"Elevación de piernas en silla romana"
+],
+"11-13": [
+"Abdominales",
+"pol",
+"Crunch en polea alta"
+],
+"11-14": [
+"Abdominales",
+"pol",
+"Leñador (woodchopper)"
+],
+"11-15": [
+"Abdominales",
+"pol",
+"Pallof press"
+],
+"11-16": [
+"Abdominales",
+"ban",
+"Pallof press con banda"
+],
+"11-17": [
+"Abdominales",
+"ban",
+"Leñador con banda"
+],
+"11-18": [
+"Abdominales",
+"man",
+"Giro ruso"
+],
+"11-19": [
+"Abdominales",
+"man",
+"Flexión lateral"
+],
+"11-20": [
+"Abdominales",
+"man",
+"Paseo de maleta"
+],
+"11-21": [
+"Abdominales",
+"bar",
+"Rollout con barra"
+],
+"11-22": [
+"Abdominales",
+"bar",
+"Rotación landmine"
+],
+"11-23": [
+"Abdominales",
+"pes",
+"Rueda abdominal"
+],
+"11-24": [
+"Abdominales",
+"pes",
+"Giro ruso con disco o kettlebell"
+],
+"11-25": [
+"Abdominales",
+"pes",
+"Windmill con kettlebell"
+],
+"11-26": [
+"Abdominales",
+"trx",
+"Pike en TRX"
+],
+"11-27": [
+"Abdominales",
+"trx",
+"Fallout en TRX"
+],
+"11-28": [
+"Abdominales",
+"trx",
+"Plancha en TRX"
+],
+"11-29": [
+"Abdominales",
+"cal",
+"Tuck colgado en barra"
+],
+"12-0": [
+"Lumbar",
+"sin",
+"Superman"
+],
+"12-1": [
+"Lumbar",
+"sin",
+"Bird dog"
+],
+"12-2": [
+"Lumbar",
+"maq",
+"Hiperextensiones en banco romano"
+],
+"12-3": [
+"Lumbar",
+"maq",
+"Extensión lumbar en máquina"
+],
+"12-4": [
+"Lumbar",
+"maq",
+"Reverse hyper"
+],
+"12-5": [
+"Lumbar",
+"bar",
+"Jefferson curl"
+],
+"12-6": [
+"Lumbar",
+"pes",
+"Jefferson curl con kettlebell"
+],
+"12-7": [
+"Lumbar",
+"ban",
+"Buenos días con banda"
+],
+"12-8": [
+"Lumbar",
+"pol",
+"Hiperextensión con polea"
+],
+"13-0": [
+"Aductores",
+"maq",
+"Máquina de aductores"
+],
+"13-1": [
+"Aductores",
+"pol",
+"Aducción en polea"
+],
+"13-2": [
+"Aductores",
+"ban",
+"Aducción con banda"
+],
+"13-3": [
+"Aductores",
+"sin",
+"Plancha Copenhague"
+],
+"13-4": [
+"Aductores",
+"sin",
+"Sentadilla cosaca"
+],
+"13-5": [
+"Aductores",
+"sin",
+"Aducción tumbado de lado"
+],
+"13-6": [
+"Aductores",
+"man",
+"Sentadilla sumo con mancuerna"
+],
+"13-7": [
+"Aductores",
+"man",
+"Sentadilla cosaca con mancuerna"
+],
+"13-8": [
+"Aductores",
+"pes",
+"Sentadilla sumo con kettlebell"
+],
+"14-0": [
+"Cardio",
+"maq",
+"Cinta de correr"
+],
+"14-1": [
+"Cardio",
+"maq",
+"Bici estática"
+],
+"14-2": [
+"Cardio",
+"maq",
+"Bici reclinada"
+],
+"14-3": [
+"Cardio",
+"maq",
+"Elíptica"
+],
+"14-4": [
+"Cardio",
+"maq",
+"Remo ergómetro"
+],
+"14-5": [
+"Cardio",
+"maq",
+"Escaladora"
+],
+"14-6": [
+"Cardio",
+"maq",
+"Air bike"
+],
+"14-7": [
+"Cardio",
+"maq",
+"Cinta curva (sin motor)"
+],
+"14-8": [
+"Cardio",
+"ext",
+"Running"
+],
+"14-9": [
+"Cardio",
+"ext",
+"Trail running"
+],
+"14-10": [
+"Cardio",
+"ext",
+"Caminar"
+],
+"14-11": [
+"Cardio",
+"ext",
+"Senderismo"
+],
+"14-12": [
+"Cardio",
+"ext",
+"Ciclismo"
+],
+"14-13": [
+"Cardio",
+"ext",
+"Natación"
+],
+"14-14": [
+"Cardio",
+"ext",
+"Remo o kayak"
+],
+"14-15": [
+"Cardio",
+"ext",
+"Patinaje"
+],
+"14-16": [
+"Cardio",
+"ext",
+"Sprints"
+],
+"14-17": [
+"Cardio",
+"sin",
+"HIIT en casa"
+],
+"14-18": [
+"Cardio",
+"sin",
+"Burpees"
+],
+"14-19": [
+"Cardio",
+"sin",
+"Jumping jacks"
+],
+"14-20": [
+"Cardio",
+"sin",
+"Skipping"
+],
+"14-21": [
+"Cardio",
+"sin",
+"Boxeo de sombra"
+],
+"14-22": [
+"Cardio",
+"sin",
+"Subir escaleras"
+],
+"14-23": [
+"Cardio",
+"acc",
+"Comba"
+],
+"14-24": [
+"Cardio",
+"acc",
+"Cuerdas de batida"
+],
+"14-25": [
+"Cardio",
+"acc",
+"Cajón pliométrico"
+],
+"14-26": [
+"Cardio",
+"acc",
+"Step aeróbic"
+],
+"14-27": [
+"Cardio",
+"acc",
+"Saco de boxeo"
+],
+"14-28": [
+"Cardio",
+"acc",
+"Trineo"
+],
+"14-29": [
+"Cardio",
+"maq",
+"SkiErg"
+],
+"14-30": [
+"Cardio",
+"dep",
+"Pádel"
+],
+"14-31": [
+"Cardio",
+"dep",
+"Tenis"
+],
+"14-32": [
+"Cardio",
+"dep",
+"Fútbol"
+],
+"14-33": [
+"Cardio",
+"dep",
+"Baloncesto"
+],
+"14-34": [
+"Cardio",
+"dep",
+"Voleibol"
+],
+"14-35": [
+"Cardio",
+"dep",
+"Bádminton"
+],
+"14-36": [
+"Cardio",
+"dep",
+"Squash"
+],
+"14-37": [
+"Cardio",
+"dep",
+"Balonmano"
+],
+"14-38": [
+"Cardio",
+"dep",
+"Rugby"
+],
+"14-39": [
+"Cardio",
+"dep",
+"Escalada"
+],
+"14-40": [
+"Cardio",
+"dep",
+"Esquí"
+],
+"14-41": [
+"Cardio",
+"dep",
+"Surf"
+],
+"14-42": [
+"Cardio",
+"dep",
+"Artes marciales"
+],
+"14-43": [
+"Cardio",
+"dep",
+"Baile"
+],
+"14-44": [
+"Cardio",
+"dep",
+"Golf"
+],
+"14-45": [
+"Cardio",
+"dep",
+"Yoga"
+],
+"15-0": [
+"Pilates",
+"sin",
+"The Hundred (los cien)"
+],
+"15-1": [
+"Pilates",
+"sin",
+"Roll up (enrollar columna)"
+],
+"15-2": [
+"Pilates",
+"sin",
+"Círculos con una pierna"
+],
+"15-3": [
+"Pilates",
+"sin",
+"Rodar como una pelota"
+],
+"15-4": [
+"Pilates",
+"sin",
+"Estiramiento de una pierna"
+],
+"15-5": [
+"Pilates",
+"sin",
+"Estiramiento de dos piernas"
+],
+"15-6": [
+"Pilates",
+"sin",
+"Tijeras pilates"
+],
+"15-7": [
+"Pilates",
+"sin",
+"Criss-cross"
+],
+"15-8": [
+"Pilates",
+"sin",
+"Estiramiento de columna hacia delante"
+],
+"15-9": [
+"Pilates",
+"sin",
+"Sierra (saw)"
+],
+"15-10": [
+"Pilates",
+"sin",
+"Cisne (swan)"
+],
+"15-11": [
+"Pilates",
+"sin",
+"Natación pilates (swimming)"
+],
+"15-12": [
+"Pilates",
+"sin",
+"Patada lateral tumbado"
+],
+"15-13": [
+"Pilates",
+"sin",
+"Almeja (clam)"
+],
+"15-14": [
+"Pilates",
+"sin",
+"Puente de hombros"
+],
+"15-15": [
+"Pilates",
+"sin",
+"Pelvic curl (articular columna)"
+],
+"15-16": [
+"Pilates",
+"sin",
+"Teaser"
+],
+"15-17": [
+"Pilates",
+"sin",
+"Leg pull front (plancha pilates)"
+],
+"15-18": [
+"Pilates",
+"sin",
+"Side bend (plancha lateral pilates)"
+],
+"15-19": [
+"Pilates",
+"sin",
+"Sirena (mermaid)"
+],
+"15-20": [
+"Pilates",
+"sin",
+"Giro de columna (spine twist)"
+],
+"15-21": [
+"Pilates",
+"sin",
+"Gato-vaca"
+],
+"15-22": [
+"Pilates",
+"sin",
+"Postura del niño"
+],
+"15-23": [
+"Pilates",
+"sin",
+"Foca (seal)"
+],
+"15-24": [
+"Pilates",
+"sin",
+"Flexión pilates"
+],
+"15-25": [
+"Pilates",
+"pil",
+"Pilates con aro"
+],
+"15-26": [
+"Pilates",
+"pil",
+"Pilates con pelota pequeña"
+],
+"15-27": [
+"Pilates",
+"pil",
+"Pilates con fitball"
+],
+"15-28": [
+"Pilates",
+"ban",
+"Pilates con banda"
+]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "valhalla",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "pnpm test:unit && pnpm test:e2e",
+    "test:unit": "node --test tests/unit/*.test.js",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}

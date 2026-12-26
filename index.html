@@ -416,9 +416,9 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MAT = Object.fromEntries(MATERIALES.map(([k,n,d]) => [k,{n,d}]));
 const EX = [];
-MUSCULOS.forEach(([m, desc, rows], mi) => rows.forEach((r, ri) => {
-  const [mat, name, vars, img] = r.split('|');
-  EX.push({id: mi + '-' + ri, m, mat, name, vars: vars.split(';'), img});
+MUSCULOS.forEach(([m, desc, rows]) => rows.forEach(r => {
+  const [mat, name, vars, img, id] = r.split('|');
+  EX.push({id, m, mat, name, vars: vars.split(';'), img});
 }));
 const exById = id => EX.find(e => e.id === id);
 // máquinas de cardio y cambio de una por otra conservando la intensidad de la variante
@@ -449,7 +449,16 @@ EX.forEach(e => { e.dif = e.vars.map(v => { let r = DIF_REG.test(v), p = DIF_PRO
 const DIF_FIX = {'Front lever': {'Completo': 0, 'Tuck': -1, 'Advanced tuck': -1, 'Una pierna': -1, 'Straddle': -1, 'Carpa invertida colgado (piernas sobre la cabeza)': -1, 'Remo en front lever': 1, 'Con lastre': 1}};
 EX.forEach(e => { const f = DIF_FIX[e.name]; if (f) e.dif = e.vars.map((v, i) => v in f ? f[v] : e.dif[i]); });
 // ejercicios creados por el usuario: se suman a la base y funcionan como los demás
-let own = []; try { own = JSON.parse(localStorage.getItem('entreno.propios')) || []; } catch (e) {}
+// lee un dato guardado; si está dañado, aparta una copia en «<clave>.danado» antes de seguir, para no perderlo al volver a guardar
+const load = (k, def) => {
+  let raw = null; try { raw = localStorage.getItem(k); } catch (e) { return def; }
+  if (raw === null) return def;
+  try { const o = JSON.parse(raw); if (o === null) return def; if (def === null || (typeof o === 'object' && Array.isArray(o) === Array.isArray(def))) return o; } catch (e) {}
+  try { localStorage.setItem(k + '.danado', raw); } catch (e) {}
+  return def;
+};
+const ownOk = o => !!o && typeof o === 'object' && typeof o.id === 'string' && typeof o.name === 'string' && Array.isArray(o.vars) && o.vars.every(v => v && typeof v.n === 'string');
+let own = load('entreno.propios', []).filter(ownOk);
 const ownEx = o => ({id: o.id, m: o.m, mat: o.mat, name: o.name, vars: o.vars.map(v => v.n), lat: o.m === 'Cardio' ? o.vars.map(() => '') : o.vars.map(v => v.l || 'b'), dif: o.vars.map(v => +v.d || 0), foto: o.foto || '', desc: o.desc || '', own: true, hide: !!o.hide});
 EX.forEach(e => { e.vimg = e.vars.map(v => (window.VIMG || {})[e.name + '|' + v] || ''); });
 own.forEach(o => EX.push(ownEx(o)));
@@ -534,14 +543,31 @@ const monday = s => { const d = parse(s); d.setDate(d.getDate() - (d.getDay() + 
 
 // datos guardados en el móvil
 const K = {plan: 'entreno.v1', ses: 'entreno.sesiones', body: 'entreno.cuerpo', tpl: 'entreno.plantillas', vid: 'entreno.videos'};
-const load = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) || def; } catch (e) { return def; } };
 let plan = load(K.plan, []), ses = load(K.ses, []), body = load(K.body, []), tpls = load(K.tpl, []), vids = load(K.vid, {});
 const save = () => { try { localStorage.setItem(K.plan, JSON.stringify(plan)); localStorage.setItem(K.ses, JSON.stringify(ses)); localStorage.setItem(K.body, JSON.stringify(body)); localStorage.setItem(K.tpl, JSON.stringify(tpls)); localStorage.setItem(K.vid, JSON.stringify(vids)); } catch (e) { toast('No se pudo guardar en este dispositivo'); } };
 
 let cfg = load('entreno.ajustes', {restSet: 90, restEx: 120}), rest = load('entreno.descanso', null);
-if (cfg.voice === undefined) cfg.voice = true; // la voz de ánimo viene activada salvo que la hayas apagado
-cfg.al = cfg.al || {time: '18:00', before: 0};
-cfg.pm = cfg.pm || {type: 'norm', rounds: 3, restEx: 15, restRound: 90};
+const cfgFix = c => {
+  if (c.voice === undefined) c.voice = true; // la voz de ánimo viene activada salvo que la hayas apagado
+  c.restSet = c.restSet ?? 90; c.restEx = c.restEx ?? 120;
+  c.al = c.al || {time: '18:00', before: 0};
+  c.pm = c.pm || {type: 'norm', rounds: 3, restEx: 15, restRound: 90};
+  return c;
+};
+cfgFix(cfg);
+// comprueba una copia de seguridad y la devuelve completa, o null si no es válida
+const bkCheck = o => {
+  const obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+  if (!obj(o) || o.app !== 'entreno') return null;
+  const r = {};
+  for (const k of ['plan', 'ses', 'body', 'tpls', 'own']) { const v = o[k] ?? []; if (!Array.isArray(v) || !v.every(obj)) return null; r[k] = v; }
+  r.vids = o.vids ?? {}; r.cfg = o.cfg ?? null;
+  if (!obj(r.vids) || (r.cfg && !obj(r.cfg))) return null;
+  if (!r.ses.every(s => typeof s.id === 'string' && /^\d{4}-\d\d-\d\d$/.test(s.date) && typeof s.name === 'string' && Array.isArray(s.items) && s.items.every(it => obj(it) && Array.isArray(it.sets) && it.sets.every(obj)))) return null;
+  if (!r.tpls.every(t => typeof t.id === 'string' && typeof t.name === 'string' && Array.isArray(t.items) && t.items.every(obj))) return null;
+  if (!r.body.every(x => /^\d{4}-\d\d-\d\d$/.test(x.date)) || !r.own.every(ownOk)) return null;
+  return r;
+};
 const saveT = () => { try { localStorage.setItem('entreno.ajustes', JSON.stringify(cfg)); localStorage.setItem('entreno.descanso', JSON.stringify(rest)); } catch (e) {} };
 let st = {tab: 'hoy', pv: 'train', step: 0, m: null, mat: null, ex: null, q: '', target: null, month: today().slice(0, 7), day: today(), open: null, range: 30, metric: 'peso', sheet: null, editTpl: null, planName: '', src: null};
 let undo = null;
@@ -1972,7 +1998,7 @@ const A = {
     else if (u.kind === 'ses') { ses = JSON.parse(u.data); st.open = u.open; save(); }
     else if (u.kind === 'body') { body = JSON.parse(u.data); save(); }
     else if (u.kind === 'tpl') { tpls = JSON.parse(u.data); save(); }
-    else if (u.kind === 'bk') { ({plan, ses, body, tpls, vids} = JSON.parse(u.data)); save(); }
+    else if (u.kind === 'bk') { ({plan, ses, body, tpls, vids, cfg, own} = JSON.parse(u.data)); for (let i = EX.length; i--;) if (EX[i].own) EX.splice(i, 1); own.forEach(o => EX.push(ownEx(o))); saveOwn(); saveT(); save(); }
     render(); toast('Deshecho'); },
   exConfirm: () => { go({step: 0, m: null, mat: null, ex: null}); window.scrollTo(0, 0); toast('Elige otro músculo o termina la selección'); },
   exFinish: () => { if (targetSes()) return A.endTarget(); A.openPlan(); },
@@ -2094,7 +2120,17 @@ const A = {
   },
   bodyDel: d => ask('¿Borrar esta medición?', 'Borrar', () => { undo = {kind: 'body', data: JSON.stringify(body)}; body = body.filter(x => x.id !== d.id); save(); render(); }),
   bkCopy: async () => { const t = JSON.stringify({app: 'entreno', v: 5, plan, ses, body, tpls, vids, cfg, own}); $('bk').value = t; try { await navigator.clipboard.writeText(t); toast('Copiado. Pégalo en Notas para guardarlo'); } catch (e) { $('bk').select(); toast('Selecciona el texto y cópialo'); } },
-  bkLoad: () => { try { const o = JSON.parse($('bk').value); if (o.app !== 'entreno') throw 0; undo = {kind: 'bk', data: JSON.stringify({plan, ses, body, tpls, vids})}; plan = o.plan || []; ses = o.ses || []; body = o.body || []; tpls = o.tpls || []; vids = o.vids || {}; if (o.cfg) { cfg = o.cfg; saveT(); } if (Array.isArray(o.own)) { o.own.forEach(x => { if (!own.some(y => y.id === x.id)) { own.push(x); EX.push(ownEx(x)); } }); saveOwn(); } save(); render(); toast('Datos restaurados'); } catch (e) { toast('El texto no es una copia válida'); } }
+  bkLoad: () => {
+    // primero se comprueba toda la copia; si algo no cuadra, no se toca ningún dato
+    let o; try { o = bkCheck(JSON.parse($('bk').value)); } catch (e) { o = null; }
+    if (!o) return toast('El texto no es una copia válida');
+    undo = {kind: 'bk', data: JSON.stringify({plan, ses, body, tpls, vids, cfg, own})};
+    plan = o.plan; ses = o.ses; body = o.body; tpls = o.tpls; vids = o.vids;
+    if (o.cfg) { cfg = cfgFix(o.cfg); saveT(); }
+    o.own.forEach(x => { if (!own.some(y => y.id === x.id)) { own.push(x); EX.push(ownEx(x)); } });
+    if (o.own.length) saveOwn();
+    save(); render(); toast('Datos restaurados');
+  }
 };
 
 const SLOW = new Set(['pDisc', 'pFilt', 'pLvl', 'pFmt', 'tplTab']);
@@ -2187,6 +2223,9 @@ addEventListener('hashchange', () => { const hm = location.hash.match(/[#&]salud
 }
 const h = window.claude && window.claude.hot;
 if (h) { h.snapshot(() => ({st})); h.ready ? h.ready(start) : start(h.data || {}); } else start({});
+
+// pide al navegador que no borre los datos guardados cuando falte espacio
+try { navigator.storage?.persist?.().catch(() => {}); } catch (e) {}
 
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude\.ai$|claudeusercontent/.test(location.hostname)) {
   navigator.serviceWorker.register('sw.js').then(r => { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update().catch(() => {}); }); }).catch(() => {});
